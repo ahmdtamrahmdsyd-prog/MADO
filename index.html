@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mido AI Football - مساعدك المتخصص في كرة القدم</title>
+    
+    <!-- خط Cairo من Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- مكتبة الأيقونات FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- المكتبة الرسمية لتسجيل الدخول بـ Google (Google Identity Services API) -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+    <style>
+        /* ==========================================================================
+           التنسيقات العامة والمتغيرات (CSS Variables & Resets)
+           ========================================================================== */
+        :root {
+            --bg-dark: #0b0b0e;
+            --bg-card: #141419;
+            --bg-input: #1c1c24;
+            --bg-hover: #252530;
+            --primary-red: #e50914;
+            --primary-red-hover: #b80710;
+            --accent-yellow: #ffb703;
+            --accent-yellow-hover: #d49700;
+            --text-main: #ffffff;
+            --text-muted: #a0a0ab;
+            --border-color: #2a2a36;
+            --user-msg-bg: #2b1114;
+            --ai-msg-bg: #181822;
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* ==========================================================================
+           1. شاشة تسجيل الدخول (Login Screen)
+           ========================================================================== */
+        #login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #1f080a 0%, var(--bg-dark) 70%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .login-card {
+            background-color: rgba(20, 20, 25, 0.85);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(12px);
+            padding: 40px 30px;
+            border-radius: var(--radius-lg);
+            text-align: center;
+            max-width: 420px;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .login-card .logo-icon {
+            font-size: 55px;
+            color: var(--primary-red);
+            margin-bottom: 15px;
+            display: inline-block;
+            filter: drop-shadow(0 0 10px rgba(229, 9, 20, 0.5));
+        }
+
+        .login-card h1 {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .login-card p {
+            color: var(--text-muted);
+            font-size: 15px;
+            margin-bottom: 30px;
+        }
+
+        .google-btn-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-top: 15px;
+            min-height: 50px;
+        }
+
+        /* ==========================================================================
+           2. شاشة التطبيق الرئيسية (Main App Screen)
+           ========================================================================== */
+        #app-screen {
+            display: none; /* يتم إظهاره بعد تسجيل الدخول */
+            flex-direction: column;
+            height: 100vh;
+            width: 100%;
+        }
+
+        /* الهيدر العلوي */
+        header {
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 10;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-brand i {
+            color: var(--primary-red);
+            font-size: 24px;
+        }
+
+        .header-brand h2 {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* الأزرار */
+        .btn {
+            border: none;
+            outline: none;
+            padding: 9px 16px;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .btn-plus {
+            background-color: var(--accent-yellow);
+            color: #000;
+            box-shadow: 0 0 12px rgba(255, 183, 3, 0.3);
+        }
+
+        .btn-plus:hover {
+            background-color: var(--accent-yellow-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-dev {
+            background-color: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-dev:hover {
+            background-color: var(--bg-hover);
+        }
+
+        .btn-logout {
+            background-color: rgba(229, 9, 20, 0.1);
+            color: var(--primary-red);
+            border: 1px solid rgba(229, 9, 20, 0.3);
+        }
+
+        .btn-logout:hover {
+            background-color: var(--primary-red);
+            color: #fff;
+        }
+
+        /* حالة الاشتراك العائمة في الهيدر */
+        .user-badge {
+            background-color: var(--bg-input);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .user-badge.plus-active {
+            border-color: var(--accent-yellow);
+            color: var(--accent-yellow);
+        }
+
+        /* منطقة الشات */
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            scroll-behavior: smooth;
+        }
+
+        .welcome-banner {
+            text-align: center;
+            margin: auto auto 20px auto;
+            max-width: 500px;
+            animation: fadeIn 0.8s ease;
+        }
+
+        .welcome-banner i {
+            font-size: 60px;
+            color: var(--primary-red);
+            margin-bottom: 15px;
+        }
+
+        .welcome-banner h3 {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .welcome-banner p {
+            color: var(--text-muted);
+            font-size: 16px;
+        }
+
+        /* فقاعات المحادثة */
+        .message-row {
+            display: flex;
+            gap: 12px;
+            max-width: 80%;
+            animation: slideUp 0.3s ease;
+        }
+
+        .message-row.user-row {
+            margin-right: auto;
+            flex-direction: row-reverse;
+        }
+
+        .message-row.ai-row {
+            margin-left: auto;
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .ai-row .avatar {
+            background-color: var(--primary-red);
+            color: #fff;
+        }
+
+        .user-row .avatar {
+            background-color: var(--bg-hover);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .user-row .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .message-content {
+            padding: 14px 18px;
+            border-radius: var(--radius-md);
+            font-size: 15px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .ai-row .message-content {
+            background-color: var(--ai-msg-bg);
+            border: 1px solid var(--border-color);
+            border-top-right-radius: 2px;
+            color: var(--text-main);
+        }
+
+        .user-row .message-content {
+            background-color: var(--user-msg-bg);
+            border: 1px solid rgba(229, 9, 20, 0.4);
+            border-top-left-radius: 2px;
+            color: var(--text-main);
+        }
+
+        /* منطقة كتابة السؤال */
+        .input-container {
+            background-color: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+            padding: 15px 20px;
+        }
+
+        .input-box {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            gap: 10px;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 6px 10px 6px 15px;
+            transition: var(--transition);
+        }
+
+        .input-box:focus-within {
+            border-color: var(--primary-red);
+            box-shadow: 0 0 10px rgba(229, 9, 20, 0.2);
+        }
+
+        .input-box textarea {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-main);
+            font-size: 15px;
+            resize: none;
+            max-height: 120px;
+            height: 44px;
+            padding: 10px 0;
+        }
+
+        .btn-send {
+            background-color: var(--primary-red);
+            color: #fff;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: var(--transition);
+            align-self: flex-end;
+        }
+
+        .btn-send:hover {
+            background-color: var(--primary-red-hover);
+        }
+
+        .btn-send:disabled {
+            background-color: var(--bg-hover);
+            color: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        /* ==========================================================================
+           3. نافذة الاشتراك (Mido Plus Modal)
+           ========================================================================== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .modal-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--accent-yellow);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 480px;
+            padding: 30px;
+            position: relative;
+            box-shadow: 0 0 30px rgba(255, 183, 3, 0.15);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .modal-header i {
+            font-size: 40px;
+            color: var(--accent-yellow);
+            margin-bottom: 10px;
+        }
+
+        .modal-header h3 {
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .pricing-box {
+            background: linear-gradient(135deg, rgba(255,183,3,0.1) 0%, rgba(0,0,0,0) 100%);
+            border: 1px dashed var(--accent-yellow);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .price-tag {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--accent-yellow);
+        }
+
+        .price-period {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .features-list {
+            list-style: none;
+            margin-bottom: 25px;
+        }
+
+        .features-list li {
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+        }
+
+        .features-list li i {
+            color: var(--accent-yellow);
+        }
+
+        .btn-subscribe {
+            width: 100%;
+            background-color: var(--accent-yellow);
+            color: #000;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 800;
+            border-radius: var(--radius-md);
+            justify-content: center;
+        }
+
+        .btn-subscribe:hover {
+            background-color: var(--accent-yellow-hover);
+        }
+
+        /* ==========================================================================
+           التجاوب مع الشاشات الصغيرة (Responsive Design)
+           ========================================================================== */
+        @media (max-width: 768px) {
+            header {
+                padding: 10px 15px;
+            }
+            .header-brand h2 {
+                font-size: 16px;
+            }
+            .btn-text {
+                display: none; /* إخفاء نصوص الأزرار في الهيدر للموبايل */
+            }
+            .message-row {
+                max-width: 90%;
+            }
+            .input-container {
+                padding: 10px;
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==========================================================================
+         1. واجهة تسجيل الدخول (Google Identity Services)
+         ========================================================================== -->
+    <div id="login-screen">
+        <div class="login-card">
+            <i class="fa-solid fa-futbol logo-icon"></i>
+            <h1>Mido AI Football</h1>
+            <p>منصة الذكاء الاصطناعي المتخصصة في كرة القدم ⚽</p>
+            
+            <div class="google-btn-wrapper">
+                <!-- زر Google الرسمي المزود عبر SDK -->
+                <div id="g_id_onload"
+                    data-client_id="YOUR_GOOGLE_CLIENT_ID_HERE.apps.googleusercontent.com"
+                    data-callback="handleCredentialResponse"
+                    data-auto_prompt="false">
+                </div>
+                <div class="g_id_signin"
+                    data-type="standard"
+                    data-size="large"
+                    data-theme="filled_black"
+                    data-text="continue_with"
+                    data-shape="rectangular"
+                    data-logo_alignment="right">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         2. الواجهة الرئيسية والتطبيق (App Screen)
+         ========================================================================== -->
+    <div id="app-screen">
+        <!-- الهيدر العلوي -->
+        <header>
+            <div class="header-brand">
+                <i class="fa-solid fa-futbol"></i>
+                <h2>Mido AI Football</h2>
+                <div class="user-badge" id="user-badge">
+                    <i class="fa-solid fa-user"></i>
+                    <span id="badge-text">Free</span>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <!-- زر Mido Plus -->
+                <button class="btn btn-plus" onclick="openPlusModal()">
+                    <i class="fa-solid fa-crown"></i>
+                    <span class="btn-text">Mido Plus</span>
+                </button>
+
+                <!-- زر تواصل مع المطور -->
+                <a href="https://t.me/MidoZoneBot" target="_blank" class="btn btn-dev">
+                    <i class="fa-brands fa-telegram"></i>
+                    <span class="btn-text">تواصل مع المطور</span>
+                </a>
+
+                <!-- زر تسجيل الخروج -->
+                <button class="btn btn-logout" onclick="logout()">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- منطقة المحادثة -->
+        <div class="chat-container" id="chat-container">
+            <div class="welcome-banner" id="welcome-banner">
+                <i class="fa-solid fa-robot"></i>
+                <h3>Welcome to Mido AI Football</h3>
+                <p>مساعدك المتخصص في كرة القدم ⚽</p>
+            </div>
+        </div>
+
+        <!-- صندوق الكتابة والإرسال -->
+        <div class="input-container">
+            <div class="input-box">
+                <textarea id="user-input" placeholder="اكتب سؤالك عن الكورة..." rows="1" onkeydown="handleKeyPress(event)"></textarea>
+                <button class="btn-send" id="send-btn" onclick="sendMessage()">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         3. نافذة الاشتراك (Mido Plus Modal)
+         ========================================================================== -->
+    <div class="modal-overlay" id="plus-modal">
+        <div class="modal-card">
+            <button class="close-modal" onclick="closePlusModal()"><i class="fa-solid fa-xmark"></i></button>
+            
+            <div class="modal-header">
+                <i class="fa-solid fa-crown"></i>
+                <h3>اشتراك Mido Plus</h3>
+                <p style="color: var(--text-muted); font-size: 14px;">ارتقِ بتجربتك الكروية لأعلى مستوى</p>
+            </div>
+
+            <div class="pricing-box">
+                <div class="price-tag">100 جنيه مصري</div>
+                <div class="price-period">لمدة 30 يومًا</div>
+            </div>
+
+            <ul class="features-list">
+                <li><i class="fa-solid fa-circle-check"></i> رسائل غير محدودة وفق سياسة الاستخدام.</li>
+                <li><i class="fa-solid fa-circle-check"></i> إجابات أفضل وأسرع بنماذج ذكاء اصطناعي متقدمة.</li>
+                <li><i class="fa-solid fa-circle-check"></i> تحليلات تكتيكية واستعراض شامل للإحصائيات.</li>
+                <li><i class="fa-solid fa-circle-check"></i> مميزات إضافية حصرية يحددها المسؤول.</li>
+            </ul>
+
+            <div style="text-align: center; margin-bottom: 15px; font-size: 13px; color: var(--text-muted);">
+                للاشتراك في Mido Plus، تواصل مع المطور على Telegram.
+            </div>
+
+            <a href="https://t.me/MidoZoneBot" target="_blank" class="btn btn-subscribe">
+                <i class="fa-brands fa-telegram"></i>
+                اشترك الآن عبر Telegram
+            </a>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         4. المنطق البرمجي والربط (JavaScript Code)
+         ========================================================================== -->
+    <script>
+        /* 
+           ==========================================================================
+           الإعدادات والمتغيرات الهامة (Configuration Constants)
+           ==========================================================================
+           تنبيه هام للمطور:
+           - استبدل GOOGLE_CLIENT_ID بالـ Web Client ID الخاص بك من Google Cloud Console.
+           - تذكر إضافة الدومين الخاص بك في Authorized JavaScript origins بداخل Google Cloud.
+           - لا تضع Google Client Secret أو أي Secrets هنا إطلاقاً.
+        */
+        const GOOGLE_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID_HERE.apps.googleusercontent.com";
+        const API_BASE_URL = "/api"; // رابط الـ Backend (في المرحلة الثانية)
+
+        // حالة المستخدم المباشرة
+        let currentUser = null;
+
+        // Auto-resize لخانة الكتابة
+        const textarea = document.getElementById('user-input');
+        textarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight < 120 ? this.scrollHeight : 120) + 'px';
+        });
+
+        /* ==========================================================================
+           ألف: التعامل مع تسجيل الدخول الرسمي عبر Google (OAuth 2.0 / GIS)
+           ========================================================================== */
+        async function handleCredentialResponse(response) {
+            const idToken = response.credential;
+            
+            // في المرحلة الثانية: يتم إرسال idToken إلى الـ Backend للتحقق وحفظ المستخدم
+            try {
+                /*
+                const res = await fetch(`${API_BASE_URL}/auth/google`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ token: idToken })
+                });
+                const data = await res.json();
+                */
+
+                // محاكاة استلام بيانات المستخدم بعد تحقق الـ Backend بأمان (للمرحلة الأولى)
+                currentUser = {
+                    googleId: "google_user_id_placeholder",
+                    name: "مستخدم Google",
+                    email: "user@gmail.com",
+                    picture: "",
+                    subscriptionStatus: "free" // أو "plus"
+                };
+
+                // الانتقال لشاشة التطبيق
+                showAppScreen();
+
+            } catch (error) {
+                console.error("فشل تسجيل الدخول:", error);
+                alert("حدث خطأ أثناء تسجيل الدخول عبر Google. حاول مجدداً.");
+            }
+        }
+
+        /* ==========================================================================
+           ب: التحكم في الشاشات والنوافذ (UI Transitions)
+           ========================================================================== */
+        function showAppScreen() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('app-screen').style.display = 'flex';
+            
+            // تحديث حالة الشارة (Badge)
+            updateUserBadge();
+        }
+
+        function updateUserBadge() {
+            const badge = document.getElementById('user-badge');
+            const badgeText = document.getElementById('badge-text');
+
+            if (currentUser && currentUser.subscriptionStatus === 'plus') {
+                badge.classList.add('plus-active');
+                badgeText.innerText = 'Mido Plus 👑';
+            } else {
+                badge.classList.remove('plus-active');
+                badgeText.innerText = 'Free';
+            }
+        }
+
+        function openPlusModal() {
+            document.getElementById('plus-modal').style.display = 'flex';
+        }
+
+        function closePlusModal() {
+            document.getElementById('plus-modal').style.display = 'none';
+        }
+
+        /* ==========================================================================
+           ج: منطق واجهة الشات والإرسال (Chat Logic)
+           ========================================================================== */
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        async function sendMessage() {
+            const inputField = document.getElementById('user-input');
+            const prompt = inputField.value.trim();
+
+            if (!prompt) return;
+
+            // إخفاء رسالة الترحيب عند بدء الشات
+            const welcomeBanner = document.getElementById('welcome-banner');
+            if (welcomeBanner) welcomeBanner.style.display = 'none';
+
+            // إضافة رسالة المستخدم
+            appendMessage(prompt, 'user');
+            inputField.value = '';
+            inputField.style.height = '44px';
+
+            // إظهار جاري التفكير / الإجابة
+            const loadingId = appendLoadingMessage();
+
+            try {
+                /* 
+                   في المرحلة الثانية: إرسال السؤال إلى الـ Backend الحقيقي
+                   POST /api/chat
+                */
+                /*
+                const response = await fetch(`${API_BASE_URL}/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: prompt })
+                });
+                const data = await response.json();
+                removeLoadingMessage(loadingId);
+                appendMessage(data.reply, 'ai');
+                */
+
+                // استجابة توضيحية مؤقتة للمرحلة الأولى حتى ربط الـ Backend
+                setTimeout(() => {
+                    removeLoadingMessage(loadingId);
+                    
+                    // مثال لتوضيح أسلوب الإجابة باللهجة المصرية حسب التعليمات
+                    let reply = "";
+                    if (prompt.includes("مين") || prompt.includes("افضل") || prompt.includes("احسن")) {
+                        reply = "بص يا سيدي.. المنافسة دايماً ولعانة! بس حسب آخر الإحصائيات والأرقام، محمد صلاح والأبطال التانيين مكسرين الدنيا. قوللي بتسأل عن بطولة معينة ولا لاعب محدد؟ ⚽";
+                    } else if (prompt.includes("طقس") || prompt.includes("برمجة") || prompt.includes("سياسة")) {
+                        reply = "أنا متخصص في كرة القدم بس ⚽";
+                    } else {
+                        reply = "سؤال جامد! كرة القدم ملبانة تفاصيل وتاريخ. جهزنا كل البيانات في الـ Backend علشان نرد عليك بأدق التفاصيل والتحليلات التكتيكية! ⚽";
+                    }
+
+                    appendMessage(reply, 'ai');
+                }, 1000);
+
+            } catch (error) {
+                removeLoadingMessage(loadingId);
+                appendMessage("حدث خطأ أثناء الاتصال بالسيرفر. حاول مرة أخرى.", 'ai');
+            }
+        }
+
+        function appendMessage(text, sender) {
+            const container = document.getElementById('chat-container');
+            const row = document.createElement('div');
+            row.className = `message-row ${sender}-row`;
+
+            const avatar = document.createElement('div');
+            avatar.className = 'avatar';
+
+            if (sender === 'ai') {
+                avatar.innerHTML = '<i class="fa-solid fa-futbol"></i>';
+            } else {
+                avatar.innerHTML = currentUser && currentUser.picture 
+                    ? `<img src="${currentUser.picture}" alt="User">` 
+                    : '<i class="fa-solid fa-user"></i>';
+            }
+
+            const content = document.createElement('div');
+            content.className = 'message-content';
+            content.innerText = text;
+
+            row.appendChild(avatar);
+            row.appendChild(content);
+            container.appendChild(row);
+
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function appendLoadingMessage() {
+            const container = document.getElementById('chat-container');
+            const id = 'loading-' + Date.now();
+            const row = document.createElement('div');
+            row.className = 'message-row ai-row';
+            row.id = id;
+
+            row.innerHTML = `
+                <div class="avatar"><i class="fa-solid fa-futbol"></i></div>
+                <div class="message-content" style="color: var(--text-muted)">
+                    <i class="fa-solid fa-circle-notch fa-spin"></i> جاري التفكير...
+                </div>
+            `;
+
+            container.appendChild(row);
+            container.scrollTop = container.scrollHeight;
+            return id;
+        }
+
+        function removeLoadingMessage(id) {
+            const elem = document.getElementById(id);
+            if (elem) elem.remove();
+        }
+
+        /* ==========================================================================
+           د: تسجيل الخروج (Logout)
+           ========================================================================== */
+        async function logout() {
+            /* 
+               في المرحلة الثانية: إرسال طلب تسجيل خروج للـ Backend
+               POST /api/logout
+            */
+            currentUser = null;
+            document.getElementById('app-screen').style.display = 'none';
+            document.getElementById('login-screen').style.display = 'flex';
+            
+            // إعادة تعيين محتوى الشات
+            document.getElementById('chat-container').innerHTML = `
+                <div class="welcome-banner" id="welcome-banner">
+                    <i class="fa-solid fa-robot"></i>
+                    <h3>Welcome to Mido AI Football</h3>
+                    <p>مساعدك المتخصص في كرة القدم ⚽</p>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
