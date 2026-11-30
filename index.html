@@ -3796,7 +3796,7 @@ function beginWorldEntry(ms){
   start();screen.classList.remove('fade-out');screen.classList.add('active');screen.setAttribute('aria-hidden','false');
   fill.style.width='0%';label.textContent='0%';progress.setAttribute('aria-valuenow','0');
   const phases=['جارٍ تجهيز نقطة البداية...','جارٍ بناء تضاريس العالم...','تحميل تفاصيل البيئة والشخصية...','تجهيز العالم للدخول...','أوشكنا على البدء...'];
-  const started=performance.now(),duration=ms||2550;
+  const started=performance.now(),duration=ms||2550;setTimeout(()=>{try{if(!screen.classList.contains('active'))return;message.textContent='أهلًا بك في عالمك!';screen.classList.add('fade-out');setTimeout(()=>{screen.classList.remove('active','fade-out');screen.setAttribute('aria-hidden','true');worldEntryBusy=false},520)}catch(e){}},duration+400);
   function update(now){
     const elapsed=now-started,p=Math.max(0,Math.min(1,elapsed/duration)),pct=Math.round(p*100),phase=Math.min(phases.length-1,Math.floor(p*phases.length));
     fill.style.width=pct+'%';label.textContent=pct+'%';progress.setAttribute('aria-valuenow',String(pct));message.textContent=phases[phase];
@@ -4887,6 +4887,7 @@ function restoreMenuWorld(){
   dirty=true;pcx=1e9;pcz=1e9;cam.fov=70;cam.updateProjectionMatrix();
   try{for(let i=0;i<8;i++)updateChunks(60)}catch(e){}
   try{portalInstances.forEach(p=>p.group.visible=true);if(portalInstances[0])portalInstances[0].group.position.set(MENU_SCENE.x,Y0+2.25,MENU_SCENE.z-4.2)}catch(e){}
+  try{const _ls=document.getElementById('worldLoadingScreen');if(_ls){_ls.classList.remove('active','fade-out');_ls.setAttribute('aria-hidden','true')}worldEntryBusy=false}catch(e){}
   clearTimeout(menuIntroTimer);if(typeof revealMenuControls==='function')revealMenuControls();
 }
 function activateMenuSpace(){
