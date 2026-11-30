@@ -4887,7 +4887,7 @@ function restoreMenuWorld(){
   dirty=true;pcx=1e9;pcz=1e9;cam.fov=70;cam.updateProjectionMatrix();
   try{for(let i=0;i<8;i++)updateChunks(60)}catch(e){}
   try{portalInstances.forEach(p=>p.group.visible=true);if(portalInstances[0])portalInstances[0].group.position.set(MENU_SCENE.x,Y0+2.25,MENU_SCENE.z-4.2)}catch(e){}
-  try{if(typeof menuBeachGroup!=='undefined'&&menuBeachGroup){menuBeachGroup.visible=true;menuBeachGroup.children.forEach(c=>{if(c.type==='Group'){const ring=c.children.every(x=>x.isMesh&&x.material&&x.material.color&&x.material.color.getHex()===0x0a06f4);c.visible=!ring}})}}catch(e){}
+  try{if(typeof menuBeachGroup!=='undefined'&&menuBeachGroup){menuBeachGroup.visible=true;let _av=null;menuBeachGroup.children.forEach(c=>{if(c.type==='Group'){const ring=c.children.every(x=>x.isMesh&&x.material&&x.material.color&&x.material.color.getHex()===0x0a06f4);c.visible=!ring;if(!ring)_av=c}});if(_av){_av.position.set(pl.x,pl.y-0.5,pl.z-7);_av.rotation.y=Math.PI}}}catch(e){}
   try{thirdPersonCameraPos=null}catch(e){}
   try{const _ls=document.getElementById('worldLoadingScreen');if(_ls){_ls.classList.remove('active','fade-out');_ls.setAttribute('aria-hidden','true')}worldEntryBusy=false}catch(e){}
   clearTimeout(menuIntroTimer);if(typeof revealMenuControls==='function')revealMenuControls();
