@@ -6743,9 +6743,9 @@ function arena(){
    bx(M.steel,sx,Y+ROWS*RISE+4.0,z0+s*(Z0+0.5),SEG+0.2,0.4,0.3);
    bx(M.steel,sx,Y+(ROWS*RISE+4.0)/2,z0+s*(Z0+0.5),0.24,ROWS*RISE+4.0,0.24);
    const wz=z0+s*(Z0+ROWS*DEP/2);
-   bx(M.bar,sx-SEG/2+0.3,Y+ROWS*RISE/2-0.4,wz,0.6,ROWS*RISE+4.2,ROWS*DEP+1.0);
-   bx(M.bar,sx+SEG/2-0.3,Y+ROWS*RISE/2-0.4,wz,0.6,ROWS*RISE+4.2,ROWS*DEP+1.0);
-   bx(M.bar,sx,Y+ROWS*RISE/2-0.4,z0+s*(Z0+ROWS*DEP+0.5),SEG-0.3,ROWS*RISE+4.2,0.6);
+   bx(M.step2,sx-SEG/2+0.3,Y+ROWS*RISE/2-0.5,wz,0.5,ROWS*RISE+1.0,ROWS*DEP+0.9);
+   bx(M.step2,sx+SEG/2-0.3,Y+ROWS*RISE/2-0.5,wz,0.5,ROWS*RISE+1.0,ROWS*DEP+0.9);
+   bx(M.step2,sx,Y+ROWS*RISE/2-0.5,z0+s*(Z0+ROWS*DEP+0.5),SEG-0.3,ROWS*RISE+1.0,0.5);
   }
  }
  for(const x of [-30,20,70,120])for(const s of [-1,1]){
@@ -6786,8 +6786,9 @@ function arena(){
   const me=new THREE.Mesh(new THREE.PlaneGeometry(19,2.6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),side:THREE.FrontSide}));
   me.position.set(flip?7.4:1.2,Y+9.9,gz);me.rotation.y=flip?Math.PI/2:-Math.PI/2;add(me);list.push(me)};
  mkSign(false);mkSign(true);
+ const hideLegacy=()=>{
  // ---- hide legacy geometry at group level, then leftover meshes
- let hid=0;const ours=new Set(list);
+ const ours=new Set(list);let hid=0;
  scene.children.forEach(ch=>{
   if(ours.has(ch))return;
   if(!ch.isMesh&&!ch.isGroup&&!ch.isSprite)return;
@@ -6815,8 +6816,10 @@ function arena(){
   if(dz<=5&&bb.max.y>Y+4.2&&!thin){o.visible=false;hid++;return}
   if(dz<9.5&&sy<0.9&&bb.min.y>=Y-0.6&&sx<14&&sz<14){o.visible=false;hid++;return}
  });
- window.__arenaHidden=[];scene.traverse(o=>{if(o.isMesh&&!o.visible&&!ours.has(o))window.__arenaHidden.push(o)});
- window.__arenaRestore=()=>{if(window.__arenaHidden){window.__arenaHidden.forEach(o=>{try{o.visible=true}catch(e){}});window.__arenaHidden=[]}};
+  return hid;
+ };
+ hideLegacy();
+ [400,1200,3000,7000].forEach(ms=>setTimeout(()=>{try{hideLegacy()}catch(e){}},ms));
  // ---- flames
  const pyro=[];
  for(const px of [-3,11])for(const s of [-1,1]){
