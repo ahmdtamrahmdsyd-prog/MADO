@@ -3163,7 +3163,7 @@ function resumeGame(){
   playSound('resume');paused=false;ov.style.display='none';locked=true;pauseBtn.style.display='block';requestAnimationFrame(positionOnlineMic);lastFrame=0;
   if(!touch){try{const p=cvs.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 }
-function returnHome(){setPortalStorm(false);saveWorld();if(typeof leaveOnlineWorld==='function')leaveOnlineWorld();setThirdPersonView(false);paused=false;locked=false;showMainMenu();if(menuBeachGroup)activateMenuSpace();try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}}
+function returnHome(){setPortalStorm(false);saveWorld();if(typeof leaveOnlineWorld==='function')leaveOnlineWorld();setThirdPersonView(false);paused=false;locked=false;showMainMenu();if(typeof restoreMenuWorld==='function')restoreMenuWorld();try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}}
 let onlineWorldCode=null,onlinePlayerId=null,onlinePlayerRef=null,onlineWorldRef=null,onlinePlayersRef=null,onlineClockRef=null,onlineBlocksRef=null,onlineStateReady=false,onlineLastSent=0,onlineLastPayload=null,onlineTarget=null,onlineWorldSpawn={x:2.5,y:Y0+1.01,z:2.5},onlineRemotePlayers=new Map();
 let onlineOfflineBackup=null,offlineRuntimeBackup=null,onlineHostId=null,onlinePlayerName='',onlineNeedName=false;
 let onlineResumeLastSaved=0;
@@ -4873,6 +4873,21 @@ avatarDragZone.addEventListener('pointerdown',e=>{if(!menuMode||!menuPreviewAvat
 avatarDragZone.addEventListener('pointermove',e=>{if(!menuAvatarDrag||menuAvatarDrag.id!==e.pointerId)return;const dx=e.clientX-menuAvatarDrag.lastX;menuAvatarDrag.lastX=e.clientX;if(Math.abs(e.clientX-menuAvatarDrag.startX)>3)document.body.classList.add('menu-avatar-dragging');if(dx&&menuPreviewAvatar){menuAvatarRotationY-=dx*.012;menuPreviewAvatar.group.rotation.y=Math.PI+menuAvatarRotationY+Math.sin(performance.now()*.00035)*.025}e.preventDefault()});
 function finishMenuAvatarDrag(e){if(menuAvatarDrag&&(!e||menuAvatarDrag.id===e.pointerId)){menuAvatarDrag=null;document.body.classList.remove('menu-avatar-dragging')}}
 avatarDragZone.addEventListener('pointerup',finishMenuAvatarDrag);avatarDragZone.addEventListener('pointercancel',finishMenuAvatarDrag);avatarDragZone.addEventListener('lostpointercapture',finishMenuAvatarDrag);
+function restoreMenuWorld(){
+  menuMode=true;locked=false;paused=false;
+  document.body.classList.remove('menu-loading');
+  document.body.classList.add('in-main-menu','menu-ready');
+  if(typeof menuBeachGroup!=='undefined'&&menuBeachGroup)menuBeachGroup.visible=false;
+  if(typeof restoreMenuTerrainMaterials==='function')restoreMenuTerrainMaterials();
+  try{setWorldObjectsVisible(true)}catch(e){}
+  if(typeof spaceGroup!=='undefined'&&spaceGroup)spaceGroup.visible=false;
+  try{portalInstances.forEach(p=>p.group.visible=true);if(portalInstances[0])portalInstances[0].group.position.set(PORTAL_SEEDS[0][0],Y0+2.25,PORTAL_SEEDS[0][1])}catch(e){}
+  try{scene.background.set(0x87ceeb);scene.fog.color.set(0x87ceeb);scene.fog.near=RD*CS*.5;scene.fog.far=RD*CS*.92}catch(e){}
+  try{pl.x=2.5;pl.y=Y0+1.01;pl.z=2.5;pl.vx=0;pl.vy=0;pl.vz=0;pl.yaw=0;pl.pitch=0;pl.g=false;pl.fly=false}catch(e){}
+  try{sel.visible=false}catch(e){}
+  dirty=true;pcx=1e9;pcz=1e9;cam.fov=70;cam.updateProjectionMatrix();
+  clearTimeout(menuIntroTimer);if(typeof revealMenuControls==='function')revealMenuControls();
+}
 function activateMenuSpace(){
   if(!menuBeachGroup)return;
   ensureMenuTerrain();
@@ -6785,7 +6800,8 @@ function arena(){
  
  if(window.__arenaTick){clearInterval(window.__arenaTick);window.__arenaTick=null}
   const Y=Y0, boxes=new Map(), lam=c=>new THREE.MeshLambertMaterial({color:c}), bas=c=>new THREE.MeshBasicMaterial({color:c});
- const M={asphalt:lam(0x23262c),line:bas(0xeef2f6),chalk:bas(0x0d0d0f),step:lam(0x9aa3ae),step2:lam(0x8b949f),bar:lam(0x141b26),roof:lam(0xe9eff6),steel:lam(0xb9c4d0),led:bas(0x54e6ff),led2:bas(0xff2f6a),lamp:bas(0xfff6d8),dark:lam(0x0a1018)};
+ const _asTex=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');g.fillStyle='#23262c';g.fillRect(0,0,256,256);for(let i=0;i<12000;i++){const x=Math.random()*256,y=Math.random()*256,r=Math.random()*1.5+.25,v=Math.random();g.fillStyle=v>.74?'rgba(158,166,178,'+(0.04+Math.random()*0.14).toFixed(3)+')':(v>.42?'rgba(96,103,114,'+(0.05+Math.random()*0.13).toFixed(3)+')':'rgba(10,12,16,'+(0.07+Math.random()*0.18).toFixed(3)+')');g.beginPath();g.arc(x,y,r,0,6.283);g.fill()}for(let i=0;i<16;i++){const x=Math.random()*256,y=Math.random()*256,r=14+Math.random()*46;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(0,0,0,.15)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,6.283);g.fill()}g.globalAlpha=.10;for(let i=0;i<7;i++){const w=6+Math.random()*16,x=Math.random()*256;g.fillStyle=Math.random()>.5?'#0b0d11':'#39404b';g.fillRect(x,0,w,256)}g.globalAlpha=1;const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,4);t.anisotropy=4;if('colorSpace' in t)t.colorSpace=THREE.SRGBColorSpace;return t})();
+ const M={asphalt:new THREE.MeshLambertMaterial({map:_asTex}),line:bas(0xeef2f6),chalk:bas(0x0d0d0f),step:lam(0x9aa3ae),step2:lam(0x8b949f),bar:lam(0x141b26),roof:lam(0xe9eff6),steel:lam(0xb9c4d0),led:bas(0x54e6ff),led2:bas(0xff2f6a),lamp:bas(0xfff6d8),dark:lam(0x0a1018)};
  const bx=(m,x,y,z,sx,sy,sz)=>{let a=boxes.get(m);if(!a){a=[];boxes.set(m,a)}a.push([x,y,z,sx,sy,sz])};
  // ---- road slab covers old markings
  for(let x=-46;x<=282;x+=12){const z=mid(x)+0.5;bx(M.asphalt,x,Y+0.2,z,12.6,0.4,17.8)}
