@@ -4874,18 +4874,22 @@ avatarDragZone.addEventListener('pointermove',e=>{if(!menuAvatarDrag||menuAvatar
 function finishMenuAvatarDrag(e){if(menuAvatarDrag&&(!e||menuAvatarDrag.id===e.pointerId)){menuAvatarDrag=null;document.body.classList.remove('menu-avatar-dragging')}}
 avatarDragZone.addEventListener('pointerup',finishMenuAvatarDrag);avatarDragZone.addEventListener('pointercancel',finishMenuAvatarDrag);avatarDragZone.addEventListener('lostpointercapture',finishMenuAvatarDrag);
 function restoreMenuWorld(){
-  menuMode=true;locked=false;paused=false;
+  locked=false;paused=false;
   document.body.classList.remove('menu-loading');
   document.body.classList.add('in-main-menu','menu-ready');
-  if(typeof menuBeachGroup!=='undefined'&&menuBeachGroup)menuBeachGroup.visible=false;
-  if(typeof restoreMenuTerrainMaterials==='function')restoreMenuTerrainMaterials();
-  try{setWorldObjectsVisible(true)}catch(e){}
+  try{restoreMenuTerrainMaterials()}catch(e){}
   if(typeof spaceGroup!=='undefined'&&spaceGroup)spaceGroup.visible=false;
-  try{portalInstances.forEach(p=>p.group.visible=true);if(portalInstances[0])portalInstances[0].group.position.set(PORTAL_SEEDS[0][0],Y0+2.25,PORTAL_SEEDS[0][1])}catch(e){}
   try{scene.background.set(0x87ceeb);scene.fog.color.set(0x87ceeb);scene.fog.near=RD*CS*.5;scene.fog.far=RD*CS*.92}catch(e){}
-  try{pl.x=2.5;pl.y=Y0+1.01;pl.z=2.5;pl.vx=0;pl.vy=0;pl.vz=0;pl.yaw=0;pl.pitch=0;pl.g=false;pl.fly=false}catch(e){}
+  try{pl.x=MENU_SCENE.x;pl.y=Y0+1.01;pl.z=MENU_SCENE.z;pl.vx=0;pl.vy=0;pl.vz=0;pl.yaw=0;pl.pitch=0;pl.g=false;pl.fly=false}catch(e){}
   try{sel.visible=false}catch(e){}
   dirty=true;pcx=1e9;pcz=1e9;cam.fov=70;cam.updateProjectionMatrix();
+  try{if(menuBeachGroup&&menuBeachGroup.userData.terrain&&!menuBeachGroup.userData.terrain.children.length){menuBeachGroup.remove(menuBeachGroup.userData.terrain);menuBeachGroup.userData.terrain=null}}catch(e){}
+  menuMode=false;
+  try{for(let i=0;i<8;i++)updateChunks(60)}catch(e){}
+  try{ensureMenuTerrain()}catch(e){}
+  try{if(menuBeachGroup)menuBeachGroup.visible=true}catch(e){}
+  try{portalInstances.forEach(p=>p.group.visible=true);if(portalInstances[0])portalInstances[0].group.position.set(MENU_SCENE.x,Y0+2.25,MENU_SCENE.z-4.2)}catch(e){}
+  menuMode=true;
   clearTimeout(menuIntroTimer);if(typeof revealMenuControls==='function')revealMenuControls();
 }
 function activateMenuSpace(){
