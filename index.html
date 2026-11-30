@@ -6706,40 +6706,43 @@ function decor(){for(const m of deco){scene.remove(m);m.geometry.dispose();if(m.
 function arena(){
  try{
   const lite=!!window.ecLite;
-  const M={conc:new THREE.MeshLambertMaterial({color:0x2b3440}),conc2:new THREE.MeshLambertMaterial({color:0x3b4653}),seatA:new THREE.MeshLambertMaterial({color:0x2f6fd0}),seatB:new THREE.MeshLambertMaterial({color:0xe07a1f}),roof:new THREE.MeshLambertMaterial({color:0xc8d2dd}),steel:new THREE.MeshLambertMaterial({color:0x93a0ad}),kerbR:new THREE.MeshLambertMaterial({color:0xd8343f}),kerbW:new THREE.MeshLambertMaterial({color:0xeef2f6}),lamp:new THREE.MeshBasicMaterial({color:0xfff2c0})};
+  const M={conc:new THREE.MeshLambertMaterial({color:0x232a33}),conc2:new THREE.MeshLambertMaterial({color:0x2f3843}),step:new THREE.MeshLambertMaterial({color:0x39434f}),seatA:new THREE.MeshLambertMaterial({color:0x1f6fd0}),seatB:new THREE.MeshLambertMaterial({color:0xe4761b}),seatC:new THREE.MeshLambertMaterial({color:0xe9eef5}),roof:new THREE.MeshLambertMaterial({color:0x4a5563}),steel:new THREE.MeshLambertMaterial({color:0x9aa7b4}),kerbR:new THREE.MeshLambertMaterial({color:0xd8343f}),kerbW:new THREE.MeshLambertMaterial({color:0xeef2f6}),lamp:new THREE.MeshBasicMaterial({color:0xfff2c0}),rail:new THREE.MeshLambertMaterial({color:0x0f1720})};
   const geo=new THREE.BoxGeometry(1,1,1);
   const bx=(x,y,z,sx,sy,sz,mat)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);return add(m)};
-  const X0=-26,X1=112,SEG=16,T=4;
+  const X0=-30,X1=126,SEG=24,T=7,RISE=1.7,DEP=1.9,Z0=11.6;
   for(let sx=X0;sx<=X1;sx+=SEG){
-   const z0=mid(sx)+0.5, si=Math.round((sx-X0)/SEG);
+   const z0=mid(sx)+0.5;
    for(const side of [-1,1]){
+    bx(sx,Y0+0.55,z0+side*(Z0-0.5),SEG-0.3,1.1,0.5,M.rail);
     for(let t=0;t<T;t++){
-     const zz=z0+side*(12.8+t*2.3);
-     bx(sx,Y0+t*1.35+0.68,zz,SEG-0.4,1.35,2.3,M.conc);
-     bx(sx,Y0+t*1.35+1.44,zz,SEG-1.0,0.24,1.1,(t%2?M.seatA:M.seatB));
+     const zz=z0+side*(Z0+t*DEP);
+     bx(sx,Y0+t*RISE+RISE/2,zz,SEG-0.3,RISE,DEP,M.step);
+     bx(sx,Y0+t*RISE+RISE-0.11,zz-side*0.28,SEG-0.9,0.22,1.05,(t%3===0?M.seatC:(t%2?M.seatA:M.seatB)));
     }
-    bx(sx,Y0+4.4,z0+side*(12.8+T*2.3+0.5),SEG-0.4,8.6,0.7,M.conc2);
-    bx(sx,Y0+9.2,z0+side*(12.8+T*2.3+0.5),SEG-0.4,0.5,0.9,M.steel);
-    if(si%2===0)bx(sx,Y0+4.8,z0+side*(12.8+T*2.3-1.2),0.45,9.6,0.45,M.steel);
-    if(!lite&&si%3===0)bx(sx,Y0+1.2,z0+side*12.2,SEG-1.2,0.9,0.5,M.steel);
+    const zTop=z0+side*(Z0+T*DEP);
+    bx(sx,Y0+T*RISE+1.4,zTop,SEG-0.3,2.8,0.6,M.conc2);
+    bx(sx,Y0+T*RISE+3.1,zTop,SEG-0.3,0.6,1.1,M.steel);
+    bx(sx,Y0+2.2,z0+side*(Z0+T*DEP-0.2),0.5,T*RISE+2,0.5,M.steel);
+    const zc=z0+side*(Z0+T*DEP*0.55);
+    bx(sx,Y0+T*RISE+3.4,zc,SEG+0.2,0.42,T*DEP+1.6,M.roof);
+    bx(sx,Y0+T*RISE+3.9,zc,SEG+0.2,0.22,T*DEP*0.55,M.steel);
    }
-   if(si%2===0)for(const side of [-1,1])bx(sx,Y0+10.2,z0+side*19.2,SEG*2-1,0.45,13,M.roof);
   }
-  {const z0=mid(-6)+0.5;
-   bx(-6,Y0+4.6,z0-11.2,1.1,9.2,1.1,M.steel);bx(-6,Y0+4.6,z0+11.2,1.1,9.2,1.1,M.steel);
-   bx(-6,Y0+9.4,z0,1.0,1.1,23.4,M.steel);
-   sign('🏁  START  البداية  🏁','#b3121f',-6,Y0+8.1,z0,20,2.6,Math.PI/2);
-   bx(-6,Y0+0.35,z0,3.2,0.3,20.6,M.kerbW);
+  {const z0=mid(-8)+0.5;
+   bx(-8,Y0+5.6,z0-12.4,1.2,11.2,1.2,M.steel);bx(-8,Y0+5.6,z0+12.4,1.2,11.2,1.2,M.steel);
+   bx(-8,Y0+11.6,z0,1.0,1.2,26.0,M.steel);
+   sign('🏁  START  البداية  🏁','#b3121f',-8,Y0+10.2,z0,22,2.8,Math.PI/2);
+   bx(-8,Y0+0.4,z0,3.4,0.36,22.6,M.kerbW);
   }
-  for(let x=-28;x<=208;x+=8){
-   const z0=mid(x)+0.5,k=Math.round((x+28)/8)%2;
-   for(const side of [-1,1])bx(x,Y0+0.09,z0+side*10.5,7.7,0.18,0.95,(k?M.kerbR:M.kerbW));
+  for(let x=-30;x<=240;x+=8){
+   const z0=mid(x)+0.5,k=Math.round((x+30)/8)%2;
+   for(const side of [-1,1])bx(x,Y0+0.09,z0+side*10.4,7.7,0.18,0.95,(k?M.kerbR:M.kerbW));
   }
-  for(const p of [[-22,-1],[-22,1],[70,-1],[70,1],[140,-1],[140,1]]){
-   const x=p[0],z0=mid(x)+0.5+p[1]*27;
-   bx(x,Y0+7,z0,0.6,14,0.6,M.steel);
-   bx(x,Y0+14.1,z0,3.0,0.55,1.5,M.steel);
-   bx(x,Y0+13.65,z0,2.8,0.35,1.3,M.lamp);
+  for(const p of [[-26,-1],[-26,1],[26,-1],[26,1],[86,-1],[86,1],[150,-1],[150,1]]){
+   const x=p[0],z0=mid(x)+0.5+p[1]*29;
+   bx(x,Y0+8,z0,0.7,16,0.7,M.steel);
+   bx(x,Y0+16.2,z0,3.4,0.6,1.7,M.steel);
+   bx(x,Y0+15.7,z0,3.1,0.4,1.4,M.lamp);
   }
  }catch(e){console.warn('arena',e)}
 }
