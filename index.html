@@ -5548,7 +5548,7 @@ function makeCarFull(id,type,x,y,z,yaw=0){
     {L:4.2,W:1.9,belt:.8,roof:1.24,cf:.62,cr:.2,hood:.7,deck:.8,wr:.34,lift:-.02},
     null,
     {L:4.4,W:1.92,belt:.74,roof:1.2,cf:.64,cr:.2,hood:.66,deck:.78,wr:.36,lift:-.01},
-    {L:5.68,W:2.03,belt:1.0,roof:1.91,cf:.722,cr:.377,hood:.97,deck:.98,wr:.45,lift:.18},{L:5.0,W:1.90,belt:1.02,roof:1.72,cf:.71,cr:.40,hood:.98,deck:.98,wr:.42,lift:.14}];
+    {L:5.68,W:2.03,belt:1.0,roof:1.91,cf:.722,cr:.377,hood:.97,deck:.98,wr:.45,lift:.18},{L:5.33,W:1.80,belt:1.02,roof:1.70,cf:.71,cr:.40,hood:.98,deck:.98,wr:.37,lift:.08}];
   const T=PS[type]||PS[2],L=T.L,W=T.W,wr=T.wr,belt=T.belt,roofH=T.roof,zOf=t=>(t-.5)*L;
   const root=new THREE.Group(),model=new THREE.Group(),body=new THREE.Group();model.rotation.y=Math.PI;root.add(model);model.add(body);
   const S=(c,m,r,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:m,roughness:r},o||{}));
@@ -5914,7 +5914,7 @@ function makeCarFull(id,type,x,y,z,yaw=0){
       wg.position.x=sx*(ghW/2+.007);cab.add(wg);
       // rear glasshouse corner panel (small quarter light)
       const qg=fitUV(new THREE.Mesh(ex([[-.06,1.20],[-.06,roofY-.08],[-.36,roofY-.07],[-.38,1.20]],.012),glassBl));
-      qg.position.x=sx*(ghW/2+.007);cab.add(qg);
+      qg.position.x=sx*(ghW/2+.007);
       // door shut lines + handle
       B(cab,blackTrim,sx*(Wh/2+.004),.80,1.27,.008,.48,.014);
       B(cab,blackTrim,sx*(Wh/2+.004),.78,-.05,.008,.52,.014);
@@ -5933,7 +5933,7 @@ function makeCarFull(id,type,x,y,z,yaw=0){
       B(cab,glassDk,sx*(Wh/2+.145),1.24,1.17,.07,.16,.012);
       // black wheel-arch flares
       for(const zz of [zf,zr]){
-        const fl=new THREE.Mesh(new THREE.TorusGeometry(rx+.008,.034,6,20,Math.PI),blackTrim);
+        const fl=new THREE.Mesh(new THREE.TorusGeometry(rx+.008,.013,6,20,Math.PI),blackTrim);
         fl.rotation.y=Math.PI/2;fl.position.set(sx*(W/2+.006),wr,zz);cab.add(fl);
       }
     }
@@ -5941,75 +5941,72 @@ function makeCarFull(id,type,x,y,z,yaw=0){
     B(cab,paint,0,beltY+.005,fx-.045,Wh-.01,.05,.09);
     B(cab,blackTrim,-.30,1.19,1.245,.62,.018,.028);
     {const fc=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.012,16),chrome);fc.rotation.z=Math.PI/2;fc.position.set(Wh/2+.008,.96,-.30);cab.add(fc)}
-    // ---------- front fascia ----------
-    B(cab,grilleMat,0,.85,fx+.012,1.06,.32,.03);
-    // Recessed grille cells and fine vertical supports behind the main bars.
-    for(let k=-5;k<=5;k++)B(cab,blackTrim,k*.089,.85,fx+.033,.014,.27,.014);
-    B(cab,blackTrim,0,1.058,fx+.025,1.12,.020,.022);
-    for(const yy of [.745,.855,.965])B(cab,chromeBar,0,yy,fx+.034,1.04,.030,.026);
-    B(cab,chromeBar,0,1.030,fx+.020,1.10,.030,.028);
-    B(cab,chromeBar,0,.672,fx+.056,Wh-.02,.022,.03);
+    // ---------- front fascia (Chevrolet Dababa: black grille + central bar + gold bow-tie) ----------
+    const KX=Wh/1.85,gw=1.14,slatM=S(0x3b4148,.5,.4),barM=S(0x08090b,.55,.22),rimLn=S(0x6a7178,.6,.3);
+    B(cab,grilleMat,0,.85,fx+.012,gw,.36,.03);
+    B(cab,blackTrim,0,1.040,fx+.026,gw+.05,.024,.032);
+    B(cab,blackTrim,0,.660,fx+.026,gw+.05,.024,.032);
+    for(const sx of [-1,1])B(cab,blackTrim,sx*(gw/2+.012),.85,fx+.026,.024,.40,.032);
+    for(let k=-6;k<=6;k++)B(cab,blackTrim,k*.088,.85,fx+.033,.012,.31,.012);
+    for(const yy of [.985,.945,.905])B(cab,slatM,0,yy,fx+.038,gw-.04,.020,.018);
+    for(const yy of [.785,.745,.705])B(cab,slatM,0,yy,fx+.038,gw-.04,.020,.018);
+    B(cab,barM,0,.845,fx+.046,gw-.02,.125,.034);
+    B(cab,rimLn,0,.9085,fx+.064,gw-.02,.004,.004);B(cab,rimLn,0,.7815,fx+.064,gw-.02,.004,.004);
+    B(cab,chromeBar,0,.676,fx+.052,Wh-.02,.018,.03);
     {const cv=document.createElement('canvas');cv.width=720;cv.height=300;const q=cv.getContext('2d');
-      // canonical Chevrolet bow-tie: full-height vertical ends, blunt waist, thick dark outline, bevelled gold
-      const P=(k)=>{const x0=60+k, x1=660-k, yT=25+k, yB=275-k, xc1=300, xc2=420, ywT=75+k*.6, ywB=225-k*.6;
+      // Chevrolet bow-tie: silver rim, thin dark line, bevelled gold centre
+      const P=(k)=>{const x0=40+k,x1=680-k,yT=20+k,yB=280-k,xc1=285,xc2=435,ywT=100+k*.55,ywB=200-k*.55;
         q.beginPath();q.moveTo(x0,yT);q.lineTo(xc1,ywT);q.lineTo(xc2,ywT);q.lineTo(x1,yT);
-        q.lineTo(x1,yB);q.lineTo(xc2,ywB);q.lineTo(xc1,ywB);q.lineTo(x0,yB);q.closePath();};
-      q.clearRect(0,0,720,300);q.lineJoin='round';q.lineCap='round';
-      const gr=q.createLinearGradient(0,25,0,275);
-      gr.addColorStop(0,'#fff4b8');gr.addColorStop(.18,'#f8dc63');gr.addColorStop(.42,'#ecc02c');
-      gr.addColorStop(.62,'#d79d14');gr.addColorStop(.85,'#9c6d07');gr.addColorStop(1,'#6d4a03');
-      P(0);q.fillStyle=gr;q.fill();
-      // bevel: bright rim on the upper edges, deep shade along the lower edges
-      q.save();P(0);q.clip();
-      q.fillStyle='rgba(255,252,225,.55)';q.fillRect(0,20,720,26);
-      q.fillStyle='rgba(255,244,170,.30)';q.fillRect(0,46,720,26);
-      q.fillStyle='rgba(0,0,0,.22)';q.fillRect(0,232,720,60);
-      q.fillStyle='rgba(0,0,0,.10)';q.fillRect(0,206,720,26);
+        q.lineTo(x1,yB);q.lineTo(xc2,ywB);q.lineTo(xc1,ywB);q.lineTo(x0,yB);q.closePath()};
+      q.clearRect(0,0,720,300);q.lineJoin='miter';
+      const sg=q.createLinearGradient(0,20,0,280);sg.addColorStop(0,'#ffffff');sg.addColorStop(.3,'#d8dde0');sg.addColorStop(.55,'#8f979d');sg.addColorStop(.8,'#c9ced2');sg.addColorStop(1,'#f4f6f7');
+      P(0);q.fillStyle=sg;q.fill();
+      P(11);q.fillStyle='#2b2306';q.fill();
+      const gr=q.createLinearGradient(0,31,0,269);
+      gr.addColorStop(0,'#fff0a6');gr.addColorStop(.2,'#f6d24a');gr.addColorStop(.5,'#e3ab16');gr.addColorStop(.78,'#b98408');gr.addColorStop(1,'#7c5604');
+      P(15);q.fillStyle=gr;q.fill();
+      q.save();P(15);q.clip();
+      q.fillStyle='rgba(255,250,215,.42)';q.fillRect(0,30,720,30);
+      q.fillStyle='rgba(0,0,0,.20)';q.fillRect(0,232,720,50);
+      const sh=q.createLinearGradient(0,0,720,0);sh.addColorStop(0,'rgba(255,255,255,.18)');sh.addColorStop(.5,'rgba(255,255,255,0)');sh.addColorStop(1,'rgba(0,0,0,.14)');
+      q.fillStyle=sh;q.fillRect(0,0,720,300);
       q.restore();
-      // thick dark outline
-      P(0);q.strokeStyle='#1d1503';q.lineWidth=17;q.stroke();
-      // thin bright rim just inside the outline, upper edge only
-      q.save();q.translate(0,-9);P(9);q.strokeStyle='rgba(255,248,205,.45)';q.lineWidth=5;q.stroke();q.restore();
-      const bt=new THREE.Mesh(new THREE.PlaneGeometry(.52,.217),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}));
-      bt.position.set(0,.845,fx+.050);cab.add(bt)}
-    // headlights: dark housing, clear lens, projectors, amber tip
+      q.strokeStyle='rgba(60,45,5,.55)';q.lineWidth=3;P(15);q.stroke();
+      const bt=new THREE.Mesh(new THREE.PlaneGeometry(.50,.208),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}));
+      bt.position.set(0,.845,fx+.068);cab.add(bt)}
+    // headlights: big swept-back clear units, dark bezel, twin projectors, amber indicator at the lower outer corner
     for(const sx of [-1,1]){
-      const sh=new THREE.Shape();
-      sh.moveTo(sx*.60,.665);sh.lineTo(sx*.60,1.005);sh.lineTo(sx*.78,1.005);sh.lineTo(sx*.915,.925);sh.lineTo(sx*.915,.705);sh.closePath();
+      const sh=new THREE.Shape(),X=v=>sx*v*KX;
+      sh.moveTo(X(.60),.665);sh.lineTo(X(.60),1.000);sh.lineTo(X(.78),1.010);sh.lineTo(X(.915),.930);sh.lineTo(X(.915),.705);sh.closePath();
       const gh2=new THREE.ExtrudeGeometry(sh,{depth:.05,bevelEnabled:false});
       const hous=new THREE.Mesh(gh2,S(0x1a2027,.45,.45));hous.position.z=fx-.024;cab.add(hous);
       const gl=new THREE.Mesh(gh2.clone(),S(0xdff0f8,.15,.1,{transparent:true,opacity:.45}));
       gl.scale.set(.985,.975,1);gl.position.z=fx+.004;cab.add(gl);
-      // Faceted silver reflector bowls behind the clear headlight cover.
       for(const px of [.665,.815]){
         const cup=new THREE.Mesh(new THREE.ConeGeometry(.083,.035,9,1,true),chromeBar);
-        cup.rotation.x=-Math.PI/2;cup.position.set(sx*px,.845,fx+.017);cab.add(cup);
+        cup.rotation.x=-Math.PI/2;cup.position.set(sx*px*KX,.845,fx+.017);cab.add(cup);
         const pr=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.03,16),lamp);
-        pr.rotation.x=Math.PI/2;pr.position.set(sx*px,.845,fx+.032);cab.add(pr);
-        const rg=new THREE.Mesh(new THREE.TorusGeometry(.062,.012,5,16),chrome);rg.position.set(sx*px,.845,fx+.032);cab.add(rg);
+        pr.rotation.x=Math.PI/2;pr.position.set(sx*px*KX,.845,fx+.032);cab.add(pr);
+        const rg=new THREE.Mesh(new THREE.TorusGeometry(.062,.012,5,16),chrome);rg.position.set(sx*px*KX,.845,fx+.032);cab.add(rg);
       }
-      B(cab,amber,sx*.882,.775,fx+.034,.055,.05,.02);
-      // Clear ribbing along each lens and a dark lower gasket.
-      for(let j=0;j<6;j++)B(cab,lens,sx*(.620+j*.048),.716,fx+.037,.009,.065,.006);
-      B(cab,blackTrim,sx*.755,.684,fx+.040,.28,.012,.012);
+      B(cab,amber,sx*.882*KX,.775,fx+.034,.055,.05,.02);
+      for(let j=0;j<6;j++)B(cab,lens,sx*(.620+j*.048)*KX,.716,fx+.037,.009,.065,.006);
+      B(cab,blackTrim,sx*.755*KX,.684,fx+.040,.28*KX,.012,.012);
     }
-    // bumper: body colour, black valance, mesh intake, fog lamps, plate
+    // bumper: body colour, black lower slatted intake between the fog lamps, round chrome-ringed fog lamps, plate
     B(cab,paint,0,.50,fx+.052,Wh+.02,.32,.14);
     B(cab,blackTrim,0,.325,fx+.052,Wh-.04,.09,.13);
-    // Wide lower intake, body-coloured horizontal blades, slim dividers.
-    B(cab,blackTrim,0,.535,fx+.125,1.12,.225,.012);
-    for(const yy of [.458,.544,.621])B(cab,paint,0,yy,fx+.139,1.13,.018,.025);
-    for(const xx of [-.39,-.20,0,.20,.39])B(cab,panelLight,xx,.54,fx+.144,.018,.17,.022);
-    {const cv=document.createElement('canvas');cv.width=160;cv.height=64;const q=cv.getContext('2d');q.fillStyle='#20252a';q.fillRect(0,0,160,64);q.fillStyle='#3a4148';for(let x=6;x<154;x+=12)q.fillRect(x,6,5,52);
-      const im=new THREE.Mesh(new THREE.PlaneGeometry(.78,.13),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)}));im.position.set(0,.52,fx+.124)}
+    B(cab,blackTrim,0,.455,fx+.125,1.06*KX,.19,.012);
+    for(const yy of [.405,.455,.505])B(cab,slatM,0,yy,fx+.134,1.04*KX,.022,.022);
+    for(const xx of [-.45,-.22,0,.22,.45])B(cab,blackTrim,xx*KX,.455,fx+.138,.014,.19,.02);
     for(const sx of [-1,1]){
-      const recess=new THREE.Mesh(new THREE.CylinderGeometry(.098,.088,.018,20),panelLight);recess.rotation.x=Math.PI/2;recess.position.set(sx*W*.325,.435,fx+.132);cab.add(recess);
-      const bezel=new THREE.Mesh(new THREE.TorusGeometry(.077,.012,6,24),chromeBar);bezel.position.set(sx*W*.325,.435,fx+.145);cab.add(bezel);
-      const ring=new THREE.Mesh(new THREE.TorusGeometry(.062,.010,6,20),blackTrim);ring.position.set(sx*W*.325,.435,fx+.122);cab.add(ring);
-      const fl=new THREE.Mesh(new THREE.CylinderGeometry(.048,.048,.03,14),lamp);fl.rotation.x=Math.PI/2;fl.position.set(sx*W*.325,.435,fx+.158);cab.add(fl);
+      const fxp=sx*W*.325*KX;
+      const recess=new THREE.Mesh(new THREE.CylinderGeometry(.098,.088,.018,20),S(0x20252a,.3,.5));recess.rotation.x=Math.PI/2;recess.position.set(fxp,.435,fx+.132);cab.add(recess);
+      const bezel=new THREE.Mesh(new THREE.TorusGeometry(.077,.014,6,24),chromeBar);bezel.position.set(fxp,.435,fx+.145);cab.add(bezel);
+      const fl=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.03,14),lamp);fl.rotation.x=Math.PI/2;fl.position.set(fxp,.435,fx+.158);cab.add(fl);
     }
     {const cv=document.createElement('canvas');cv.width=320;cv.height=100;const q=cv.getContext('2d');q.fillStyle='#fff';q.fillRect(0,0,320,100);q.fillStyle='#111';q.textAlign='center';q.textBaseline='middle';q.font='bold 56px Arial';q.fillText('الدبابة',160,54,300);q.lineWidth=7;q.strokeRect(4,4,312,92);
-      const fp=new THREE.Mesh(new THREE.PlaneGeometry(.50,.16),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)}));fp.position.set(0,.50,fx+.163);cab.add(fp)}
+      const fp=new THREE.Mesh(new THREE.PlaneGeometry(.50,.16),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)}));fp.position.set(0,.585,fx+.163);cab.add(fp)}
     // ---------- flatbed with drop sides ----------
     const bedMid=(zt+rz)/2-.05,bedLen=rz-zt,bedFloor=.92,bedTop=1.20;
     B(bd,bedMat,0,bedFloor,bedMid,Wh-.04,.05,bedLen-.12);
@@ -6054,20 +6051,52 @@ function makeCarFull(id,type,x,y,z,yaw=0){
     B(bd,bedMat,0,.60,zt-.055,Wh-.10,.10,.14);
     {const cv=document.createElement('canvas');cv.width=512;cv.height=240;const q=cv.getContext('2d');q.fillStyle='#fff';q.fillRect(0,0,512,240);q.fillStyle='#4aa3df';q.fillRect(0,0,512,78);q.fillStyle='#111';q.textAlign='center';q.textBaseline='middle';q.font='bold 50px Arial';q.fillText('مصر   EGYPT',256,42,480);q.font='bold 90px Arial';q.fillText('ن ط ا   ٥٦٧٨',256,160,480);q.lineWidth=10;q.strokeRect(5,5,502,230);
       const bp=new THREE.Mesh(new THREE.PlaneGeometry(.40,.18),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)}));bp.rotation.y=Math.PI;bp.position.set(0,.60,zt-.128);bd.add(bp)}
+    // ---------- underbody and small real-truck details ----------
+    {const steel=S(0x23272b,.55,.5),rust=S(0x3a3f44,.5,.55),pipe=S(0x6f777e,.8,.35);
+      // ladder chassis rails, cross members, rear axle with differential and leaf springs
+      for(const sx of [-1,1]){
+        B(bd,steel,sx*.40,.52,(zt+zf)/2-.2,.09,.17,zf-zt-.2);
+        B(bd,rust,sx*(Wh/2-.26),.50,zr,.06,.045,1.12);
+        B(bd,rust,sx*(Wh/2-.26),.455,zr+.50,.07,.05,.07);B(bd,rust,sx*(Wh/2-.26),.455,zr-.50,.07,.05,.07);
+        const sh=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.34,8),steel);sh.position.set(sx*(Wh/2-.30),.58,zr-.12);bd.add(sh);
+        // front tow hooks
+        B(cab,S(0x1b1e21,.4,.5),sx*.30*KX,.250,fx+.132,.05,.04,.10);
+      }
+      for(const zz of [zt+.55,zt+1.60,rz-.55])B(bd,steel,0,.60,zz,Wh-.50,.06,.07);
+      B(bd,steel,0,wr,zr,Wh-.52,.11,.11);
+      {const df=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),rust);df.position.set(0,wr,zr);df.scale.set(1.1,.9,1);bd.add(df)}
+      // spare wheel hanging flat under the rear of the bed
+      {const tr=new THREE.Mesh(new THREE.CylinderGeometry(.33,.33,.19,22),S(0x0e0f11,.05,.95));tr.position.set(0,.64,zt+1.00);bd.add(tr);
+       const rm=new THREE.Mesh(new THREE.CylinderGeometry(.21,.21,.2,18),S(0x9aa1a7,.6,.4));rm.position.set(0,.64,zt+1.00);bd.add(rm)}
+      // exhaust: pipe along the left side with a chrome tip past the rear edge
+      B(bd,pipe,-(Wh/2-.30),.43,(zt+zr)/2-.2,.06,.06,zr-zt-.40);
+      {const tp=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.14,12),chrome);tp.rotation.x=Math.PI/2;tp.position.set(-(Wh/2-.30),.43,zt-.02);bd.add(tp)}
+      // fuel tank
+      B(bd,steel,.18,.56,zr+.95,.62,.22,.78);
+      // red side reflectors at the rear corners, plate lamp
+      for(const sx of [-1,1])B(bd,S(0xc01818,0,.3,{emissive:0x600000,emissiveIntensity:.35}),sx*(Wh/2+.050),bedTop-.20,zt+.10,.012,.045,.075);
+      B(bd,S(0xf2f2f2,0,.4,{emissive:0xffffff,emissiveIntensity:.15}),0,.725,zt-.07,.10,.025,.04);
+    }
     CTX={revMat,cab};
     try{if(!window.__ct6Lights)window.__ct6Lights=setInterval(()=>{try{for(const c of cars.values()){if(!c.revMat)continue;const back=c.gear==='R'||(c.speed||0)<-.25;c.revMat.emissiveIntensity=back?3.2:.02}}catch(e){}},150)}catch(e){}
-    // door graphic: nested blue/green swooshes sweeping up toward the front
+    // door graphic (from the real truck photos): wide grey crescent band, thin green accent line and a dark-grey line under it; sags in the middle and rises to a point toward the rear of the door
     {const cv=document.createElement('canvas');cv.width=512;cv.height=176;const q=cv.getContext('2d');
-      const band=(y,t,c)=>{q.fillStyle=c;q.beginPath();q.moveTo(0,y);q.quadraticCurveTo(185,y+40,512,y-64);q.lineTo(512,y-64+t);q.quadraticCurveTo(185,y+40+t,0,y+t);q.closePath();q.fill()};
-      // dark-grey wedge tapering to the front, with green accent strokes above and below its tip
-      q.fillStyle='#4a4f55';q.beginPath();q.moveTo(0,118);q.quadraticCurveTo(230,96,512,30);q.lineTo(512,98);q.quadraticCurveTo(250,128,0,124);q.closePath();q.fill();
-      q.fillStyle='#2f3338';q.beginPath();q.moveTo(120,114);q.quadraticCurveTo(300,96,512,50);q.lineTo(512,98);q.quadraticCurveTo(300,122,120,121);q.closePath();q.fill();
-      q.fillStyle='#2f9e4a';q.beginPath();q.moveTo(0,98);q.quadraticCurveTo(220,70,430,6);q.lineTo(452,10);q.quadraticCurveTo(230,82,0,110);q.closePath();q.fill();
-      q.fillStyle='#3cae55';q.beginPath();q.moveTo(40,138);q.quadraticCurveTo(250,126,470,80);q.lineTo(476,90);q.quadraticCurveTo(250,140,40,148);q.closePath();q.fill();
+      const low=(d,e)=>{const k=e===undefined?d:d*e;return k};
+      // lower edge of the grey band (front point at x=0, rear point at x=512)
+      const strip=(d1,d2,fill)=>{q.fillStyle=fill;q.beginPath();
+        q.moveTo(512,16+.1*d1);q.bezierCurveTo(380,100+d1,200,140+d1,0,94+.1*d1);
+        q.lineTo(0,94+.1*d2);q.bezierCurveTo(200,140+d2,380,100+d2,512,16+.1*d2);q.closePath();q.fill()};
+      // grey band: upper edge bulges slightly, tapers to points at both ends
+      const gg=q.createLinearGradient(0,60,0,130);gg.addColorStop(0,'#a8aeb3');gg.addColorStop(.5,'#8a9096');gg.addColorStop(1,'#6d7379');
+      q.fillStyle=gg;q.beginPath();q.moveTo(0,86);q.bezierCurveTo(150,84,330,76,512,8);
+      q.lineTo(512,16);q.bezierCurveTo(380,100,200,140,0,94);q.closePath();q.fill();
+      q.fillStyle='rgba(255,255,255,.35)';q.beginPath();q.moveTo(20,87);q.bezierCurveTo(160,86,330,78,495,14);q.lineTo(490,20);q.bezierCurveTo(330,84,160,92,20,92);q.closePath();q.fill();
+      strip(4,15,'#2f9e4a');
+      strip(17,30,'#3c4146');
       const dm2=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
       const cvL=document.createElement('canvas');cvL.width=512;cvL.height=176;{const ql=cvL.getContext('2d');ql.translate(512,0);ql.scale(-1,1);ql.drawImage(cv,0,0)}
       const dmL=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cvL),transparent:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
-      for(const sx of [-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(1.18,.41),dm2);p.position.set(sx*(Wh/2+.050),.80,.20);p.rotation.y=-Math.PI/2;p.scale.x=-1;p.position.x+=sx*.07;cab.add(p)}}
+      for(const sx of [-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(1.18,.41),dm2);p.position.set(sx*(Wh/2+.050),.87,.20);p.rotation.y=-Math.PI/2;p.scale.x=-1;p.position.x+=sx*.07;cab.add(p)}}
     // steel wheels: tire sidewall ring + silver rim, vent holes, lugs, gold cap
     {const cv=document.createElement('canvas');cv.width=cv.height=256;const q=cv.getContext('2d');
       q.clearRect(0,0,256,256);
@@ -6076,11 +6105,12 @@ function makeCarFull(id,type,x,y,z,yaw=0){
       q.fillStyle='#a3a9af';q.beginPath();q.arc(128,128,108,0,7);q.fill();
       q.fillStyle='#8a9096';q.beginPath();q.arc(128,128,86,0,7);q.fill();
       q.fillStyle='#2b3035';for(let k=0;k<8;k++){const an=k/8*Math.PI*2+.39;q.beginPath();q.ellipse(128+Math.cos(an)*66,128+Math.sin(an)*66,11,16,an+Math.PI/2,0,7);q.fill()}
-      q.fillStyle='#9ca2a8';q.beginPath();q.arc(128,128,38,0,7);q.fill();
-      q.strokeStyle='#666d73';q.lineWidth=4;q.beginPath();q.arc(128,128,38,0,7);q.stroke();
-      q.fillStyle='#575d63';for(let k=0;k<5;k++){const an=k/5*Math.PI*2;q.beginPath();q.arc(128+Math.cos(an)*24,128+Math.sin(an)*24,5,0,7);q.fill()}
-      q.fillStyle='#c6aa56';q.beginPath();q.arc(128,128,12,0,7);q.fill();
-      q.fillStyle='#dde1e4';for(let k=0;k<5;k++){const an=k/5*Math.PI*2;q.beginPath();q.arc(127+Math.cos(an)*24,126+Math.sin(an)*24,2.5,0,7);q.fill()}
+      q.fillStyle='#1b1e21';q.beginPath();q.arc(128,128,44,0,7);q.fill();
+      q.strokeStyle='#7e858b';q.lineWidth=5;q.beginPath();q.arc(128,128,44,0,7);q.stroke();
+      for(let k=0;k<5;k++){const an=k/5*Math.PI*2-Math.PI/2,nx=128+Math.cos(an)*27,ny=128+Math.sin(an)*27;
+        q.fillStyle='#a2a8ad';q.beginPath();for(let j=0;j<6;j++){const aa=j/6*Math.PI*2;q.lineTo(nx+Math.cos(aa)*8.5,ny+Math.sin(aa)*8.5)}q.closePath();q.fill();
+        q.fillStyle='#4b5157';q.beginPath();q.arc(nx,ny,3.2,0,7);q.fill()}
+      q.fillStyle='#3a3f44';q.beginPath();q.arc(128,128,9,0,7);q.fill();
       const wt=new THREE.CanvasTexture(cv);
       for(const w of wheels){const sx=Math.sign(w.pivot.position.x)||1;
         const sw=new THREE.Mesh(new THREE.RingGeometry(wr*.64,wr*.995,44),S(0x0f1113,.05,.95));sw.rotation.y=sx*Math.PI/2;sw.position.x=sx*.148;w.tire.add(sw);
