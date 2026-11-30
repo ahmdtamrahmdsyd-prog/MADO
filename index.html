@@ -4890,6 +4890,7 @@ function restoreMenuWorld(){
   try{ensureMenuTerrain()}catch(e){}
   try{if(typeof menuBeachGroup!=='undefined'&&menuBeachGroup){menuBeachGroup.visible=true;let _ring=null;menuBeachGroup.children.forEach(c=>{if(c.type==='Group'){const isRing=c.children.every(x=>x.isMesh&&x.material&&x.material.color&&x.material.color.getHex()===0x0a06f4);c.visible=!isRing;if(isRing)_ring=c}});if(_ring)_ring.visible=false;if(typeof updateMenuCharacter==='function')updateMenuCharacter();if(menuPreviewAvatar){menuPreviewAvatar.group.position.set(MENU_SCENE.x,MENU_SCENE.y,MENU_SCENE.z);menuPreviewAvatar.group.rotation.y=Math.PI+(typeof menuAvatarRotationY!=='undefined'?menuAvatarRotationY:0);menuPreviewAvatar.group.scale.setScalar((innerWidth<480?.82:1.25)*(typeof characterSize!=='undefined'?characterSize:1));menuPreviewAvatar.group.visible=true}}}catch(e){}
   try{portalInstances.forEach(p=>p.group.visible=true);if(portalInstances[0])portalInstances[0].group.position.set(MENU_SCENE.x,Y0+2.25,MENU_SCENE.z-4.2)}catch(e){}
+  try{menuAvatarIntroDone=false;menuAvatarIntroStart=performance.now()}catch(e){}
   menuMode=true;
   try{const _ls=document.getElementById('worldLoadingScreen');if(_ls){_ls.classList.remove('active','fade-out');_ls.setAttribute('aria-hidden','true')}worldEntryBusy=false}catch(e){}
   clearTimeout(menuIntroTimer);if(typeof revealMenuControls==='function')revealMenuControls();
