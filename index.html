@@ -4882,12 +4882,12 @@ function restoreMenuWorld(){
   try{setWorldObjectsVisible(true)}catch(e){}
   if(typeof spaceGroup!=='undefined'&&spaceGroup)spaceGroup.visible=false;
   try{scene.background.set(0x87ceeb);scene.fog.color.set(0x87ceeb);scene.fog.near=RD*CS*.5;scene.fog.far=RD*CS*.92}catch(e){}
-  try{pl.x=MENU_SCENE.x;pl.y=Y0+1.01;pl.z=MENU_SCENE.z;pl.vx=0;pl.vy=0;pl.vz=0;pl.yaw=0;pl.pitch=0;pl.g=false;pl.fly=false}catch(e){}
+  try{pl.x=MENU_SCENE.x;pl.y=Y0+1.01;pl.z=MENU_SCENE.z+5.2;pl.vx=0;pl.vy=0;pl.vz=0;pl.yaw=0;pl.pitch=0;pl.g=false;pl.fly=false}catch(e){}
   try{sel.visible=false}catch(e){}
   dirty=true;pcx=1e9;pcz=1e9;cam.fov=70;cam.updateProjectionMatrix();
   try{for(let i=0;i<8;i++)updateChunks(60)}catch(e){}
-  try{portalInstances.forEach(p=>p.group.visible=true);if(portalInstances[0])portalInstances[0].group.position.set(MENU_SCENE.x,Y0+2.25,MENU_SCENE.z-4.2)}catch(e){}
-  try{if(typeof menuBeachGroup!=='undefined'&&menuBeachGroup){menuBeachGroup.visible=true;let _av=null;menuBeachGroup.children.forEach(c=>{if(c.type==='Group'){const ring=c.children.every(x=>x.isMesh&&x.material&&x.material.color&&x.material.color.getHex()===0x0a06f4);c.visible=!ring;if(!ring)_av=c}});if(_av){_av.position.set(pl.x,pl.y-0.5,pl.z-7);_av.rotation.y=Math.PI}}}catch(e){}
+  try{portalInstances.forEach(p=>p.group.visible=true);if(portalInstances[0])portalInstances[0].group.position.set(MENU_SCENE.x,Y0+2.25,MENU_SCENE.z-1.6)}catch(e){}
+  try{if(typeof menuBeachGroup!=='undefined'&&menuBeachGroup){menuBeachGroup.visible=true;let _av=null;menuBeachGroup.children.forEach(c=>{if(c.type==='Group'){const ring=c.children.every(x=>x.isMesh&&x.material&&x.material.color&&x.material.color.getHex()===0x0a06f4);c.visible=!ring;if(!ring)_av=c}});if(_av){_av.position.set(MENU_SCENE.x,MENU_SCENE.y,MENU_SCENE.z);_av.rotation.y=Math.PI}}}catch(e){}
   try{thirdPersonCameraPos=null}catch(e){}
   try{const _ls=document.getElementById('worldLoadingScreen');if(_ls){_ls.classList.remove('active','fade-out');_ls.setAttribute('aria-hidden','true')}worldEntryBusy=false}catch(e){}
   clearTimeout(menuIntroTimer);if(typeof revealMenuControls==='function')revealMenuControls();
@@ -6814,7 +6814,7 @@ function arena(){
   if(Math.round((x+46)/12)%3===0)bx(M.line,x,Y+0.41,z,5,0.04,0.26)}
  for(let i=-8;i<8;i++)for(let j=0;j<2;j++)bx(((i+j)%2)?M.line:M.chalk,2+j*1.2,Y+0.42,mid(2)+0.5+i*1.1,1.15,0.05,1.05);
  // ---- grandstands
- const SEG=24,ROWS=5,RISE=1.2,DEP=1.9,Z0=10.4,CHAIRS=8,chairs=[];
+ const SEG=24,ROWS=5,RISE=1.2,DEP=1.9,Z0=10.4,CHAIRS=16,chairs=[];
  for(let sx=-36;sx<=144;sx+=SEG){
   const z0=mid(sx)+0.5,si=Math.round((sx+36)/SEG);
   for(const s of [-1,1]){
@@ -6822,11 +6822,15 @@ function arena(){
    bx(M.led,sx,Y+1.24,z0+s*(Z0-0.5),SEG-0.3,0.16,0.95);
    for(let t=0;t<ROWS;t++){
     const zz=z0+s*(Z0+0.7+t*DEP);
-    bx(t%2?M.step:M.step2,sx,Y+t*RISE+RISE/2,zz,SEG-0.3,RISE,DEP);
+    bx(M.step,sx,Y+t*RISE+RISE/2,zz,SEG-0.3,RISE,DEP*0.64);
+    bx(M.step2,sx,Y+t*RISE+RISE/2,zz+s*DEP*0.35,SEG-0.3,RISE,DEP*0.3);
     for(let c=0;c<CHAIRS;c++){
+     if(c%5===2)continue;
      const cx=sx+(c-(CHAIRS-1)/2)*(SEG/CHAIRS);
-     chairs.push([cx,Y+t*RISE+RISE+0.1,zz-s*0.5,s,[0x18c6ff,0xff8f2b,0xf4f8fc,0x1b2b52][(si+t+c)%4]]);
+     chairs.push([cx,Y+t*RISE+RISE+0.12,zz-s*0.4,s,(t>=ROWS-1)?0xe8eef6:(si%2?0x1b2a45:0x16233a)]);
     }
+    const ax=sx+(2-(CHAIRS-1)/2)*(SEG/CHAIRS);
+    bx(M.dark,ax,Y+t*RISE+RISE/2,zz,1.15,RISE+0.05,DEP*0.92);
    }
    const zB=z0+s*(Z0+0.7+ROWS*DEP);
    bx(M.bar,sx,Y+ROWS*RISE+0.9,zB,SEG-0.3,1.9,0.6);
@@ -6857,14 +6861,14 @@ function arena(){
   arr.forEach((b,i)=>{dummy.position.set(b[0],b[1],b[2]);dummy.scale.set(b[3],b[4],b[5]);dummy.updateMatrix();inst.setMatrixAt(i,dummy.matrix)});
   inst.instanceMatrix.needsUpdate=true;inst.frustumCulled=false;add(inst);list.push(inst);
  });
- const panGeo=new THREE.BoxGeometry(2.1,0.22,1.25),backGeo=new THREE.BoxGeometry(2.1,0.95,0.18);
+ const panGeo=new THREE.BoxGeometry(0.62,0.12,0.54),backGeo=new THREE.BoxGeometry(0.62,0.64,0.11);
  const panI=new THREE.InstancedMesh(panGeo,new THREE.MeshLambertMaterial({color:0xffffff}),chairs.length);
  const backI=new THREE.InstancedMesh(backGeo,new THREE.MeshLambertMaterial({color:0xffffff}),chairs.length);
  const col=new THREE.Color();
  chairs.forEach((c,i)=>{
   dummy.scale.set(1,1,1);
   dummy.position.set(c[0],c[1],c[2]);dummy.updateMatrix();panI.setMatrixAt(i,dummy.matrix);
-  dummy.position.set(c[0],c[1]+0.55,c[2]-c[3]*0.55);dummy.updateMatrix();backI.setMatrixAt(i,dummy.matrix);
+  dummy.position.set(c[0],c[1]+0.34,c[2]-c[3]*0.26);dummy.updateMatrix();backI.setMatrixAt(i,dummy.matrix);
   col.setHex(c[4]);panI.setColorAt(i,col);backI.setColorAt(i,col);
  });
  panI.instanceMatrix.needsUpdate=true;backI.instanceMatrix.needsUpdate=true;
