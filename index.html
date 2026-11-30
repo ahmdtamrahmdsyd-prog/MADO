@@ -6707,7 +6707,7 @@ function arena(){
  try{
   if(window.__arenaHidden&&window.__arenaHidden.length){window.__arenaHidden.forEach(o=>{try{o.visible=true}catch(e){}});window.__arenaHidden=[]}
   const racing=(typeof on!=='undefined'&&on)||(window.ecRace&&window.ecRace.on);
-  if(!racing)return;
+  if(!racing){if(window.__arenaTick){clearInterval(window.__arenaTick);window.__arenaTick=null}return;}
 
  
  if(window.__arenaTick){clearInterval(window.__arenaTick);window.__arenaTick=null}
@@ -6788,7 +6788,7 @@ function arena(){
  mkSign(false);mkSign(true);
  const hideLegacy=()=>{
  // ---- hide legacy geometry at group level, then leftover meshes
- const ours=new Set(list);let hid=0;
+ const ours=new Set(list);let hid=0;const HID=[];
  scene.children.forEach(ch=>{
   if(ours.has(ch))return;
   if(!ch.isMesh&&!ch.isGroup&&!ch.isSprite)return;
@@ -6799,7 +6799,7 @@ function arena(){
   const cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2;
   if(sx>140||sz>70)return;
   const dz=Math.abs(cz-(mid(cx)+0.5));
-  if(cx>-46&&cx<152&&dz<30&&bb.max.y>Y+1.2)ch.visible=false,hid++;
+  if(cx>-46&&cx<152&&dz<30&&bb.max.y>Y+1.2)ch.visible=false,HID.push(ch),hid++;
  });
  scene.traverse(o=>{
   if(!o.isMesh||ours.has(o))return;
@@ -6812,14 +6812,16 @@ function arena(){
   const dz=Math.abs(cz-(mid(cx)+0.5));
   if(dz>30)return;
   const thin=sx<1.3&&sz<1.3;
-  if(dz>5&&bb.max.y>Y+1.2){o.visible=false;hid++;return}
-  if(dz<=5&&bb.max.y>Y+4.2&&!thin){o.visible=false;hid++;return}
-  if(dz<9.5&&sy<0.9&&bb.min.y>=Y-0.6&&sx<14&&sz<14){o.visible=false;hid++;return}
+  if(dz>5&&bb.max.y>Y+1.2){o.visible=false;HID.push(o);hid++;return}
+  if(dz<=5&&bb.max.y>Y+4.2&&!thin){o.visible=false;HID.push(o);hid++;return}
+  if(dz<9.5&&sy<0.9&&bb.min.y>=Y-0.6&&sx<14&&sz<14){o.visible=false;HID.push(o);hid++;return}
  });
   return hid;
  };
  hideLegacy();
  [400,1200,3000,7000].forEach(ms=>setTimeout(()=>{try{hideLegacy()}catch(e){}},ms));
+ window.__arenaHidden=(window.__arenaHidden||[]).concat(HID);
+ window.__arenaRestore=()=>{if(window.__arenaHidden){window.__arenaHidden.forEach(o=>{try{o.visible=true}catch(e){}});window.__arenaHidden=[]}};
  // ---- flames
  const pyro=[];
  for(const px of [-3,11])for(const s of [-1,1]){
