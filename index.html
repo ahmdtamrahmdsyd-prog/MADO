@@ -1282,7 +1282,7 @@ const KEY='ecGraphicsTier',TKEY='ecDeviceTier2',N=['potato','low','medium','high
 const touch=matchMedia('(pointer:coarse)').matches;
 const P=[
 {hi:false,ao:false,pr:[.6,.8],rd:[4,5],sh:0,an:1,bud:3,fps:30},
-{hi:false,ao:false,pr:[.85,1],rd:[5,6],sh:0,an:2,bud:4,fps:30},
+{hi:false,ao:false,pr:[.72,1],rd:[4,6],sh:0,an:2,bud:2,fps:30},
 {hi:false,ao:true,pr:[1.15,1.25],rd:[6,8],sh:0,an:4,bud:6,fps:60},
 {hi:true,ao:true,pr:[1.5,1.5],rd:[7,9],sh:1024,an:8,bud:7,fps:60},
 {hi:true,ao:true,pr:[1.9,2],rd:[9,11],sh:2048,an:16,bud:8,fps:60}];
@@ -1334,7 +1334,7 @@ try{const mm=localStorage.getItem(KEY);if(N.indexOf(mm)>=0)manual=mm}catch(e){}
 try{saved=JSON.parse(localStorage.getItem(TKEY)||'null')}catch(e){}
 if(saved&&saved.v===5&&saved.i>=0&&saved.i<=4)info=saved;
 else{try{info=measure()}catch(e){info={v:5,i:1,score:0,gpu:'',mem:0,cores:0,gf:0,cpu:0,scr:''}}try{localStorage.setItem(TKEY,JSON.stringify(info))}catch(e){}}
-i=manual?N.indexOf(manual):info.i;
+i=manual?N.indexOf(manual):info.i;if(!manual&&touch){const weakGPU=/adreno[^0-9]*(?:5[0-9]{2}|60[0-9]|61[0-9])\b/i.test(info.gpu||'');const phone=/redmi\s*9t|m2010j19/i.test(navigator.userAgent);if(weakGPU||phone||(info.mem&&info.mem<=4))i=Math.min(i,1);else i=Math.min(i,2)}
 const p=P[i],k=touch?0:1,PIX=[3.2e5,5.2e5,8.5e5,1.4e6,2.4e6][i],prx=(i>=3)?Math.max(p.pr[k],[0,0,0,1.5,2][i]):(touch?Math.max(.5,Math.min(p.pr[k],Math.sqrt(PIX/Math.max(1,innerWidth*innerHeight)))):p.pr[k]);
 return {i:i,name:N[i],label:AR[i],measured:AR[info.i],manual:manual,auto:!manual,info:info,hi:p.hi,ao:p.ao,pr:prx,rd:p.rd[k],sh:p.sh,an:p.an,bud:p.bud,fps:p.fps}
 })();
@@ -1702,7 +1702,7 @@ try{
 }catch(e){console.warn('تعذر تحميل العالم المحفوظ',e);savedGame=null}
 worldClock=worldTimeMode==='night'?.75:.25;dayLight=worldTimeMode==='night'?.18:1;
 let bcJson=null,saveLastAt=0,saveNeedWrite=false,lastEditAt=0;
-function saveWorld(force){
+function saveWorld(force){if(window.ecRace&&window.ecRace.aiState&&window.ecRace.aiState().solo)return;
   try{
     const now=performance.now();
     if(!force&&(dirty||saveNeedWrite)&&now-lastEditAt<3000)return;
@@ -1723,7 +1723,7 @@ function saveWorld(force){
 const GRAPHICS_KEY='ecGraphicsTier';
 let graphicsQuality=ecProfile.manual||'auto';
 const highGraphics=ecProfile.hi,cvs=document.getElementById('g'),R=new THREE.WebGLRenderer({canvas:cvs,antialias:highGraphics,powerPreference:ecProfile.i>=2?'high-performance':'low-power'});
-const lowEndDevice=ecProfile.i<=1;R.setPixelRatio(ecProfile.i>=3?Math.min(Math.max(devicePixelRatio,ecProfile.pr),ecProfile.i>=4?3:2):Math.min(devicePixelRatio,ecProfile.pr));try{const ti=document.getElementById('ecTierInfo');if(ti){const I=ecProfile.info||{};ti.style.whiteSpace='pre-line';ti.textContent='المستوى الحالي: '+ecProfile.label+(ecProfile.auto?' (تلقائي)':' (يدوي)')+'\nالرام: '+(I.mem?I.mem+' جيجا':'مش معروف')+' · الأنوية: '+(I.cores||'؟')+'\nكارت الشاشة: '+(I.gpu||'مش معروف')+'\nقوة الكارت (قياس): '+(I.gf||0)+' · سرعة المعالج (قياس): '+(I.cpu||0)+'\nالشاشة: '+(I.scr||'؟')+' · النتيجة: '+(I.score||0)+' ← '+(ecProfile.measured||'')+'\nالقياس بيحصل مرة واحدة والجودة بتفضل ثابتة. اختار تلقائي لإعادة القياس.'}}catch(e){}
+const lowEndDevice=ecProfile.i<=1;R.setPixelRatio(ecProfile.i>=3?Math.min(Math.max(devicePixelRatio,ecProfile.pr),ecProfile.i>=4?3:2):Math.min(devicePixelRatio,ecProfile.pr));try{const ti=document.getElementById('ecTierInfo');if(ti){const I=ecProfile.info||{};ti.style.whiteSpace='pre-line';ti.textContent='المستوى الحالي: '+ecProfile.label+(ecProfile.auto?' (تلقائي)':' (يدوي)')+'\nالرام: '+(I.mem?I.mem+' جيجا':'مش معروف')+' · الأنوية: '+(I.cores||'؟')+'\nكارت الشاشة: '+(I.gpu||'مش معروف')+'\nقوة الكارت (قياس): '+(I.gf||0)+' · سرعة المعالج (قياس): '+(I.cpu||0)+'\nالشاشة: '+(I.scr||'؟')+' · النتيجة: '+(I.score||0)+' ← '+(ecProfile.measured||'')+'\nالتلقائي بيختار جودة مناسبة مرة واحدة عند البداية وتفضل ثابتة أثناء اللعب. اختار تلقائي لإعادة القياس.'}}catch(e){}
 R.toneMapping=THREE.NoToneMapping;R.toneMappingExposure=1;if(highGraphics){R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap} else R.shadowMap.enabled=false;
 if('outputColorSpace' in R)R.outputColorSpace=THREE.SRGBColorSpace;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x87ceeb);scene.fog=new THREE.Fog(0x87ceeb,RD*CS*(highGraphics?.55:.5),RD*CS*(highGraphics?1.28:.92));
@@ -3022,7 +3022,7 @@ try{
   soundEnabled=localStorage.getItem('earthCraftSound')!=='off';
 }catch(e){}
 let lastFrame=0;
-function showMainMenu(){if(onlineWorldRef&&typeof leaveOnlineWorld==='function')leaveOnlineWorld();for(const id of [...onlineRemotePlayers.keys()])onlineRemovePlayer(id);const notice=document.getElementById('onlineNotice');if(notice)notice.style.display='none';showMenuVideo();menuMode=true;mainPanel.style.display='flex';settingsPanel.style.display='none';onlinePanel.style.display='none';pausePanel.style.display='none';characterPanel.style.display='none';document.getElementById('onlineCodeModal').style.display='none';document.getElementById('onlineNameModal').style.display='none';if(typeof onlineHideCount==='function')onlineHideCount();ov.style.display='flex';pauseBtn.style.display='none'}
+function showMainMenu(){if(window.ecRace&&window.ecRace.aiState&&window.ecRace.aiState().solo)window.ecRace.stop();if(onlineWorldRef&&typeof leaveOnlineWorld==='function')leaveOnlineWorld();for(const id of [...onlineRemotePlayers.keys()])onlineRemovePlayer(id);const notice=document.getElementById('onlineNotice');if(notice)notice.style.display='none';showMenuVideo();menuMode=true;mainPanel.style.display='flex';settingsPanel.style.display='none';onlinePanel.style.display='none';pausePanel.style.display='none';characterPanel.style.display='none';document.getElementById('onlineCodeModal').style.display='none';document.getElementById('onlineNameModal').style.display='none';if(typeof onlineHideCount==='function')onlineHideCount();ov.style.display='flex';pauseBtn.style.display='none'}
 function showSettings(){if(!settingsFromPause)showMenuVideo();if(!settingsFromPause)menuMode=true;mainPanel.style.display='none';characterPanel.style.display='none';settingsPanel.style.display='flex';onlinePanel.style.display='none';pausePanel.style.display='none';document.getElementById('onlineCodeModal').style.display='none';document.getElementById('onlineNameModal').style.display='none';ov.style.display='flex';settingsPanel.classList.remove('menu-hidden');settingsPanel.classList.add('menu-reveal');updateSettingsUI()}
 function showPause(){showMenuVideo();menuMode=false;characterPanel.style.display='none';mainPanel.classList.remove('menu-hidden','menu-reveal');settingsPanel.classList.remove('menu-hidden','menu-reveal');mainPanel.style.display='none';settingsPanel.style.display='none';onlinePanel.style.display='none';document.getElementById('onlineCodeModal').style.display='none';document.getElementById('onlineNameModal').style.display='none';pausePanel.style.display='flex';ov.style.display='flex';pauseBtn.style.display='none'}
 const dayModeBtn=document.getElementById('dayModeBtn'),nightModeBtn=document.getElementById('nightModeBtn'),characterSmallerBtn=document.getElementById('characterSmallerBtn'),characterLargerBtn=document.getElementById('characterLargerBtn'),characterResetSizeBtn=document.getElementById('characterResetSizeBtn');
@@ -6234,7 +6234,7 @@ setInterval(()=>{
     remoteRef.child(c.id+'/driver').transaction(v=>v===d?null:v,()=>{},false)
   }
 },2000);
-function saveCars(){if(worldKey!=='offline'||carsLoadedFor!=='offline')return;try{localStorage.setItem(CAR_KEY,JSON.stringify([...cars.values()].filter(c=>!c.remote).map(c=>({id:c.id,type:c.type,x:+c.x.toFixed(2),y:+c.y.toFixed(2),z:+c.z.toFixed(2),yaw:+c.yaw.toFixed(3),fuel:c.fuel,health:c.health,owner:c.owner||'local',locked:c.locked!==false,sentry:!!c.sentry,amb:!!(c.cockpit?c.cockpit.userData.amb:c._amb),ai:c.cockpit?(c.cockpit.userData.ambIdx|0):(c._ambIdx|0),light:!!c.light,sg:c.sigS===3?3:0,wp:c.wipOn?1:0,ci:c.colIdx|0,eng:c.engineOn===false?0:1,garaged:!!c.garaged,driveMode:c.driveMode||'normal',speedLimit:c.speedLimit||0,welcomeLights:!!c.welcomeLights,bricks:!!c.bricks}))))}catch(e){}}
+function saveCars(){if(worldKey!=='offline'||carsLoadedFor!=='offline')return;try{localStorage.setItem(CAR_KEY,JSON.stringify([...cars.values()].filter(c=>!c.remote&&!c.raceSession).map(c=>({id:c.id,type:c.type,x:+c.x.toFixed(2),y:+c.y.toFixed(2),z:+c.z.toFixed(2),yaw:+c.yaw.toFixed(3),fuel:c.fuel,health:c.health,owner:c.owner||'local',locked:c.locked!==false,sentry:!!c.sentry,amb:!!(c.cockpit?c.cockpit.userData.amb:c._amb),ai:c.cockpit?(c.cockpit.userData.ambIdx|0):(c._ambIdx|0),light:!!c.light,sg:c.sigS===3?3:0,wp:c.wipOn?1:0,ci:c.colIdx|0,eng:c.engineOn===false?0:1,garaged:!!c.garaged,driveMode:c.driveMode||'normal',speedLimit:c.speedLimit||0,welcomeLights:!!c.welcomeLights,bricks:!!c.bricks}))))}catch(e){}}
 function loadCars(){try{if(worldKey!==carWorldId())setRemoteSync();if(worldKey!=='offline')return;if(cars.size){carsLoadedFor='offline';return}const a=JSON.parse(localStorage.getItem(CAR_KEY)||'[]');for(const d of a){if(!Number.isFinite(d.x)||!Number.isFinite(d.y)||!Number.isFinite(d.z))continue;const id=typeof d.id==='string'&&d.id.startsWith('car_')?d.id:'car_local_'+Math.random().toString(36).slice(2,9),c=makeCar(id,(defs[d.type|0]?d.type|0:2),d.x,d.y,d.z,d.yaw||0);c.owner=d.owner||'local';c.locked=d.locked!==false;c.sentry=!!d.sentry;c.garaged=!!d.garaged;c.driveMode=d.driveMode||'normal';c.speedLimit=Number(d.speedLimit)||0;c.welcomeLights=!!d.welcomeLights;c.root.visible=!c.garaged;c.fuel=c.type===4||!Number.isFinite(d.fuel)?100:d.fuel;c.health=Number.isFinite(d.health)?d.health:100;c._amb=!!d.amb;c._ambIdx=d.ai|0;if(c.cockpit&&c.cockpit.userData){c.cockpit.userData.amb=c._amb;c.cockpit.userData.ambIdx=c._ambIdx}c.light=!!d.light;c.sigS=d.sg===3?3:0;c.wipOn=!!d.wp;c.colIdx=d.ci|0;if(d.eng===0)c.engineOn=false;cars.set(id,c)}carsLoadedFor='offline'}catch(e){console.warn('loadCars',e)}}
 let carPlacementBusy=false;
 function carOwnerKey(owner){return String(owner||'local').replace(/[.#$\/\[\]]/g,'_').slice(0,80)||'local'}
@@ -6603,12 +6603,17 @@ const baseGen=gen;gen=function(cx,cz){if(!on)return baseGen(cx,cz);const d=new U
  for(let i=0;i<CS;i++)for(let k=0;k<CS;k++){const x=cx*CS+i,z=cz*CS+k,dz=z-mid(x),a=Math.abs(dz),on_=x>=-30&&x<=END+30,put=(y,id)=>{d[i+k*CS+y*CS*CS]=id};
   for(let y=0;y<Y0;y++)put(y,3);let g=1;
   if(on_&&a<=9){g=a<=8?23:((x>>1)&1)?97:18;if(a===7||a===0&&(x&7)<4)g=18;if(a<=8&&(x>=-1&&x<3||x>=END-1&&x<END+3))g=((x+dz)&1)?23:18}
-  else if(on_&&a===10)g=24;else if(x>400&&x<450&&a>11&&a<26)g=9;
+  else if(on_&&a===10)g=(x%4<2?18:26);else if(on_&&a>11&&a<=14)g=((x>>2)&1)?22:95;else if(x>400&&x<450&&a>11&&a<26)g=9;
   put(Y0,g);if(!on_)continue;
   if(a===11){put(Y0+1,((x>>2)&1)?97:18);if(x%12===0){put(Y0+2,24);put(Y0+3,24);put(Y0+4,102)}}
   if((x===-2||x===END+3)){if(a===11)for(let y=1;y<=8;y++)put(Y0+y,24);if(a<=11){put(Y0+8,((a+x)&1)?23:18);put(Y0+9,((a+x)&1)?18:23)}}
   if(x>250&&x<300){if(a===11)for(let y=1;y<=6;y++)put(Y0+y,y===3?102:24);if(a<=11)put(Y0+7,(a===0||a===7)&&x%4===0?102:23)}
   if(x>400&&x<450&&x%12===6){if(a===12)for(let y=1;y<=9;y++)put(Y0+y,97);if(a<=12)put(Y0+9,a%4?97:102)}
+  if(x>65&&x<165&&dz>15&&dz<25){
+   const edge=dz===16||dz===24||x===66||x===164;
+   for(let yy=1;yy<=5;yy++)put(Y0+yy,edge?(yy===3||yy===4?150:24):0);
+   put(Y0+6,23);if(x%12===0&&dz===16)put(Y0+3,102);
+  }
   if(window.ecLite)continue;
   if(x>-24&&x<60&&a>=14&&a<=21){const s=a-13;for(let y=1;y<s;y++)put(Y0+y,24);put(Y0+s,18);put(Y0+s+1,(x*7+a*3)%4?[97,99,150,98][Math.abs(x*5+a)%4]:0);if(a===21){for(let y=1;y<=13;y++)put(Y0+y,x%10?(y>11?150:0):24);if(x%10===0)put(Y0+14,102)}}
   else if(x%60===30&&a>=23&&a<=24){const h=14+(x%7);for(let y=1;y<=h;y++)put(Y0+y,y%5?24:150);put(Y0+h+1,102)}
@@ -6621,10 +6626,10 @@ const gate=i=>{const x=(i+1)*END/8,air=R&&R.m==='air';return{x,y:air?Y0+15+[0,7,
 function drawRings(){for(const m of rings){scene.remove(m);m.geometry.dispose();m.material.dispose()}rings=[];if(!on)return;
  for(let i=0;i<8;i++){const g=gate(i),m=new THREE.Mesh(new THREE.TorusGeometry(g.r,i===7?.6:.3,8,40),new THREE.MeshBasicMaterial({color:0x35d6ff,transparent:true,opacity:.75}));m.rotation.y=Math.PI/2;m.position.set(g.x,g.y,g.z);scene.add(m);rings.push(m)}}
 let mini,open_=false;
-function ui(){if(hud)return;hud=document.createElement('div');hud.dir='rtl';hud.style.cssText='position:fixed;top:calc(env(safe-area-inset-top, 0px) + 96px);right:max(8px,env(safe-area-inset-right));z-index:70;max-width:min(285px,46vw);max-height:calc(100vh - 68px);overflow:auto;padding:8px 10px;border-radius:16px;background:linear-gradient(160deg,#0d2136f2,#08121dd9);color:#fff;font:700 13px system-ui;text-align:center;border:1px solid #35d6ff80;box-shadow:0 10px 28px #000a,inset 0 1px 0 #ffffff1f;pointer-events:none';
- info=document.createElement('div');info.style.whiteSpace='pre-line';btns=document.createElement('div');btns.style.cssText='display:flex;gap:8px;justify-content:center;margin-top:8px;pointer-events:auto';
- for(const [t,m,g] of [['🏁 سباق الأرض','ground','linear-gradient(180deg,#d4242f,#8f1019)'],['🚀 سباق الطيران','air','linear-gradient(180deg,#2a6fd4,#1a4d94)'],['إنهاء','free','linear-gradient(180deg,#5a636e,#3e454e)']]){const b=document.createElement('button');b.textContent=t;b.style.cssText='border:1px solid #ffffff2e;border-radius:10px;padding:8px 10px;background:'+g+';color:#fff;font:inherit;box-shadow:0 3px 8px #0007,inset 0 1px 0 #ffffff2e;cursor:pointer';b.onclick=()=>{open_=false;choose(m)};btns.append(b)}
- mini=document.createElement('button');mini.style.cssText='border:1px solid #35d6ff55;background:#0e2c42cc;color:#cfefff;font:800 11px system-ui;padding:4px 10px;border-radius:999px;pointer-events:auto;white-space:nowrap;cursor:pointer';mini.onclick=()=>{open_=!open_};
+function ui(){if(hud)return;hud=document.createElement('div');hud.dir='rtl';hud.style.cssText='position:fixed;top:calc(env(safe-area-inset-top, 0px) + 96px);right:max(8px,env(safe-area-inset-right));z-index:70;max-width:min(270px,45vw);max-height:calc(100vh - 68px);overflow:auto;padding:1px 4px;border-radius:12px;background:#08121d99;color:#fff;font:700 13px system-ui;text-align:center;border:1px solid #35d6ff66;pointer-events:none';
+ info=document.createElement('div');info.style.whiteSpace='pre-line';btns=document.createElement('div');btns.style.cssText='display:flex;gap:6px;justify-content:center;margin-top:6px;pointer-events:auto';
+ for(const [t,m] of [['🏁 سباق الأرض','ground'],['🚀 سباق الطيران','air'],['إنهاء','free']]){const b=document.createElement('button');b.textContent=t;b.style.cssText='border:0;border-radius:9px;padding:7px 9px;background:#17617a;color:#fff;font:inherit';b.onclick=()=>{open_=false;choose(m)};btns.append(b)}
+ mini=document.createElement('button');mini.style.cssText='border:0;background:none;color:#fff;font:700 11px system-ui;padding:3px 6px;pointer-events:auto;white-space:nowrap';mini.onclick=()=>{open_=!open_};
  for(const ev of ['pointerdown','touchstart','mousedown','click'])hud.addEventListener(ev,e=>e.stopPropagation());
  hud.append(mini,info,btns);document.body.append(hud)}
 let deco=[],lamps=[],big,rp={},rpRef=null,sent=0,ping=0;
@@ -6633,6 +6638,11 @@ function sign(text,bg,x,y,z,w,h,ry){const c=document.createElement('canvas');c.w
 function decor(){for(const m of deco){scene.remove(m);m.geometry.dispose();if(m.material.map)m.material.map.dispose();m.material.dispose()}deco=[];lamps=[];if(!on)return;
  for(let x=40,i=0;x<END&&!window.ecLite;x+=45,i++){if(x>245&&x<305)continue;const ry=-Math.atan((mid(x+1)-mid(x-1))/2);for(const s of [-1,1])sign(i%2?'❯  ❯  ❯  ❯':['سباق السرعة','عالم السباق','TURBO'][i%3],i%2?'#e0b000':['#b3121f','#0b4f8a','#111827'][i%3],x,Y0+2.6,mid(x)+.5+s*10.4,7,1.3,ry)}
  sign('🏁 البداية 🏁','#b3121f',-2.1,Y0+11.5,.5,16,3,-Math.PI/2);sign('🏁 النهاية 🏁','#111827',END+2.9,Y0+11.5,mid(END)+.5,16,3,-Math.PI/2);
+ sign('PIT LANE • الصيانة','#123e64',104,Y0+8,20,24,2.5,0);
+ for(let x=20;x<END;x+=100){for(const side of [-1,1]){
+  const mast=add(new THREE.Mesh(new THREE.CylinderGeometry(.10,.10,8,6),new THREE.MeshLambertMaterial({color:0xa9bbc9})));mast.position.set(x,Y0+5,mid(x)+side*15);
+  sign(x%200?'EARTH CRAFT • RACING':'🏁  SPEED FESTIVAL',x%200?'#086e83':'#b12b47',x,Y0+8.2,mid(x)+side*15,8,1.8,0);
+ }}
  for(let i=-2;i<=2;i++){const m=add(new THREE.Mesh(new THREE.SphereGeometry(.45,14,10),new THREE.MeshBasicMaterial({color:0x330000})));m.position.set(-2.2,Y0+7.3,.5+i*2);lamps.push(m)}}
 function extras(){if(big)return;big=document.createElement('div');big.style.cssText='position:fixed;top:30%;left:0;right:0;z-index:69;text-align:center;font:900 96px system-ui;color:#ffd21f;text-shadow:0 4px 18px #000;pointer-events:none';document.body.append(big);}
 function onRp(s){const id=s.key,v=s.val();if(!v||!v.a)return;rp[id]=v;if(id===onlinePlayerId)return;const c=cars.get(v.c);if(!c||!c.net||!c.remote)return;const [x,y,z,yaw,speed,vx,vy,vz]=v.a,k=Math.max(0,Math.min(.25,(now()-v.t)/1000)),at=performance.now();c.fastAt=at;c.net={...c.net,x:x+vx*k,y:y+vy*k,z:z+vz*k,yaw,speed,vx,vy2:vy,vz,wy:0,at}}
@@ -6657,8 +6667,8 @@ function rules(c){const t=performance.now(),dt=Math.min(.05,(t-last)/1000);last=
  for(const q of cars.values())if(!q.remote&&q!==c&&box(q,8.6))q.root.position.set(q.x,q.y,q.z);
  if(c){if(box(c,8.8))c.speed*=.96;c.y=Math.min(c.y,Y0+34);
   if(air&&!(P&&P.done)){if(c.type!==4){c.speed=0;if(t-note>3000){note=t;toast('سباق الطيران بالتسلا بس ✈️')}}else{c.fly=true;c.landing=false;c.flip=false;if(c.toT<4.6)c.toT=99;if(c.y<Y0+11){c.y=Math.min(Y0+11,c.y+14*dt);c.vy=Math.max(0,c.vy||0)}}}}
- const w=live&&R.winner;if(w&&shown!==R.id){shown=R.id;const mine=w.id===onlinePlayerId;if(!cine){cine=document.createElement('div');cine.dir='rtl';cine.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:22%;z-index:1600;text-align:center;font:900 32px system-ui;color:#ffe14a;text-shadow:0 0 18px #ff7a00,0 4px 8px #000;pointer-events:none;white-space:pre-line;background:#0a1520d9;border:1px solid #ffd21f66;border-radius:22px;padding:14px 30px;box-shadow:0 16px 44px #000b';document.body.append(cine)}
-  cine.textContent=(mine?'🏆 مبروك! انت البطل 🏆':'🏆 '+w.n+' كسب السباق')+'\n⏱ '+(w.t/1000).toFixed(2)+' ثانية';cine.animate([{transform:'translateX(-50%) scale(.2)',opacity:0},{transform:'translateX(-50%) scale(1.25)',opacity:1},{transform:'translateX(-50%) scale(1)'}],{duration:900});
+ const w=live&&R.winner;if(w&&shown!==R.id){shown=R.id;const mine=w.id===onlinePlayerId;if(!cine){cine=document.createElement('div');cine.dir='rtl';cine.style.cssText='position:fixed;left:0;right:0;bottom:22%;z-index:1600;text-align:center;font:900 38px system-ui;color:#ffe14a;text-shadow:0 0 18px #ff7a00,0 4px 8px #000;pointer-events:none;white-space:pre-line';document.body.append(cine)}
+  cine.textContent=(mine?'🏆 مبروك! انت البطل 🏆':'🏆 '+w.n+' كسب السباق')+'\n⏱ '+(w.t/1000).toFixed(2)+' ثانية';cine.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1.25)',opacity:1},{transform:'scale(1)'}],{duration:900});
   showT=t+10000;showCar=mine?c:null;if(showCar)balloons(showCar);[523,659,784,1047,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.3,.14,'square',f),i*220))}
  if(cine&&cine.textContent&&t>showT){cine.textContent='';drop(bal);if(showCar){showCar.falcon=false;carCamera.distance=6.4;carCamera.pitch=.16;carCamera.orbitYaw=0;showCar=null}}
  if(showCar&&c===showCar){c.speed=0;c.vy=0;for(const m of bal){const u=m.userData;u.h+=dt*u.s*.6;if(u.h>14)u.h=3;const a=u.a+t*.0007;m.position.set(c.x+Math.cos(a)*u.r,c.y+u.h+Math.sin(t*.003+u.b)*.3,c.z+Math.sin(a)*u.r)}c.falcon=true;carCamera.cockpit=false;carCamera.orbitYaw+=dt*1.4;carCamera.distance=10;carCamera.pitch=.32;
@@ -6667,7 +6677,7 @@ function podium(){const L=Object.values((R&&R.res)||{}).sort((a,b)=>a.t-b.t).sli
  L.forEach((q,i)=>{const h=[4,3,2][i],x=END+22,z=mid(END)+.5+[0,-7,7][i],m=add(new THREE.Mesh(new THREE.BoxGeometry(4,h,6),new THREE.MeshBasicMaterial({color:[0xffc61a,0xc9d1d9,0xc77b36][i]})));m.position.set(x,Y0+1+h/2,z);pod.push(m,sign((i+1)+'  '+q.n.slice(0,12),'#111827',x-2.1,Y0+h+2.2,z,6,1.4,-Math.PI/2))})}
 function goBack(){const c=active;if(!c||!P||!P.in||P.done)return;const g=P.i?gate(P.i-1):null,x=g?g.x+1:-5;c.x=x;c.z=mid(x)+.5;c.speed=0;c.vy=0;c.rkC=0;if(R.m==='air'&&g){c.y=g.y;c.fly=true;c.landing=false;c.toT=99}else{c.y=Y0+1;c.fly=false}c.yaw=-Math.PI/2;P.px=x}
 function play(c,left){const t=performance.now(),racing=R&&R.m!=='free'&&left<=0&&P&&P.in;let more='';
- if(!back){back=document.createElement('button');back.textContent='↩ آخر نقطة';back.style.cssText='display:block;margin:4px auto;border:1px solid #ffffff2e;border-radius:9px;padding:4px 12px;background:linear-gradient(180deg,#c07000,#8a4a00);color:#fff;font:700 11px system-ui;box-shadow:0 2px 6px #0007;pointer-events:auto;cursor:pointer';back.onclick=goBack;hud.append(back)}
+ if(!back){back=document.createElement('button');back.textContent='↩ آخر نقطة';back.style.cssText='display:block;margin:1px auto;border:0;border-radius:8px;padding:3px 10px;background:#a85b00;color:#fff;font:700 11px system-ui;pointer-events:auto';back.onclick=goBack;hud.append(back)}
  back.style.display=racing&&!P.done&&c?'block':'none';
  const sec=left>0?Math.ceil(left/1000):0;if(sec!==lastSec){if(sec&&sec<=5)tone(520,.18,.1,'square',520);else if(!sec&&lastSec===1)tone(1040,.6,.12,'square',1040);lastSec=sec}
  if(c){more+='\n🏎 '+Math.round(Math.abs(c.speed)*3.6)+' كم/س';
@@ -6683,7 +6693,7 @@ let pick=null,pickRef=null,pbox=null,pkey='',startedPick=0,spawned=0,done_=0,end
 const baseExit=exitCar;exitCar=function(){if(on&&lock){toast(isHost(onlinePlayerId)?'اوقف السباق بالزر الأحمر لو عايز تنزل':'صاحب العالم بس اللي يوقف السباق — أو اخرج من العالم');return}return baseExit.apply(this,arguments)};
 const isHost=me=>onlineHostId===me||!onlineRemotePlayers.has(onlineHostId),running=()=>!!(R&&R.m!=='free'&&R.players&&done_!==R.id);
 function choose(m){if(!ref)return;if(m==='free'){pickRef.remove();ref.set({id:Date.now(),m});return}if(1+onlineRemotePlayers.size<2){toast('لازم لاعبين على الأقل عشان السباق يبدأ');return}if(running()){toast('فيه سباق شغال دلوقتي');return}pickRef.set({id:now(),m})}
-function say(text,ms){if(!cine){cine=document.createElement('div');cine.dir='rtl';cine.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:22%;z-index:1600;text-align:center;font:900 26px system-ui;color:#ffe14a;text-shadow:0 4px 8px #000;pointer-events:none;white-space:pre-line;background:#0a1520d9;border:1px solid #ffd21f55;border-radius:22px;padding:12px 26px;box-shadow:0 16px 44px #000b';document.body.append(cine)}cine.textContent=text;showT=performance.now()+ms}
+function say(text,ms){if(!cine){cine=document.createElement('div');cine.dir='rtl';cine.style.cssText='position:fixed;left:0;right:0;bottom:22%;z-index:1600;text-align:center;font:900 30px system-ui;color:#ffe14a;text-shadow:0 4px 8px #000;pointer-events:none;white-space:pre-line';document.body.append(cine)}cine.textContent=text;showT=performance.now()+ms}
 function spawn(type){const me=onlinePlayerId;if(riding)exitRide(true);if(active&&active.type!==type){active.fly=false;baseExit()}if(active)return;
  let c=ownedCarOfType(me,type);if(!c){c=makeCar('race_'+String(me).replace(/[^a-z0-9_-]/gi,'').slice(0,24)+'_'+type,type,-6,Y0+1,.5,-Math.PI/2);c.owner=me;c.locked=true;cars.set(c.id,c)}
  c.remote=false;c.net=null;c.driver=me;c.x=-6;c.y=Y0+1;c.z=.5;c.yaw=-Math.PI/2;c.fly=false;startDriving(c);publish(c,true);onlineWorldRef.child('vehicles/'+c.id+'/driver').set(me)}
@@ -6700,17 +6710,17 @@ function flow(me){const t=performance.now(),mine=running()&&R.players[me];
  if(cine&&cine.textContent&&t>showT&&!showCar)cine.textContent='';
  drawPick(me)}
 function drawPick(me){const live=pick&&pick.m&&now()-pick.id<180000&&!running();if(!live){if(pbox)pbox.style.display='none';pkey='';return}
- if(!pbox){pbox=document.createElement('div');pbox.id='ecRacePick';pbox.dir='rtl';pbox.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1500;width:min(540px,92vw);max-height:86vh;overflow:auto;flex-wrap:wrap;justify-content:center;gap:10px;padding:18px;border-radius:22px;background:linear-gradient(165deg,#102840f7,#08121df5);color:#fff;font:700 14px system-ui;text-align:center;border:1px solid #35d6ff59;box-shadow:0 24px 70px #000d,inset 0 1px 0 #ffffff1f';for(const ev of ['pointerdown','touchstart','mousedown','click'])pbox.addEventListener(ev,e=>e.stopPropagation());document.body.append(pbox)}
+ if(!pbox){pbox=document.createElement('div');pbox.dir='rtl';pbox.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1500;width:min(520px,90vw);max-height:86vh;overflow:auto;flex-wrap:wrap;justify-content:center;gap:8px;padding:14px;border-radius:18px;background:#08121df2;color:#fff;font:700 14px system-ui;text-align:center';for(const ev of ['pointerdown','touchstart','mousedown','click'])pbox.addEventListener(ev,e=>e.stopPropagation());document.body.append(pbox)}
  pbox.style.display='flex';const ids=[me,...onlineRemotePlayers.keys()],picks=pick.picks||{},name=i=>(picks[i]&&picks[i].n)||(i===me?onlinePlayerName:(onlineRemotePlayers.get(i)||{}).name)||'لاعب',key=JSON.stringify([pick,ids]);
- if(key!==pkey){pkey=key;pbox.textContent='';const line=(text,st)=>{const d=document.createElement('div');d.style.cssText='width:100%;'+(st||'');d.textContent=text;pbox.append(d)};
-  line((pick.m==='air'?'🚀 سباق الطيران (دقيقتين ونص)':'🏁 سباق الأرض (3 دقايق)')+' — اختار عربيتك','font:900 17px system-ui;color:#ffd21f;text-shadow:0 2px 8px #000;margin-bottom:4px');
-  if(!picks[me])defs.forEach((d,i)=>{if(!d)return;if(pick.m==='air'&&i!==4)return;const b=document.createElement('button');b.textContent='🚗 '+d[0];b.style.cssText='border:2px solid '+CAR_COLORS[i]+';border-radius:14px;padding:13px 14px;background:linear-gradient(180deg,#1b3c58,#10273c);color:#fff;font:inherit;box-shadow:0 4px 12px #0008,inset 0 1px 0 #ffffff1a;cursor:pointer;transition:transform .12s,box-shadow .12s,filter .12s';b.onclick=()=>pickRef.child('picks/'+me).set({car:i,n:onlinePlayerName||'لاعب'});pbox.append(b)});
-  else line('✅ اخترت. اصبر لما الباقي يختاروا','color:#35e07a;font-weight:800');
-  for(const i of ids)line((picks[i]?'✅ ':'⏳ ')+name(i),'background:#ffffff10;border-radius:9px;padding:6px');if(ids.length<2)line('لازم لاعبين على الأقل','color:#ffb84d')
-  if(isHost(me)){const b=document.createElement('button');b.textContent='إلغاء';b.style.cssText='border:1px solid #ffffff2e;border-radius:10px;padding:8px 18px;background:linear-gradient(180deg,#a03042,#701c2a);color:#fff;font:inherit;box-shadow:0 3px 8px #0007;cursor:pointer';b.onclick=()=>pickRef.remove();pbox.append(b)}}
+ if(key!==pkey){pkey=key;pbox.textContent='';const line=text=>{const d=document.createElement('div');d.style.width='100%';d.textContent=text;pbox.append(d)};
+  line((pick.m==='air'?'🚀 سباق الطيران (دقيقتين ونص)':'🏁 سباق الأرض (3 دقايق)')+' — اختار عربيتك');
+  if(!picks[me])defs.forEach((d,i)=>{if(!d)return;if(pick.m==='air'&&i!==4)return;const b=document.createElement('button');b.textContent='🚗 '+d[0];b.style.cssText='border:3px solid '+CAR_COLORS[i]+';border-radius:12px;padding:12px;background:#17324a;color:#fff;font:inherit';b.onclick=()=>pickRef.child('picks/'+me).set({car:i,n:onlinePlayerName||'لاعب'});pbox.append(b)});
+  else line('✅ اخترت. اصبر لما الباقي يختاروا');
+  for(const i of ids)line((picks[i]?'✅ ':'⏳ ')+name(i));if(ids.length<2)line('لازم لاعبين على الأقل');
+  if(isHost(me)){const b=document.createElement('button');b.textContent='إلغاء';b.style.cssText='border:0;border-radius:9px;padding:7px 16px;background:#7a2634;color:#fff;font:inherit';b.onclick=()=>pickRef.remove();pbox.append(b)}}
  if(isHost(me)&&ids.length>=2&&ids.every(i=>picks[i])&&startedPick!==pick.id){startedPick=pick.id;const players={};for(const i of ids)players[i]=picks[i];ref.set({id:Date.now(),m:pick.m,t:now()+7000,players});pickRef.remove()}}
 let stopB=null,leaveB=null;
-function ctl(host){if(!stopB){const mk=(t,bg,top)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='border:1px solid #ffffff2e;border-radius:12px;padding:10px 14px;background:'+bg+';color:#fff;font:800 13px system-ui;box-shadow:0 3px 10px #0009,inset 0 1px 0 #ffffff2e;display:none;cursor:pointer';for(const ev of ['pointerdown','touchstart','mousedown'])b.addEventListener(ev,e=>e.stopPropagation());(document.getElementById('ecLeftGrid')||document.body).append(b);return b};stopB=mk('⛔ إيقاف السباق','#c0182a',110);leaveB=mk('🚪 خروج من العالم','#444c58',160);
+function ctl(host){if(!stopB){const mk=(t,bg,top)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='border:0;border-radius:12px;padding:10px 14px;background:'+bg+';color:#fff;font:800 13px system-ui;box-shadow:0 2px 8px #0008;display:none';for(const ev of ['pointerdown','touchstart','mousedown'])b.addEventListener(ev,e=>e.stopPropagation());(document.getElementById('ecLeftGrid')||document.body).append(b);return b};stopB=mk('⛔ إيقاف السباق','#c0182a',110);leaveB=mk('🚪 خروج من العالم','#444c58',160);
  stopB.onclick=()=>{if(!isHost(onlinePlayerId))return;choose('free');toast('تم إيقاف السباق — الكل رجع للبداية')};
  leaveB.onclick=()=>{if(confirm('تخرج من العالم خالص؟')){lock=false;if(typeof showMainMenu==='function')showMainMenu();else leaveOnlineWorld()}}}
  const act=!!((R&&R.m!=='free'&&running())||(pick&&pick.m));stopB.style.display=on&&host&&act?'block':'none';leaveB.style.display=on&&act?'block':'none'}
@@ -6719,13 +6729,13 @@ function hooks(){if(hooked)return;hooked=true;
  const ac_=act;act=function(b){if(on)return;return ac_.apply(this,arguments)};
  const up=updatePortal;updatePortal=function(dt){if(!on)return up.apply(this,arguments);portalPrompt.style.display='none';setPortalStorm(false)};
  const um=updateMining;updateMining=function(dt,h){if(on&&!carPick(h))return;return um.apply(this,arguments)}}
-function begin(){end();on=E.on=true;hooks();ui();hud.style.display='block';oldHOT=HOT.slice();const RACE_HOT=[1502,1504,1505,1506];for(let i=0;i<HOT.length;i++)HOT[i]=RACE_HOT[i%RACE_HOT.length];slot=0;drawBars();onlineApplyBlocks([]);extras();rp={};document.body.classList.add('race-world');spawned=done_=endAt=startedPick=0;pick=null;pickRef=onlineWorldRef.child('pick');pickRef.on('value',v=>pick=v.val());rpRef=onlineWorldRef.child('rp');rpRef.on('child_added',onRp);rpRef.on('child_changed',onRp);rpRef.child(onlinePlayerId).onDisconnect().remove();decor();
+function begin(localAI=false){if(!localAI)end();on=E.on=true;hooks();ui();hud.style.display='block';oldHOT=HOT.slice();for(let i=0;i<HOT.length;i++)HOT[i]=1502;slot=0;drawBars();onlineApplyBlocks([]);extras();rp={};document.body.classList.add('race-world');spawned=done_=endAt=startedPick=0;pick=null;if(localAI){R=null;P=null;decor();pl.x=-8;pl.z=.5;pl.y=Y0+1.1;requestAnimationFrame(tick);return}pickRef=onlineWorldRef.child('pick');pickRef.on('value',v=>pick=v.val());rpRef=onlineWorldRef.child('rp');rpRef.on('child_added',onRp);rpRef.on('child_changed',onRp);rpRef.child(onlinePlayerId).onDisconnect().remove();decor();
  const home=()=>{if(on&&!active&&!riding){pl.x=-8;pl.z=.5;pl.y=Y0+1.1;pl.vx=pl.vy=pl.vz=0}};home();setTimeout(home,6000);
  off_ref=earthCraftDB.ref('.info/serverTimeOffset');off_ref.once('value').then(s=>off=s.val()||0);
  ref=onlineWorldRef.child('race');ref.on('value',s=>{const v=s.val();if(v&&R&&v.id===R.id){R=v;return}R=v;P={i:0,in:false,done:false,px:null};E.noFly=!!v&&(v.m==='ground'||v.m==='obst');drawRings();items()});
  drawRings();requestAnimationFrame(tick)}
-function end(){if(stopB)stopB.style.display=leaveB.style.display='none';if(!on)return;on=E.on=E.noFly=false;R=null;if(ref)ref.off();ref=null;if(rpRef){rpRef.child(onlinePlayerId).remove();rpRef.off();rpRef=null}decor();if(big)big.textContent='';clearItems();lock=false;if(pickRef){pickRef.off();pickRef=null}if(pbox)pbox.style.display='none';document.body.classList.remove('race-world','race-lock');if(cine)cine.textContent='';showCar=null;document.body.classList.remove('race-ground','race-air');if(back){back.remove();back=null}for(const p of portalInstances)p.group.visible=true;drawRings();if(hud)hud.style.display='none';if(oldHOT){oldHOT.forEach((v,i)=>HOT[i]=v);drawBars()}onlineApplyBlocks([])}
-function tick(){if(!on)return;requestAnimationFrame(tick);const c=active,me=onlinePlayerId;
+function end(){if(solo){solo=false;on=E.on=false;clearAI();on=true}if(stopB)stopB.style.display=leaveB.style.display='none';if(!on)return;on=E.on=E.noFly=false;R=null;if(ref)ref.off();ref=null;if(rpRef){rpRef.child(onlinePlayerId).remove();rpRef.off();rpRef=null}decor();if(big)big.textContent='';clearItems();lock=false;if(pickRef){pickRef.off();pickRef=null}if(pbox)pbox.style.display='none';document.body.classList.remove('race-world','race-lock');if(cine)cine.textContent='';showCar=null;document.body.classList.remove('race-ground','race-air');if(back){back.remove();back=null}for(const p of portalInstances)p.group.visible=true;drawRings();if(hud)hud.style.display='none';if(oldHOT){oldHOT.forEach((v,i)=>HOT[i]=v);drawBars()}const restore=aiSavedBlocks;aiSavedBlocks=null;onlineApplyBlocks(restore||[])}
+function tick(){if(!on)return;requestAnimationFrame(tick);if(solo){aiTick();return}const c=active,me=onlinePlayerId;
  for(const q of cars.values())q.summon=null;rules(active);flow(me);
  for(const [id,v] of Object.entries(rp)){if(id===me||now()-v.t>3000)continue;const q=cars.get(v.c);if(q&&q.remote)q.seatsNet=Object.assign({},q.seatsNet||{},{[id]:0})}for(const p of portalInstances)p.group.visible=false;send(me);
  if(c){if(c.auto||c.park){c.auto=false;c.park=null;toast('القيادة الآلية ممنوعة في السباق')}if(E.noFly&&c.fly){c.fly=false;c.landing=false;toast('الطيران ممنوع في سباق الأرض')}}
@@ -6750,12 +6760,74 @@ function tick(){if(!on)return;requestAnimationFrame(tick);const c=active,me=onli
  const run=left!==null&&left<=0&&P&&P.in&&!P.done;
  const short=open_?'✕ إخفاء':run?'⏰ '+clock(left)+' ▼':left>0?'⏳ '+Math.ceil(left/1000)+' ▼':P&&P.done?'🏆 النتايج ▼':'🏁 قائمة السباق ▼';
  if(mini.textContent!==short)mini.textContent=short;
- const z=open_?'1600':'70';if(hud.style.zIndex!==z){hud.style.zIndex=z;hud.style.background=open_?'linear-gradient(160deg,#10263df7,#0a1724ee)':'linear-gradient(160deg,#0d2136d9,#08121db3)'}}
+ const z=open_?'1600':'70';if(hud.style.zIndex!==z){hud.style.zIndex=z;hud.style.background=open_?'#08121dee':'#08121d99'}}
+// Local AI racing uses the same circuit and real vehicle controls as online racing.
+let aiSavedBlocks=null,aiSavedPos=null;
+let solo=false,aiCars=[],aiPlayer=null,aiStart=0,aiLast=0,aiFinished=[],aiLevel='medium',aiCount=3,aiBox=null,aiResult=null,aiBestKey='ecRaceAIBest';
+const aiSpeed={easy:14,medium:21,hard:29};
+function aiPanel(){
+ if(!aiBox){aiBox=document.createElement('div');aiBox.id='raceAISetup';aiBox.dir='rtl';aiBox.style.cssText='position:fixed;inset:0;z-index:3000;background:#030b17dd;display:grid;place-items:center;padding:12px';
+ aiBox.innerHTML='<div style="width:min(520px,94vw);max-height:90vh;overflow:auto;border:1px solid #3ed5ef;border-radius:20px;background:linear-gradient(135deg,#102a42,#071221);padding:20px;color:white;font:700 16px system-ui;box-shadow:0 15px 60px #000"><h2 style="margin:0 0 8px">🏁 عالم السباق</h2><p style="color:#aadce9">سباق أرضي ضد عربيات يقودها الذكاء الاصطناعي</p><label>عدد المنافسين <select id="raceAICount"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select></label><br><br><label>المستوى <select id="raceAIDifficulty"><option value="easy">سهل</option><option value="medium" selected>متوسط</option><option value="hard">صعب</option></select></label><br><br><label>عربيتك <select id="raceAICar"></select></label><p style="font-size:12px;color:#a8c4d9">الذكاء يختار عربياته تلقائياً. استخدم البنزين والفرامل والتوجيه كالمعتاد. الطيران غير متاح.</p><div style="display:flex;flex-wrap:wrap;gap:8px"><button id="raceAIGo">🤖 العب ضد الذكاء</button><button id="raceAIOnline">🌐 العب أونلاين</button><button id="raceAIClose">رجوع</button></div></div>';
+ document.body.append(aiBox);const sel=aiBox.querySelector('#raceAICar');defs.forEach((d,i)=>{if(d){const o=document.createElement('option');o.value=i;o.textContent=d[0];sel.append(o)}});sel.value='2';
+ aiBox.querySelectorAll('select,button').forEach(e=>e.style.cssText='padding:10px;border-radius:9px;border:1px solid #388baa;background:#123d56;color:white;font:inherit');
+ for(const ev of ['pointerdown','touchstart','mousedown','click'])aiBox.addEventListener(ev,e=>e.stopPropagation());
+ document.getElementById('raceAIGo').onclick=()=>{const n=+document.getElementById('raceAICount').value,d=document.getElementById('raceAIDifficulty').value,c=+document.getElementById('raceAICar').value;aiBox.style.display='none';beginAI(n,d,c)};
+ document.getElementById('raceAIOnline').onclick=()=>{aiBox.style.display='none';window.ecRaceWant=true;showOnlinePanel()};document.getElementById('raceAIClose').onclick=()=>aiBox.style.display='none';}
+ aiBox.style.display='grid';
+}
+function clearAI(){
+ if(aiResult)aiResult.style.display='none';
+ if(aiPlayer&&active===aiPlayer){lock=false;baseExit()}
+ for(const c of [...aiCars,aiPlayer])if(c){cars.delete(c.id);disposeCar(c)}
+ aiCars=[];aiPlayer=null;aiFinished=[];if(aiSavedPos){Object.assign(pl,aiSavedPos);pl.vx=pl.vy=pl.vz=0;aiSavedPos=null}
+}
+function beginAI(n=3,d='medium',type=2){
+ if(onlineWorldRef){toast('اخرج من العالم الأونلاين أولاً، ثم اختر سباق الذكاء من القائمة الرئيسية');return}
+ end();aiSavedBlocks=[];for(const [k,m] of ed)for(const [li,id] of m)aiSavedBlocks.push([ckA(k),ckB(k),li,id]);aiSavedPos={x:pl.x,y:pl.y,z:pl.z,yaw:pl.yaw,pitch:pl.pitch};solo=true;aiCount=Math.max(1,Math.min(5,n|0));aiLevel=aiSpeed[d]?d:'medium';
+ begin(true);start();
+ const me=playerIdSafe()||'local';
+ aiPlayer=makeCar('race_ai_player',defs[type]?type:2,-10,Y0+1,-5.3,-Math.PI/2);aiPlayer.owner=me;aiPlayer.raceSession=true;cars.set(aiPlayer.id,aiPlayer);startDriving(aiPlayer);
+ const types=[0,1,2,3,4,5,6].filter(i=>defs[i]);
+ for(let i=0;i<aiCount;i++){
+  const lane=[-1.8,1.8,5.3,-5.3,-1.8][i],x=-10-Math.floor((i+1)/4)*7,ct=types[Math.floor(Math.random()*types.length)];
+  const c=makeCar('race_ai_'+i,ct,x,Y0+1,mid(x)+.5+lane,-Math.PI/2);c.raceAI=true;c.raceSession=true;c.remote=true;c.owner='race-ai';c.driver='ai';c.aiLane=lane;c.aiName='منافس '+(i+1);c.aiV=Math.min(c.P?.vmax||30,aiSpeed[aiLevel]*(.94+Math.random()*.12));c.aiPhase=i*1.7;c.gear='D';cars.set(c.id,c);aiCars.push(c);
+ }
+ aiStart=performance.now()+5000;aiLast=performance.now();aiFinished=[];E.noFly=true;document.body.classList.add('race-ground','race-lock');open_=true;lastHud='';
+ if(!aiResult){aiResult=document.createElement('div');aiResult.id='raceAIResult';aiResult.dir='rtl';aiResult.style.cssText='position:fixed;inset:12% 8%;z-index:1700;background:#071b2ff2;border:2px solid #ffd467;border-radius:18px;padding:20px;color:white;font:800 19px system-ui;overflow:auto;text-align:center';document.body.append(aiResult)}aiResult.style.display='none';
+}
+function aiFinish(c,t){if(c.aiDone)return;c.aiDone=true;c.speed=0;aiFinished.push({id:c.id,name:c===aiPlayer?'أنت':c.aiName,time:t});aiFinished.sort((a,b)=>a.time-b.time);if(c===aiPlayer){try{const k=aiBestKey+'_'+aiLevel,old=+localStorage.getItem(k)||0;if(!old||t<old)localStorage.setItem(k,t)}catch(e){}}}
+function aiTick(){
+ const t=performance.now(),dt=Math.min(.05,Math.max(0,(t-aiLast)/1000));aiLast=t;const elapsed=t-aiStart;
+ for(const p of portalInstances)p.group.visible=false;
+ if(!aiPlayer||active!==aiPlayer){if(!menuMode){end();toast('انتهى سباق الذكاء')}return}
+ const c=aiPlayer;E.noFly=true;c.fly=false;c.landing=false;c.falcon=false;c.fuel=100;
+ if(elapsed<0){c.x=-10;c.y=Y0+1;c.z=-5.3;c.yaw=-Math.PI/2;c.speed=0;c.vy=0;c.startUntil=t+50}
+ else if(!c.aiDone){
+  if(c.x>=END)aiFinish(c,elapsed);
+  if(c.x<-28||Math.abs(c.z-mid(c.x)-.5)>9||c.y<Y0-1){c.x=Math.max(-12,Math.min(END,c.x-5));c.z=mid(c.x)+.5;c.y=Y0+1;c.yaw=-Math.PI/2;c.speed=0;c.vy=0;toast('رجعتك للمضمار')}
+ }else{c.speed=0;c.vy=0}
+ c.root.position.set(c.x,c.y,c.z);c.root.rotation.y=c.yaw;
+ for(const b of aiCars){if(elapsed>=0&&!b.aiDone){const slope=(mid(b.x+9)-mid(b.x-9))/18,nextSlope=(mid(b.x+27)-mid(b.x+9))/18,bend=Math.abs(nextSlope-slope);let target=b.aiV*(1-Math.min(.23,bend*.35));const ahead=[...aiCars,c].find(q=>q!==b&&q.x>b.x&&q.x-b.x<7&&Math.abs(q.z-b.z)<2);if(ahead){const other=[-5.3,-1.8,1.8,5.3].find(l=>Math.abs(l-b.aiLane)>2&&!aiCars.some(q=>q!==b&&Math.abs(q.x-b.x)<7&&Math.abs(q.aiLane-l)<2));if(other!==undefined)b.aiLane=other;else target=Math.min(target,Math.max(4,ahead.speed*.9))}b.speed+=(target-b.speed)*Math.min(1,dt*.8);const prev=b.x;b.x=Math.min(END+2,b.x+b.speed*dt);const desired=mid(b.x)+.5+b.aiLane,oldz=b.z;b.z+=(desired-b.z)*Math.min(1,dt*(aiLevel==='hard'?4:3));b.yaw=-Math.atan2(b.x-prev,b.z-oldz);b.y=Y0+1;b.root.position.set(b.x,b.y,b.z);b.root.rotation.y=b.yaw;for(const w of b.wheels)w.tire.rotation.x+=b.speed*dt/w.r;if(b.x>=END)aiFinish(b,elapsed)}}
+ const order=[...aiCars,c].sort((a,b)=>a.aiDone&&b.aiDone?aiFinished.findIndex(x=>x.id===a.id)-aiFinished.findIndex(x=>x.id===b.id):a.aiDone?-1:b.aiDone?1:b.x-a.x);
+ const lines=['🤖 سباق الذكاء • '+({easy:'سهل',medium:'متوسط',hard:'صعب'}[aiLevel]),elapsed<0?'البداية بعد '+Math.ceil(-elapsed/1000):'⏱ '+(Math.max(0,elapsed)/1000).toFixed(1)+' ث • '+Math.max(0,Math.round(END-c.x))+'م للنهاية'];
+ order.forEach((b,i)=>lines.push((i+1)+'. '+(b===c?'أنت':b.aiName)+(b.aiDone?' ✓':'')));
+ info.textContent=lines.join('\n');info.style.display='block';btns.style.display='none';mini.textContent='🏁 سباق الذكاء';hud.style.maxWidth='min(240px,42vw)';
+ big.textContent=elapsed<0?Math.ceil(-elapsed/1000):elapsed<1000?'انطلق!':'';
+ lamps.forEach(m=>m.material.color.setHex(elapsed<0?0xff3333:0x22ff77));
+ ctl(false);if(leaveB){leaveB.style.display='block';leaveB.textContent='🚪 إنهاء سباق الذكاء';leaveB.onclick=()=>{end();showMainMenu()}}
+ if(c.aiDone||elapsed>180000){if(!c.aiDone){c.aiDone=true;c.speed=0}if(aiResult.style.display==='none'){
+  aiResult.textContent='🏁 النتيجة • '+(aiFinished.findIndex(x=>x.id===c.id)>=0?'مركزك '+(aiFinished.findIndex(x=>x.id===c.id)+1):'انتهى الوقت');
+  for(const r of aiFinished){const line=document.createElement('p');line.textContent=r.name+' • '+(r.time/1000).toFixed(2)+' ثانية';aiResult.append(line)}
+  for(const [txt,fn] of [['🔁 سباق جديد',()=>beginAI(aiCount,aiLevel,c.type)],['القائمة الرئيسية',()=>{end();showMainMenu()}]]){const b=document.createElement('button');b.textContent=txt;b.style.cssText='padding:12px;margin:8px;border-radius:10px;background:#17617a;color:white;border:0;font:inherit';b.onclick=fn;aiResult.append(b)}aiResult.style.display='block';
+ }}
+}
+E.startAI=beginAI;E.aiSetup=aiPanel;E.aiState=()=>({solo,level:aiLevel,start:aiStart,player:aiPlayer,bots:aiCars,results:aiFinished});
+
 const ob=document.getElementById('onlineBtn'),rb=ob.cloneNode(true);rb.id='raceBtn';rb.querySelector('span').textContent='عالم السباق';ob.after(rb);
 {const walk=list=>{for(const r of list){if(r.cssRules)walk(r.cssRules);if(r.selectorText&&r.selectorText.includes('#onlineBtn'))r.selectorText+=','+r.selectorText.replace(/#onlineBtn/g,'#raceBtn')}};for(const sh of document.styleSheets)try{walk(sh.cssRules)}catch(e){}
-const st=document.createElement('style');st.textContent='#ecRacePick button:hover{transform:translateY(-2px);filter:brightness(1.18)}#ecRacePick button:active{transform:translateY(0) scale(.97)}body.race-ground #carHud .car-fly{display:none!important}body.race-air #carHud #carFly,body.race-air #carHud #carFlip{display:none!important}body.race-world #teslaPhoneBtn,body.race-world #bar,body.race-world #carPrompt,body.race-world #carRide,body.race-lock #carHud #carExit{display:none!important}#mainPanel #raceBtn{order:2;grid-column:1/-1}';document.head.append(st)}
+const st=document.createElement('style');st.textContent='body.race-ground #carHud .car-fly{display:none!important}body.race-air #carHud #carFly,body.race-air #carHud #carFlip{display:none!important}body.race-world #teslaPhoneBtn,body.race-world #bar,body.race-world #carPrompt,body.race-world #carRide,body.race-lock #carHud #carExit{display:none!important}#mainPanel #raceBtn{order:2;grid-column:1/-1}';document.head.append(st)}
 ob.addEventListener('click',()=>{window.ecRaceWant=false},true);
-rb.addEventListener('click',e=>{e.stopPropagation();playSound('click');window.ecRaceWant=true;showOnlinePanel()})
+rb.addEventListener('click',e=>{e.stopPropagation();playSound('click');aiPanel()})
 })();
 ;(()=>{window.ecLite=false;try{localStorage.removeItem('ecLiteMode')}catch(e){}
 setInterval(()=>{if(menuMode){scene.fog.near=48;scene.fog.far=115}},1000);
@@ -6954,7 +7026,7 @@ function teslaVisual(c,dt){if(c!==active){c.auto=false;c.park=null;c.wet=!(c.rem
   if(c.wet&&Math.random()<(Math.abs(c.speed)>1?.7:.15)){const v=wpos(c,(Math.random()-.5)*c.W,.5,c.L*.55);puff(v[0],v[1],v[2],0,1,0,.08,.3,.8,.6,0xcdefff,-.5)}}
 function frame(){
   requestAnimationFrame(frame);const now=performance.now(),dt=Math.min(.05,(now-last)/1000||0);last=now;if(worldKey!==carWorldId())setRemoteSync();
-  for(const c of cars.values())c.root.visible=!spaceMode&&!c.garaged;
+  for(const c of cars.values())c.root.visible=!spaceMode&&!c.garaged&&(!(window.ecRace&&window.ecRace.aiState&&window.ecRace.aiState().solo)||!!c.raceSession);
   try{updateCarSpot()}catch(e){}
   let nearest=null,dist=3.8;if(!active&&!riding&&typeof pl!=='undefined'&&locked&&!menuMode&&!spaceMode&&!invOpen){for(const c of cars.values()){const d=Math.hypot(pl.x-c.x,pl.z-c.z);if(d<dist){dist=d;nearest=c}}}
   {const k=active?active.type+'|'+(active.fly?1:0)+(active.flip?1:0)+(active.engineOn===false?0:1):'';if(k!==window._hk){window._hk=k;$('carEngine').classList.toggle('active',!(active&&active.engineOn===false));document.body.classList.toggle('car-tesla',!!(active&&active.type===4));document.body.classList.toggle('car-ct',!!(active&&active.type===5));$('carFly').classList.toggle('active',!!(active&&active.fly));$('carFlip').classList.toggle('active',!!(active&&active.flip));try{$('carFly').querySelector('span').textContent=active&&active.fly?'هبوط آلي':'إقلاع'}catch(e){}}}
@@ -6967,6 +7039,7 @@ function frame(){
   document.body.classList.toggle('car-inside',carCamera.active&&carCamera.cockpit);
   const seated=new Set();let eNear=null,eD=1e9,thrAct=0;
   for(const c of cars.values()){
+    if(c.raceAI)continue;
     const on=carCamera.cockpit&&(active===c||(riding&&riding.car===c));
     viewStep(c,on);
     if(c.ct)ctBedStep(c,dt);
