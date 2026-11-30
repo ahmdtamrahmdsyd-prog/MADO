@@ -5057,24 +5057,28 @@ requestAnimationFrame(loop);
     const response=await fetch(probe.href,{method:'GET',cache:'no-store',credentials:'same-origin',headers:{'Cache-Control':'no-cache, no-store, max-age=0','Pragma':'no-cache'}});
     if(!response.ok)throw new Error('Update check returned '+response.status);
     const bytes=await response.arrayBuffer();
+    const probeText=new TextDecoder().decode(bytes);
+    if(probeText.length<100000||probeText.indexOf('earthcraft-build')<0)throw new Error('Update check got an unexpected page');
     const digest=await crypto.subtle.digest('SHA-256',bytes);
     return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
   }
   let currentHash;
   try{currentHash=await currentVersion();}catch(e){console.warn('Initial update check unavailable',e);}
-  let checking=false;
+  let checking=false,pendingHash=null,updateToastShown=false;
   async function checkForNewVersion(){
     if(checking||!navigator.onLine)return;
     checking=true;
     try{
       const nextHash=await currentVersion();
       if(currentHash&&nextHash!==currentHash){
+        if(pendingHash!==nextHash){pendingHash=nextHash;return}
+        if(typeof locked!=='undefined'&&locked){if(!updateToastShown){updateToastShown=true;try{toast('في تحديث جديد — هيظهر أول ما ترجع للقائمة')}catch(e){}}return}
         const target=new URL(location.href);
         target.searchParams.set(reloadFlag,String(Date.now()));
         location.replace(target.href);
         return;
       }
-      currentHash=nextHash;
+      pendingHash=null;currentHash=nextHash;
     }catch(e){console.warn('Live update check failed',e);}
     finally{checking=false;}
   }
