@@ -3298,7 +3298,8 @@ document.addEventListener('click',async e=>{
   try{localStorage.removeItem('earthCraftLastOnlinePlayer')}catch(err){}
   await ecPidWrite(v);alert('تم استرجاع الكود ✅')
 });
-function onlineName(){try{return String(localStorage.getItem('earthCraftPlayerName')||'').trim().slice(0,18)}catch(e){return''}}
+function ecAcctName(){try{var s=JSON.parse(localStorage.getItem('earthCraftAccount')||'null');return s&&s.u?String(s.u).trim().slice(0,18):''}catch(e){return''}}
+function onlineName(){var an=ecAcctName();if(an)return an;try{return String(localStorage.getItem('earthCraftPlayerName')||'').trim().slice(0,18)}catch(e){return''}}
 function showOnlineNameModal(){const input=document.getElementById('onlineNameInput');input.value=onlinePlayerName||'';document.getElementById('onlineNameModal').style.display='flex';setTimeout(()=>input.focus(),80)}
 function confirmOnlineName(){const input=document.getElementById('onlineNameInput'),name=input.value.trim().replace(/\s+/g,' ');if(name.length<2){input.setCustomValidity('اكتب اسمًا من حرفين على الأقل');input.reportValidity();return}input.setCustomValidity('');onlinePlayerName=name.slice(0,18);try{localStorage.setItem('earthCraftPlayerName',onlinePlayerName)}catch(e){}if(onlinePlayerRef)onlinePlayerRef.update({name:onlinePlayerName});onlineNeedName=false;document.getElementById('onlineNameModal').style.display='none';if(onlineJoinLoading){onlineJoinLoading=false;beginWorldEntry(5000)}else start()}
 function onlineUpdateCount(){const el=document.getElementById('onlineCount');if(el)el.textContent='👥 '+(onlineRemotePlayers.size+1)}
@@ -3764,7 +3765,7 @@ async function enterOnlineWorld(code,creating=false){
     }
     try{const prev=JSON.parse(localStorage.getItem('earthCraftLastOnlinePlayer')||'null');if(prev&&prev.code&&prev.id&&(prev.id!==creatorId||prev.code!==code))earthCraftDB.ref('online_worlds/'+prev.code+'/players/'+prev.id).remove().catch(()=>{});localStorage.setItem('earthCraftLastOnlinePlayer',JSON.stringify({code:code,id:creatorId}))}catch(e){}
     onlineWorldCode=code;onlineResumeLastSaved=0;onlineWorldRef=ref;onlinePlayerId=creatorId;onlineHostId=creating?creatorId:(hostSnap.val()||null);if(isRace&&window.ecRace)window.ecRace.start();
-    onlinePlayerName=onlineName();onlineNeedName=creating||!onlinePlayerName;
+    onlinePlayerName=onlineName();onlineNeedName=(!ecAcctName()&&creating)||!onlinePlayerName;
     onlinePlayerRef=ref.child('players/'+onlinePlayerId);onlineClockRef=ref.child('state/clock');
     onlineClockRef.on('value',v=>{if(onlineHostId!==onlinePlayerId&&Number.isFinite(v.val()))worldClock=v.val()});
     {const myRef=onlineWorldRef;onlineTimeRef=myRef.child('state/timeMode');onlineTimeRef.on('value',snap=>{if(onlineWorldRef!==myRef)return;const v=snap.val();if(v!=='day'&&v!=='night'){try{onlineTimeRef.set(worldTimeMode)}catch(e){}return}if(v===worldTimeMode)return;worldTimeMode=v;worldClock=v==='night'?.75:.25;dayLight=v==='night'?.18:1;updateSettingsUI()})}
