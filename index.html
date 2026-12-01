@@ -3104,7 +3104,7 @@ const CHARACTER_LOOKS=[
 	{name:'قائدة النخبة',role:'انضباط وقوة',vip:18,gender:'female',hairStyle:'short',skin:0xe6bba0,suit:0x234734,shirt:0xe7f2da,tie:0xe0b73e,pants:0x16301f,shoe:0x0e1a13,hair:0x3a281c,hat:0x347050,style:87},
 	{name:'نجمة المجرّة',role:'بريق الكون',vip:19,gender:'female',hairStyle:'long',skin:0xf3c8b2,suit:0x22286b,shirt:0xdde6ff,tie:0xff62dc,pants:0x141944,shoe:0x0a0d2a,hair:0x4b2a52,hat:0x8366ff,style:88},
 	{name:'ملكة اللهب',role:'جمر الملكات',vip:20,gender:'female',hairStyle:'ponytail',skin:0xd49a76,suit:0xb81f12,shirt:0xffe6b8,tie:0xffb02e,pants:0x701009,shoe:0x2c0a07,hair:0x20110e,hat:0xff6e12,style:89},
-	{name:'ناروتو',role:'ننجا كونوها',vip:21,gender:'male',skin:0xf2c496,suit:0xff7a1a,shirt:0x14141c,tie:0x22222c,pants:0xf0650f,shoe:0x1c2b56,hair:0xffd426,hat:0x7b3fe4,style:91}
+	{name:'ناروتو',role:'ننجا كونوها',vip:21,gender:'male',skin:0xf2c496,suit:0xf7941d,shirt:0x14141c,tie:0x22222c,pants:0xf08a14,shoe:0x1c2b56,hair:0xffd426,hat:0x7b3fe4,style:91}
 	];
 	let selectedCharacter=0,activeCharacterFilter='all';
 const CHARACTER_SIZE_KEY='earthCraftCharacterSize',CHARACTER_SIZE_DEFAULT=1,CHARACTER_SIZE_MIN=.8,CHARACTER_SIZE_MAX=1.1;
@@ -3563,8 +3563,8 @@ const hb=part(.78,.15,.68,BL);hb.position.set(0,2.5,0);group.add(hb);
 const rim=part(.47,.19,.04,0x55637a);rim.position.set(0,2.5,-.34);group.add(rim);for(const rx2 of[-.18,.18]){const rv=part(.03,.03,.02,0x2c3646);rv.position.set(rx2,2.5,-.38);group.add(rv)}const pl=part(.42,.14,.05,0xc9d4e2);pl.position.set(0,2.5,-.345);group.add(pl);const lf=part(.2,.07,.02,0x6b7a90);lf.position.set(0,2.5,-.375);group.add(lf);const lf2=part(.07,.07,.022,0x6b7a90);lf2.position.set(-.1,2.5,-.376);group.add(lf2);
 for(const sx of[-1,1])for(let i=0;i<3;i++){const wk=part(.15,.024,.02,0x6e3412);wk.position.set(sx*.26,2.06+i*.07,-.333);wk.rotation.z=sx*(i-1)*.2;group.add(wk)}
 for(const sx of[-.15,.15]){const ir=part(.08,.09,.02,0x2e8cff);ir.position.set(sx,2.27,-.373);group.add(ir)}
-const tt=part(.17,.035,.03,0xffffff);tt.position.set(0,2.09,-.352);group.add(tt);for(const sx of[-.15,.15]){const pp=part(.035,.055,.02,0x0c1a33);pp.position.set(sx,2.265,-.386);group.add(pp)}const col=part(.7,.17,.56,OR);col.position.set(0,1.93,0);group.add(col);const colk=part(.72,.04,.58,BK);colk.position.set(0,1.85,0);group.add(colk);
-for(const arm of[leftArm,rightArm]){const st=part(.3,.2,.32,BK);st.position.y=-.1;arm.add(st);const st2=part(.3,.05,.32,BK);st2.position.y=-.5;arm.add(st2)}
+const tt=part(.17,.035,.03,0xffffff);tt.position.set(0,2.09,-.352);group.add(tt);for(const sx of[-.15,.15]){const pp=part(.035,.055,.02,0x0c1a33);pp.position.set(sx,2.265,-.386);group.add(pp)}const col=part(.7,.17,.56,BL);col.position.set(0,1.93,0);group.add(col);const colk=part(.72,.04,.58,BK);colk.position.set(0,1.85,0);group.add(colk);
+for(const arm of[leftArm,rightArm]){const st=part(.3,.2,.32,BL);st.position.y=-.1;arm.add(st);const st2=part(.3,.05,.32,BK);st2.position.y=-.5;arm.add(st2)}
 for(const sx of[-1,1]){const sd=part(.05,.7,.5,BK);sd.position.set(sx*.43,1.43,0);group.add(sd)}
 const bw=part(.36,.36,.03,0xf4efe2);bw.position.set(0,1.5,.255);group.add(bw);const bs=part(.22,.22,.03,0xd0161d);bs.position.set(0,1.5,.275);group.add(bs);const bs2=part(.09,.09,.03,0xf4efe2);bs2.position.set(0,1.5,.29);group.add(bs2);
 const bt=part(.86,.12,.5,BK);bt.position.y=1.0;group.add(bt);
