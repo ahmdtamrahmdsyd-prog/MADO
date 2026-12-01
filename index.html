@@ -4956,7 +4956,7 @@ decorEscape.clear();for(const d of decorations)if(decorOverlap(d,pl.x,pl.y,pl.z)
 for(const a of['x','y','z']){const v=pl['v'+a]*dt;if(!v)continue;pl[a]+=v;
 const was={x:pl.x,y:pl.y,z:pl.z};was[a]-=v;
 if(coll(pl.x,pl.y,pl.z)||(window.__ecCarSolid&&window.__ecCarSolid(pl,was))||(window.__ecPSolid&&window.__ecPSolid(pl,was))){pl[a]-=v;if(a=='y'&&v<0)pl.g=true;if(a=='y')pl.vy=0}}
-  if(window.__ecPPush)try{window.__ecPPush(pl)}catch(e){}
+  if(window.__ecPPush)try{const sx=pl.x,sz=pl.z;window.__ecPPush(pl);if(!Number.isFinite(pl.x)||!Number.isFinite(pl.z)){pl.x=sx;pl.z=sz}}catch(e){}
   if(pl.y<-20){pl.y=H;pl.vy=0}
   updateCreatures(dt,t/1000);try{placedCreatureTick()}catch(e){}try{updatePets(dt,t/1000)}catch(e){if(!window._petErr){window._petErr=1;console.warn('pets',e)}}try{updateWildAnimals(dt,t/1000)}catch(e){if(!window._wildErr){window._wildErr=1;console.warn('wild animals',e)}}updateFish(dt,t/1000);leashUpdate();updateFireScreenFx();updateMarineMod(dt,inW);updateFiredArrows(dt);updateFootsteps(dt,Math.hypot(pl.vx,pl.vz)>.25,inW);
   }
@@ -6378,7 +6378,7 @@ window.__ecCarSolid=(now,was)=>{if(active||riding)return false;const ph=typeof P
   return false};
 window.__ecPSolid=(now,was)=>{if(typeof onlineRemotePlayers==='undefined'||!onlineRemotePlayers.size)return false;
   const ph=typeof PLAYER_H!=='undefined'?PLAYER_H:1.7,R=.66;
-  for(const [id,p] of onlineRemotePlayers){const q=p&&p.data;if(!q||!Number.isFinite(q.x))continue;
+  for(const [id,p] of onlineRemotePlayers){const q=p&&p.data;if(!q||!(Number.isFinite(q.x)&&Number.isFinite(q.y)&&Number.isFinite(q.z)))continue;
    if(p.group&&!p.group.visible)continue;if(typeof hiddenPl!=='undefined'&&hiddenPl.has(id))continue;
    if(now.y>q.y+1.8||now.y+ph<q.y+.1)continue;
    const d=Math.hypot(now.x-q.x,now.z-q.z);if(d>R)continue;
@@ -6386,7 +6386,7 @@ window.__ecPSolid=(now,was)=>{if(typeof onlineRemotePlayers==='undefined'||!onli
   return false};
 window.__ecPPush=(me)=>{if(typeof onlineRemotePlayers==='undefined'||!onlineRemotePlayers.size)return;
   const ph=typeof PLAYER_H!=='undefined'?PLAYER_H:1.7,R=.66;
-  for(const [id,p] of onlineRemotePlayers){const q=p&&p.data;if(!q||!Number.isFinite(q.x))continue;
+  for(const [id,p] of onlineRemotePlayers){const q=p&&p.data;if(!q||!(Number.isFinite(q.x)&&Number.isFinite(q.y)&&Number.isFinite(q.z)))continue;
    if(p.group&&!p.group.visible)continue;if(typeof hiddenPl!=='undefined'&&hiddenPl.has(id))continue;
    if(me.y>q.y+1.8||me.y+ph<q.y+.1)continue;
    let dx=me.x-q.x,dz=me.z-q.z;const d=Math.hypot(dx,dz);if(d>=R)continue;
