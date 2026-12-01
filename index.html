@@ -6968,22 +6968,23 @@ function arena(){
  const tTex=new THREE.CanvasTexture(tcv);
  const mkScr=(tex,x,y,z,w,h,ry)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));m.position.set(x,y,z);m.rotation.y=ry;add(m);return m};
  const sAz=mid(24)+0.5+22.2,sBz=mid(-26)+0.5-22.2;
- bx(M.dark,24,YS+13,sAz-0.05,16.8,9.8,0.3);mkScr(sTex,24,YS+13,sAz-0.26,16,9,Math.PI);
- for(const dx of [-7.6,7.6])bx(M.steel,24+dx,YS+8.9,sAz,0.5,17.8,0.5);
- bx(M.steel,24,YS+18.0,sAz,16.2,0.4,0.4);
- bx(M.dark,-26,YS+13,sBz+0.05,16.8,9.8,0.3);mkScr(sTex,-26,YS+13,sBz+0.26,16,9,0);
- for(const dx of [-7.6,7.6])bx(M.steel,-26+dx,YS+8.9,sBz,0.5,17.8,0.5);
- bx(M.steel,-26,YS+18.0,sBz,16.2,0.4,0.4);
+ bx(M.dark,24,YS+15,sAz-0.05,16.8,9.8,0.3);mkScr(sTex,24,YS+15,sAz-0.26,16,9,Math.PI);
+ for(const dx of [-7.6,7.6])bx(M.steel,24+dx,YS+10.6,sAz,0.5,21.2,0.5);
+ bx(M.steel,24,YS+20.4,sAz,16.2,0.4,0.4);
+ bx(M.dark,-26,YS+15,sBz+0.05,16.8,9.8,0.3);mkScr(sTex,-26,YS+15,sBz+0.26,16,9,0);
+ for(const dx of [-7.6,7.6])bx(M.steel,-26+dx,YS+10.6,sBz,0.5,21.2,0.5);
+ bx(M.steel,-26,YS+20.4,sBz,16.2,0.4,0.4);
  const ttz=mid(6)+0.5-25.6;
- bx(M.dark,6,YS+7,ttz,4.2,14,3.2);bx(M.steel,6,YS+14.3,ttz,5.2,0.6,4.0);
- mkScr(tTex,6,YS+7.2,ttz+1.68,3.5,10.2,0);
- bx(M.lamp,6,YS+15.0,ttz,3.0,0.5,2.2);
+ bx(M.dark,6,YS+9,ttz,4.2,18,3.2);bx(M.steel,6,YS+18.2,ttz,5.2,0.6,4.0);
+ mkScr(tTex,6,YS+13.2,ttz+1.68,3.5,10.4,0);
+ bx(M.lamp,6,YS+19.0,ttz,3.0,0.5,2.2);
  const scrDraw=()=>{
   const W=512,Hh=288;sg2.fillStyle='#050b14';sg2.fillRect(0,0,W,Hh);
   sg2.strokeStyle='#54e6ff';sg2.lineWidth=6;sg2.strokeRect(3,3,W-6,Hh-6);
   sg2.textAlign='left';sg2.fillStyle='#54e6ff';sg2.font='bold 30px system-ui';sg2.fillText('MADO RACE',16,42);
   sg2.fillStyle='#ff2f6a';sg2.beginPath();sg2.arc(W-38,32,9,0,7);sg2.fill();
   sg2.fillStyle='#ff2f6a';sg2.font='bold 17px system-ui';sg2.textAlign='right';sg2.fillText('LIVE',W-54,38);
+  try{if(typeof R!=='undefined'&&R&&R.t){const e2=Math.max(0,Math.floor((Date.now()-R.t)/1000));sg2.fillStyle='#ffd21f';sg2.font='bold 22px system-ui';sg2.fillText(('0'+Math.floor(e2/60)).slice(-2)+':'+('0'+(e2%60)).slice(-2),W-16,66)}}catch(e){}
   const ents=[];
   try{for(const c of cars.values()){if(!c.root||!c.root.visible)continue;ents.push({n:String(c.n||'لاعب').slice(0,11),x:+c.x||0,sp:Math.round(Math.abs(c.speed||0)*3.6),me:c===active})}}catch(e){}
   if(!ents.length)ents.push({n:String(onlinePlayerName||'لاعب').slice(0,11),x:+pl.x||0,sp:0,me:true});
@@ -7035,7 +7036,7 @@ function arena(){
  for(const s of [-1,1])cb(4.3,YS+5.3,gzc+s*10.4,1.2,10.6,1.2);
  for(const xe of [-44,154])for(const s of [-1,1])cb(xe,YS+0.7,mid(xe)+0.5+s*9.9,8.6,1.4,1.2);
  for(const xx of [24,-26])cb(xx,YS+9,xx===24?sAz:sBz,16.2,18,0.6);
- cb(6,YS+7,ttz,4.4,14.4,3.4);
+ cb(6,YS+9,ttz,4.4,18.4,3.4);
  window.__arenaCol=COL;
  window.__arenaHit=(px,py,pz)=>{const r=.3,ph=1.7;for(let i=0;i<COL.length;i++){const b=COL[i];if(px+r>b[0]&&px-r<b[1]&&pz+r>b[4]&&pz-r<b[5]&&py+ph>b[2]&&py<b[3])return true}return false};
  window.__arenaCarHit=(x,y,z,yaw,self)=>{if(x<-52||x>300)return false;
