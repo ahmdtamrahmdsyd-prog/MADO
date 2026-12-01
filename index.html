@@ -3696,7 +3696,7 @@ function updateGameplayCamera(dt){
   }
   if(carCam&&carCam.fov0!=null){if(Math.abs(cam.fov-carCam.fov0)>.1)cam.fov+=(carCam.fov0-cam.fov)*.25;else{cam.fov=carCam.fov0;carCam.fov0=null}cam.updateProjectionMatrix()}
   cam.up.set(0,1,0);if(!thirdPersonView){cam.position.set(pl.x,pl.y+EYE_H,pl.z);cam.rotation.set(pl.pitch,pl.yaw,0,'YXZ');thirdPersonCameraPos=null;return}
-  const yaw=pl.yaw,pitch=Math.max(-1.12,Math.min(1.12,pl.pitch)),direction=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),focus=new THREE.Vector3(pl.x,pl.y+EYE_H,pl.z),wanted=focus.clone().addScaledVector(direction,-3.7).addScaledVector(right,.15);wanted.y+=1.4;
+  const yaw=pl.yaw,pitch=Math.max(-1.12,Math.min(1.12,pl.pitch)),direction=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),focus=new THREE.Vector3(pl.x,pl.y+EYE_H,pl.z),wanted=focus.clone().addScaledVector(direction,-4.7).addScaledVector(right,.18);wanted.y+=1.8;
   const offset=wanted.clone().sub(focus);let safe=wanted.clone();for(let i=1;i<=24;i++){const candidate=focus.clone().addScaledVector(offset,i/24);if(thirdPersonCameraBlocked(candidate)){safe=focus.clone().addScaledVector(offset,Math.max(0,(i-1)/24));break}}
   if(!thirdPersonCameraPos||thirdPersonCameraPos.distanceTo(safe)>10)thirdPersonCameraPos=safe.clone();thirdPersonCameraPos.lerp(safe,1-Math.exp(-Math.max(dt,.001)*12));if(thirdPersonCameraBlocked(thirdPersonCameraPos))thirdPersonCameraPos.copy(safe);cam.position.copy(thirdPersonCameraPos);cam.lookAt(focus.clone().addScaledVector(direction,6));
 }
