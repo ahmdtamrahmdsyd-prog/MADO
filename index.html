@@ -6812,66 +6812,68 @@ function arena(){
  const M={asphalt:new THREE.MeshLambertMaterial({map:_asTex}),line:bas(0xeef2f6),chalk:bas(0x0d0d0f),step:lam(0x9aa3ae),step2:lam(0x8b949f),bar:lam(0x141b26),roof:lam(0xe9eff6),steel:lam(0xb9c4d0),led:bas(0x54e6ff),led2:bas(0xff2f6a),lamp:bas(0xfff6d8),dark:lam(0x0a1018)};
  const bx=(m,x,y,z,sx,sy,sz)=>{let a=boxes.get(m);if(!a){a=[];boxes.set(m,a)}a.push([x,y,z,sx,sy,sz])};
  // ---- road slab covers old markings
- for(let x=-46;x<=282;x+=12){const z=mid(x)+0.5;bx(M.asphalt,x,Y+0.2,z,12.6,0.4,17.8)}
+ for(let x=-46;x<=282;x+=12){const z=mid(x)+0.5;bx(M.asphalt,x,Y+0.51,z,12.6,1.0,17.8)}
  for(let x=-46;x<=282;x+=12){const z=mid(x)+0.5;
-  bx(M.line,x,Y+0.41,z-8.6,12.6,0.04,0.28);bx(M.line,x,Y+0.41,z+8.6,12.6,0.04,0.28);
-  if(Math.round((x+46)/12)%3===0)bx(M.line,x,Y+0.41,z,5,0.04,0.26)}
- for(let i=-8;i<8;i++)for(let j=0;j<2;j++)bx(((i+j)%2)?M.line:M.chalk,2+j*1.2,Y+0.42,mid(2)+0.5+i*1.1,1.15,0.05,1.05);
+  bx(M.line,x,Y+1.04,z-8.6,12.6,0.04,0.28);bx(M.line,x,Y+1.04,z+8.6,12.6,0.04,0.28);
+  if(Math.round((x+46)/12)%3===0)bx(M.line,x,Y+1.04,z,5,0.04,0.26)}
+ for(let i=-8;i<8;i++)for(let j=0;j<2;j++)bx(((i+j)%2)?M.line:M.chalk,2+j*1.2,Y+1.05,mid(2)+0.5+i*1.1,1.15,0.05,1.05);
+ // ---- ground: continuous floor level with the road
+ const YS=Y+1.02;M.ground=lam(0x3a414c);
+ for(let gx=-60;gx<=170;gx+=12)for(const s of [-1,1])bx(M.ground,gx,Y+0.51,mid(gx)+0.5+s*24.45,12.6,1.0,31.1);
  // ---- grandstands: straight tiered rows facing the track
  const SEG=24,ROWS=6,RISE=0.78,DEP=1.5,Z0=11.2,CHAIRS=22,chairs=[];
  const AX0=-40,AX1=152;
  for(let sx=AX0+SEG/2;sx<=AX1;sx+=SEG){const z0=mid(sx)+0.5;
-  for(const s of [-1,1])bx(M.step2,sx,Y+0.32,z0+s*(Z0+ROWS*DEP/2+0.3),SEG+0.2,0.64,ROWS*DEP+2.6);
  }
  for(let sx=AX0+SEG/2;sx<=AX1;sx+=SEG){
   const z0=mid(sx)+0.5,si=Math.round((sx-AX0-SEG/2)/SEG);
   for(const s of [-1,1]){
-   bx(M.bar,sx,Y+0.55,z0+s*(Z0-0.9),SEG+0.2,1.1,0.7);
-   bx(M.led,sx,Y+1.16,z0+s*(Z0-0.9),SEG+0.2,0.14,0.74);
+   bx(M.bar,sx,YS+0.55,z0+s*(Z0-0.9),SEG+0.2,1.1,0.7);
+   bx(M.led,sx,YS+1.16,z0+s*(Z0-0.9),SEG+0.2,0.14,0.74);
    for(let t=0;t<ROWS;t++){
     const zz=z0+s*(Z0+0.55+t*DEP);
-    bx(M.step,sx,Y+t*RISE+RISE/2,zz,SEG+0.2,RISE,DEP*0.72);
-    bx(M.step2,sx,Y+t*RISE+RISE/2,zz+s*DEP*0.36,SEG+0.2,RISE,DEP*0.3);
+    bx(M.step,sx,YS+(t+1)*RISE/2,zz,SEG+0.2,(t+1)*RISE,DEP);
+    bx(M.step2,sx,YS+(t+1)*RISE/2,zz-s*(DEP*0.5+0.02),SEG+0.2,(t+1)*RISE-0.02,0.06);
     for(let c=0;c<CHAIRS;c++){
      if(c%8===3)continue;
      const cx=sx+(c-(CHAIRS-1)/2)*(SEG/CHAIRS);
-     chairs.push([cx,Y+t*RISE+RISE+0.1,zz-s*0.34,s,(t>=ROWS-1)?0x33507a:((c%2)?0x1b2a45:0x16233a)]);
+     chairs.push([cx,YS+t*RISE+RISE+0.1,zz-s*0.34,s,(t>=ROWS-1)?0x33507a:((c%2)?0x1b2a45:0x16233a)]);
     }
     const ax=sx+(3-(CHAIRS-1)/2)*(SEG/CHAIRS);
-    bx(M.dark,ax,Y+t*RISE+RISE/2,zz,0.95,RISE+0.04,DEP*0.9);
+    bx(M.dark,ax,YS+(t+1)*RISE/2,zz,0.95,(t+1)*RISE+0.04,DEP*0.9);
    }
    const zB=z0+s*(Z0+0.55+ROWS*DEP);
-   bx(M.bar,sx,Y+ROWS*RISE+0.55,zB,SEG+0.2,1.1,0.55);
-   bx(si%2?M.led2:M.led,sx,Y+ROWS*RISE+0.95,zB-s*0.3,SEG-2,0.28,0.1);
-   bx(M.roof,sx,Y+ROWS*RISE+3.9,z0+s*(Z0+ROWS*DEP*0.55),SEG+0.2,0.2,ROWS*DEP+2.8);
-   bx(M.steel,sx,Y+ROWS*RISE+3.6,z0+s*(Z0-0.2),SEG+0.2,0.36,0.28);
-   bx(M.steel,sx,Y+(ROWS*RISE+3.6)/2,z0+s*(Z0-0.2),0.22,ROWS*RISE+3.6,0.22);
-   bx(M.steel,sx,Y+(ROWS*RISE+3.6)/2,z0+s*(Z0+ROWS*DEP+0.2),0.22,ROWS*RISE+3.6,0.22);
-   bx(M.bar,sx-SEG/2,Y+0.9,z0+s*(Z0+ROWS*DEP/2+0.2),0.28,1.8,ROWS*DEP+2.2);
+   bx(M.bar,sx,YS+ROWS*RISE+0.55,zB,SEG+0.2,1.1,0.55);
+   bx(si%2?M.led2:M.led,sx,YS+ROWS*RISE+0.95,zB-s*0.3,SEG-2,0.28,0.1);
+   bx(M.roof,sx,YS+ROWS*RISE+3.9,z0+s*(Z0+ROWS*DEP*0.55),SEG+0.2,0.2,ROWS*DEP+2.8);
+   bx(M.steel,sx,YS+ROWS*RISE+3.6,z0+s*(Z0-0.2),SEG+0.2,0.36,0.28);
+   for(let k=-2;k<=2;k++){const cxk=sx+k*(SEG/4);bx(M.steel,cxk,YS+(ROWS*RISE+3.6)/2,z0+s*(Z0-0.2),0.22,ROWS*RISE+3.6,0.22);bx(M.steel,cxk,YS+(ROWS*RISE+3.6)/2,z0+s*(Z0+ROWS*DEP+0.2),0.22,ROWS*RISE+3.6,0.22)}
+   bx(M.bar,sx,YS+ROWS*RISE/2,zB+s*0.4,SEG+0.2,ROWS*RISE,0.4);
+   bx(M.bar,sx-SEG/2,YS+0.9,z0+s*(Z0+ROWS*DEP/2+0.2),0.28,1.8,ROWS*DEP+2.2);
   }
  }
  // ---- enclosure: dark hoarding all round the stands
  for(let sx=AX0+SEG/2;sx<=AX1;sx+=SEG){const z0=mid(sx)+0.5;
   for(const s of [-1,1]){
-   bx(M.dark,sx,Y+1.9,z0+s*(Z0+ROWS*DEP+2.9),SEG+0.2,3.8,0.4);
-   bx(M.steel,sx,Y+3.85,z0+s*(Z0+ROWS*DEP+2.9),SEG+0.2,0.18,0.5);
+   bx(M.dark,sx,YS+1.9,z0+s*(Z0+ROWS*DEP+2.9),SEG+0.2,3.8,0.4);
+   bx(M.steel,sx,YS+3.85,z0+s*(Z0+ROWS*DEP+2.9),SEG+0.2,0.18,0.5);
   }
  }
  for(const s of [-1,1]){
-  bx(M.dark,AX0-0.4,Y+1.9,mid(AX0)+0.5+s*(Z0+ROWS*DEP/2+2.2),0.5,3.8,ROWS*DEP+9.4);
-  bx(M.dark,AX1+0.4,Y+1.9,mid(AX1)+0.5+s*(Z0+ROWS*DEP/2+2.2),0.5,3.8,ROWS*DEP+9.4);
+  bx(M.dark,AX0-0.4,YS+1.9,mid(AX0)+0.5+s*(Z0+ROWS*DEP/2+2.2),0.5,3.8,ROWS*DEP+9.4);
+  bx(M.dark,AX1+0.4,YS+1.9,mid(AX1)+0.5+s*(Z0+ROWS*DEP/2+2.2),0.5,3.8,ROWS*DEP+9.4);
  }
  // ---- gantry over the start line
  const gz0=mid(4)+0.5;
  for(const s of [-1,1]){
-  bx(M.steel,4.3,Y+5.3,gz0+s*10.4,0.55,10.6,0.55);
-  bx(M.steel,4.3,Y+0.5,gz0+s*10.4,1.5,1.0,1.5);
-  bx(M.steel,4.3,Y+10.9,gz0+s*10.4,1.2,0.5,1.2);
-  bx(M.lamp,4.3,Y+10.15,gz0+s*9.4,0.9,0.35,1.1);
+  bx(M.steel,4.3,YS+5.3,gz0+s*10.4,0.55,10.6,0.55);
+  bx(M.steel,4.3,YS+0.5,gz0+s*10.4,1.5,1.0,1.5);
+  bx(M.steel,4.3,YS+10.9,gz0+s*10.4,1.2,0.5,1.2);
+  bx(M.lamp,4.3,YS+10.15,gz0+s*9.4,0.9,0.35,1.1);
  }
- bx(M.steel,4.3,Y+11.4,gz0,0.6,0.55,21.8);
- bx(M.steel,4.3,Y+9.9,gz0,0.6,0.55,21.8);
- bx(M.dark,4.3,Y+10.65,gz0,0.32,2.3,20.6);
+ bx(M.steel,4.3,YS+11.4,gz0,0.6,0.55,21.8);
+ bx(M.steel,4.3,YS+9.9,gz0,0.6,0.55,21.8);
+ bx(M.dark,4.3,YS+10.65,gz0,0.32,2.3,20.6);
  for(const x of [-30,20,70,120])for(const s of [-1,1]){
   const z0=mid(x)+0.5+s*(Z0+ROWS*DEP+3.2);
   bx(M.steel,x,Y+9,z0,0.5,18,0.5);bx(M.steel,x,Y+18.2,z0,3.4,0.6,1.8);bx(M.lamp,x,Y+17.7,z0,3.0,0.45,1.5);
@@ -6880,7 +6882,7 @@ function arena(){
  // ---- pyro units
  for(const px of [-3,11])for(const s of [-1,1]){
   const pz=mid(px)+0.5+s*9.3;
-  bx(M.steel,px,Y+0.75,pz,0.9,1.0,0.9);bx(M.dark,px,Y+1.32,pz,0.44,0.44,0.44);
+  bx(M.steel,px,Y+1.55,pz,0.9,1.0,0.9);bx(M.dark,px,Y+2.12,pz,0.44,0.44,0.44);
  }
  const list=deco,dummy=new THREE.Object3D(),geo=new THREE.BoxGeometry(1,1,1);
  boxes.forEach((arr,mat)=>{
@@ -6952,7 +6954,7 @@ function arena(){
  for(const px of [-3,11])for(const s of [-1,1]){
   const pz=mid(px)+0.5+s*9.3;
   const f=new THREE.Mesh(new THREE.ConeGeometry(0.85,3.2,10),new THREE.MeshBasicMaterial({color:0xff5a00,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));
-  f.position.set(px,Y+3.0,pz);f.visible=false;add(f);list.push(f);
+  f.position.set(px,Y+3.8,pz);f.visible=false;add(f);list.push(f);
   const core=new THREE.Mesh(new THREE.ConeGeometry(0.4,2.0,8),new THREE.MeshBasicMaterial({color:0xffe14a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));
   core.position.copy(f.position);core.visible=false;add(core);list.push(core);
   pyro.push({f:f,core:core,t0:0});
