@@ -6915,7 +6915,7 @@ function arena(){
  // ---- hide legacy geometry at group level, then leftover meshes
  const ours=new Set(list);let hid=0;const HID=window.__arenaHidden=window.__arenaHidden||[];
  scene.children.forEach(ch=>{
-  if(ours.has(ch))return;
+  if(ours.has(ch)||!ch.visible)return;
   if(!ch.isMesh&&!ch.isGroup&&!ch.isSprite)return;
   if(/car|player|avatar|remote|vehicle|npc|bot/i.test((ch.name||'')+' '+((ch.parent&&ch.parent.name)||'')))return;
   let bb;try{bb=new THREE.Box3().setFromObject(ch)}catch(e){return}
@@ -6927,7 +6927,7 @@ function arena(){
   if(cx>-46&&cx<152&&dz<30&&bb.max.y>Y+1.2)ch.visible=false,HID.push(ch),hid++;
  });
  scene.traverse(o=>{
-  if(!o.isMesh||ours.has(o))return;
+  if(!o.isMesh||ours.has(o)||!o.visible)return;
   if(/car|player|avatar|remote|vehicle|npc|bot/i.test((o.name||'')+' '+((o.parent&&o.parent.name)||'')))return;
   let bb;try{bb=new THREE.Box3().setFromObject(o)}catch(e){return}
   if(!isFinite(bb.min.x))return;
