@@ -8428,6 +8428,7 @@ function openWin(){if(win||!ses())return;var a=ses();
     say('جاري الحفظ…');
     ukey(ses().u).then(function(uk){return patchAcc(uk,{photo:url,updated:Date.now()})}).then(function(){refreshAv(url);say('تم الحفظ ✓')}).catch(function(){say('مشكلة في الاتصال. حاول تاني.',1)});
    }catch(e){say('الصورة دي مش شغالة.',1)}};img.onerror=function(){say('الصورة دي مش شغالة.',1)};img.src=String(rd.result)};rd.readAsDataURL(f)});
+  var lk=function(){try{var so=screen.orientation;if(so&&so.lock){so.lock('landscape').catch(function(){})}}catch(e){}};var relock=function(){lk();setTimeout(lk,300);setTimeout(lk,1200)};lk();inp.addEventListener('change',relock);inp.addEventListener('cancel',relock);window.addEventListener('focus',relock,{once:true});
   inp.click()});
  win.querySelector('#ecWUser').addEventListener('click',function(){
   form.innerHTML='<div class="row2"><input id="ecFIn" maxlength="24" placeholder="@يوزر جديد" dir="ltr"><button id="ecFOk">تأكيد</button></div>';
