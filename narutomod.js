@@ -11,6 +11,8 @@
  *  2b. CITY ERASED (play world only): gen() (the world chunk generator) is wrapped. While the mod is on, the old city band
  *     (z -80..80) is generated as a flat grass plain instead of city blocks; player edits are re-applied on top. Nothing is deleted:
  *     the original gen() is kept and the original city is generated again when the mod is off (online/race worlds) or removed.
+ *  2c. SPACE VORTEX/PORTALS (10 portals that lead to space) are hidden and cannot be entered in the play world only
+ *     (their position fields are parked far away and restored exactly when the mod is off or removed).
  *  3. Play world only ("العب"): on entering the game the player spawns in the village. Online and race worlds are never touched.
  *  4. Naruto character is free (not VIP) in the play world. For the Online world the original VIP rule stays.
  *  5. Village: ONE merged mesh (1 draw call), Hokage mountain, tower, gate, houses, ramen shop, training ground, 3 NPCs.
@@ -307,17 +309,26 @@ function setCity(want){
   cityOff=want;purgeBand();
 }
 
+var PO=[];
+function portals(want){
+  try{portalInstances.forEach(function(p,i){
+    if(!PO[i])PO[i]={x:p.x,z:p.z};
+    if(want){p.x=1e9;p.z=1e9;if(p.group)p.group.visible=false}
+    else if(p.x===1e9){p.x=PO[i].x;p.z=PO[i].z;if(p.group)p.group.visible=true}
+  })}catch(e){}
+}
+
 /* ---------------- main loop ---------------- */
 var last=now();
 function step(dt,t){
   wrapVip();checkIntent();wrapGen();
   var inMenu=false;try{inMenu=!!menuMode}catch(e){}
   if(inMenu){
-    mod=false;game=false;menuStep();
+    mod=false;game=false;menuStep();portals(false);
     if(typeof hudShow==='function')hudShow(false);
   }else{
     var pz=false;try{pz=!!paused}catch(e){}
-    mod=inPlay&&!onlineIntent;setCity(mod);
+    mod=inPlay&&!onlineIntent;setCity(mod);portals(mod);
     if(prevMenu){enterAt=t}
     if(mod){
       ensureWorld();var fdx=pl.x-VX,fdz=pl.z-VZ;setWorldVis(fdx*fdx+fdz*fdz<200*200);
