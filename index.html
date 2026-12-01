@@ -3635,17 +3635,20 @@ function animateAvatarWalk(p,dt,vx,vz,yaw,moving,flying=false,falling=false){
     p.leftLeg.rotation.x=-swing;p.rightLeg.rotation.x=swing;p.leftLeg.rotation.y=0;p.rightLeg.rotation.y=0;p.leftLeg.rotation.z=0;p.rightLeg.rotation.z=0;
     p.group.rotation.x+=(Math.max(-.22,Math.min(.08,-forward*.012))-p.group.rotation.x)*(1-Math.exp(-dt*7));p.group.rotation.z+=(Math.max(-.13,Math.min(.13,-right*.02))-p.group.rotation.z)*(1-Math.exp(-dt*7));return{phase,moving:airMoving}
   }
+  if(falling){p.airT=(p.airT||0)+dt}else if(p.airT){if(p.airT>.3){p.landT=.5;p.landAmt=Math.min(1,.3+p.airT*.45);p.bs=[p.group.scale.x,p.group.scale.y,p.group.scale.z]}p.airT=0}
   if(falling){
-    p.walk+=dt*10;const shake=Math.sin(p.walk*2.4)*.16,flail=Math.sin(p.walk*1.7)*.10;
-    p.leftArm.rotation.x=-.88+shake;p.rightArm.rotation.x=-.88-shake;p.leftArm.rotation.z=-.30+flail;p.rightArm.rotation.z=.30-flail;
-    p.leftLeg.rotation.x=.28-flail*.5;p.rightLeg.rotation.x=.28+flail*.5;p.leftLeg.rotation.z=-.10;p.rightLeg.rotation.z=.10;
-    p.group.rotation.x+=(.18-p.group.rotation.x)*(1-Math.exp(-dt*8));p.group.rotation.z+=(shake*.45-p.group.rotation.z)*(1-Math.exp(-dt*10));return{phase,moving:false}
+    if(p.landT){p.landT=0;if(p.bs)p.group.scale.set(p.bs[0],p.bs[1],p.bs[2])}
+    p.walk+=dt*7;const kk=1-Math.exp(-dt*9),fl=Math.sin(p.walk*1.7)*.12,fb=Math.min(1,(p.airT||0)*3);
+    const T=function(o,k,v){o.rotation[k]+=(v-o.rotation[k])*kk};
+    T(p.leftArm,'x',-2.1+fl*.5);T(p.rightArm,'x',-2.1-fl*.5);T(p.leftArm,'z',-.55-fl*.3);T(p.rightArm,'z',.55+fl*.3);
+    T(p.leftLeg,'x',.34+fl*.3*fb);T(p.rightLeg,'x',.46-fl*.3*fb);T(p.leftLeg,'z',-.12);T(p.rightLeg,'z',.12);
+    p.group.rotation.x+=(.12-p.group.rotation.x)*(1-Math.exp(-dt*6));p.group.rotation.z+=(fl*.25-p.group.rotation.z)*(1-Math.exp(-dt*6));return{phase,moving:false}
   }
   p.leftArm.rotation.x=swing*.82;p.rightArm.rotation.x=-swing*.82;p.leftLeg.rotation.x=-swing;p.rightLeg.rotation.x=swing;
   p.leftArm.rotation.y=0;p.rightArm.rotation.y=0;p.leftLeg.rotation.y=0;p.rightLeg.rotation.y=0;p.leftArm.rotation.z=-lateral*.10*p.walkBlend;p.rightArm.rotation.z=-lateral*.10*p.walkBlend;p.leftLeg.rotation.z=-lateral*.14*p.walkBlend;p.rightLeg.rotation.z=lateral*.14*p.walkBlend;
-  p.group.rotation.z+=(Math.max(-.07,Math.min(.07,-right*.018))-p.group.rotation.z)*(1-Math.exp(-dt*8));p.group.rotation.x+=(Math.max(-.045,Math.min(.045,-forward*.009))-p.group.rotation.x)*(1-Math.exp(-dt*8));return{phase,moving}
+  p.group.rotation.z+=(Math.max(-.07,Math.min(.07,-right*.018))-p.group.rotation.z)*(1-Math.exp(-dt*8));p.group.rotation.x+=(Math.max(-.045,Math.min(.045,-forward*.009))-p.group.rotation.x)*(1-Math.exp(-dt*8));if(p.landT>0){p.landT=Math.max(0,p.landT-dt);const u=1-p.landT/.5,e=u<.28?u/.28:Math.pow(1-(u-.28)/.72,2),a=(p.landAmt||.5)*e;if(p.bs)p.group.scale.set(p.bs[0]*(1+.07*a),p.bs[1]*(1-.15*a),p.bs[2]*(1+.07*a));p.leftArm.rotation.z-=.35*a;p.rightArm.rotation.z+=.35*a;p.leftArm.rotation.x+=.3*a;p.rightArm.rotation.x+=.3*a;p.group.rotation.x+=.12*a;if(p.landT===0&&p.bs)p.group.scale.set(p.bs[0],p.bs[1],p.bs[2])}return{phase,moving}
 }
-function updateLocalThirdPerson(dt){const active=thirdPersonView&&locked&&!spaceMode&&!menuMode;if(!active){if(localThirdPersonAvatar)localThirdPersonAvatar.group.visible=false;return}const p=ensureLocalThirdPersonAvatar();p.group.visible=true;p.group.position.set(pl.x,pl.y,pl.z);p.group.rotation.y=pl.yaw;const inputMoving=Math.hypot(tv.f,tv.s)>.08||keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD,moving=!marineBoatMode&&(Math.hypot(pl.vx,pl.vz)>.08||inputMoving),{phase}=animateAvatarWalk(p,dt,pl.vx,pl.vz,pl.yaw,moving,pl.fly,flightFallTimer>0&&!pl.fly);p.group.position.y+=(pl.fly||flightFallTimer>0)?0:moving?Math.abs(phase)*.025*p.walkBlend:0}
+function updateLocalThirdPerson(dt){const active=thirdPersonView&&locked&&!spaceMode&&!menuMode;if(!active){if(localThirdPersonAvatar)localThirdPersonAvatar.group.visible=false;return}const p=ensureLocalThirdPersonAvatar();p.group.visible=true;p.group.position.set(pl.x,pl.y,pl.z);p.group.rotation.y=pl.yaw;const inputMoving=Math.hypot(tv.f,tv.s)>.08||keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD,moving=!marineBoatMode&&(Math.hypot(pl.vx,pl.vz)>.08||inputMoving),{phase}=animateAvatarWalk(p,dt,pl.vx,pl.vz,pl.yaw,moving,pl.fly,!pl.fly&&!pl.g&&(pl.vy<-2.5||(flightFallTimer>0&&pl.vy<-.5)));p.group.position.y+=(pl.fly||flightFallTimer>0)?0:moving?Math.abs(phase)*.025*p.walkBlend:0}
 function thirdPersonCameraBlocked(v){return solid(v.x,v.y,v.z)||solid(v.x+.18,v.y,v.z)||solid(v.x-.18,v.y,v.z)||solid(v.x,v.y+.18,v.z)||solid(v.x,v.y-.18,v.z)||solid(v.x,v.y,v.z+.18)||solid(v.x,v.y,v.z-.18)}
 function updateGameplayCamera(dt){
   const carCam=window.__ecCarCamera;
@@ -3683,7 +3686,7 @@ function onlineRenderPlayers(){
     p.group.position.set(p.renderX,p.renderY,p.renderZ);
     if(Number.isFinite(p.data.step)&&p.data.step!==p.lastStep){p.lastStep=p.data.step;footstepSound(p.data.surface||1,p.look)}
     p.talkRing.visible=!!p.data.speaking;p.talkRing.scale.setScalar(p.data.speaking?1+.12*Math.sin(performance.now()*.01):1);
-    const {phase}=animateAvatarWalk(p,frameDt,p.velocityX,p.velocityZ,yaw,moving);p.group.position.y+=moving?Math.abs(phase)*.025*p.walkBlend:0;
+    const vyE=(p.renderY-(p.lastRY==null?p.renderY:p.lastRY))/Math.max(frameDt,.001);p.lastRY=p.renderY;p.vyS=(p.vyS||0)+(Math.max(-40,Math.min(40,vyE))-(p.vyS||0))*.25;const {phase}=animateAvatarWalk(p,frameDt,p.velocityX,p.velocityZ,yaw,moving,false,fresh&&p.vyS<-3.5);p.group.position.y+=moving?Math.abs(phase)*.025*p.walkBlend:0;
   }
 }
 function onlineNotify(id){const d=onlineRemotePlayers.get(id)?.data||{};onlinePendingNotice={id,x:d.x,y:d.y,z:d.z};document.getElementById('onlineNoticeText').textContent='دخل لاعب جديد إلى عالمك.';document.getElementById('onlineNotice').style.display='block';playSound('resume')}
@@ -5038,7 +5041,7 @@ if(menuMode){updateFireScreenFx();petSetTravelHidden(true);petsSetVisible(false)
 let dx=-sn*fw+cs*st,dz=-cs*fw-sn*st;const l=Math.hypot(dx,dz)||1;pl.vx=dx/l*sp*(fw||st?1:0);pl.vz=dz/l*sp*(fw||st?1:0);
 if(marineBoatMode){pl.y=SEA+.35;pl.vy=0}
 	else if(pl.fly){pl.vy=((keys.Space?1:0)-(keys.ShiftLeft?1:0))*8}
-else if(inW){if(keys.Space)pl.vy=3.6;else if(keys.ShiftLeft)pl.vy=-3.2;else pl.vy*=Math.max(0,1-dt*7)}else{pl.vy=Math.max(pl.vy-28*dt,-30);if(keys.Space&&pl.g)pl.vy=8.6}
+else if(inW){if(keys.Space)pl.vy=3.6;else if(keys.ShiftLeft)pl.vy=-3.2;else pl.vy*=Math.max(0,1-dt*7)}else{const gs=(flightFallTimer>0&&pl.vy<=0)?Math.min(1,.3+(1.15-flightFallTimer)*1.4):1;pl.vy=Math.max(pl.vy-28*dt*gs,-30);if(keys.Space&&pl.g)pl.vy=8.6}
 pl.g=false;
 decorEscape.clear();for(const d of decorations)if(decorOverlap(d,pl.x,pl.y,pl.z))decorEscape.add(d);
 for(const a of['x','y','z']){const v=pl['v'+a]*dt;if(!v)continue;pl[a]+=v;
