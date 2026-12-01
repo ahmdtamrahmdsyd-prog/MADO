@@ -75,7 +75,7 @@ const cb=document.createElement('button');cb.type='button';cb.textContent='اخ�
 vb.appendChild(vrow);
 const cho=document.createElement('div');cho.style.cssText='display:none;gap:6px;flex-wrap:wrap;align-items:center';
 const sel=document.createElement('select');sel.style.cssText='flex:1;min-width:160px;padding:8px;border-radius:10px;background:#071321;color:#e8f2ff;border:1px solid var(--line)';
-VIP_NAMES.forEach(function(nm,ix){const op=document.createElement('option');op.value=String(ix+1);op.textContent=nm;sel.appendChild(op)});
+VIP_NAMES.forEach(function(nm,ix){if(ix>=10&&ix<=19)return;const op=document.createElement('option');op.value=String(ix+1);op.textContent=nm;sel.appendChild(op)});
 const ab=document.createElement('button');ab.type='button';ab.className='primary';ab.textContent='تفعيل';
 ab.onclick=async function(){ab.disabled=true;try{const nn=Number(sel.value);let cur=null;try{cur=(await db.ref('accounts/'+a.k+'/vip').once('value')).val()}catch(e2){}
 let base=cur&&cur.ids?(Array.isArray(cur.ids)?cur.ids.slice():Object.keys(cur.ids).map(function(k){return cur.ids[k]})):[];
