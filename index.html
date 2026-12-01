@@ -3567,6 +3567,15 @@ var bb=part(.2,.4,.03,BK);bb.position.set(0,1.52,.268);group.add(bb);var bh=part
 for(var i5=0;i5<4;i5++){for(var sx3 of[-1,1]){var lg2=part(.024,.34,.03,BK);lg2.position.set(sx3*.17,1.56+(1.5-i5)*.1,.268);lg2.rotation.z=sx3*(.6+i5*.25)*(i5<2?1:-1)*.8;group.add(lg2)}}
 for(var __a of[leftArm,rightArm]){for(var yb of[-.2,-.42,-.64]){var rg=part(.3,.014,.32,WL);rg.position.y=yb;__a.add(rg)}var ws=part(.2,.1,.2,0x9aa3b5);ws.position.y=-.78;__a.add(ws);var ws2=part(.08,.04,.22,BK);ws2.position.y=-.78;__a.add(ws2);var gl=part(.04,.2,.28,WL);gl.position.set(0,-.93,0);__a.add(gl)}
 for(var __l of[leftLeg,rightLeg]){var bt=part(.35,.38,.37,0xc21218);bt.position.y=-.72;__l.add(bt);var bt2=part(.355,.04,.375,BK);bt2.position.y=-.53;__l.add(bt2);for(var yb2 of[-.12,-.3]){var rg3=part(.335,.014,.355,WL);rg3.position.y=yb2;__l.add(rg3)}var vl=part(.014,.4,.355,WL);vl.position.set(0,-.25,0);__l.add(vl)}
+var DR=0xa00d12;var dp=function(w,h,d,x,y,z,par){var m=part(w,h,d,DR);m.position.set(x,y,z);(par||group).add(m)};
+for(var sx5 of[-1,1]){dp(.32,.22,.02,sx5*.18,1.68,-.263);dp(.12,.1,.02,sx5*.08,1.42,-.263);dp(.12,.1,.02,sx5*.08,1.28,-.263);dp(.3,.34,.02,sx5*.18,1.55,.263);dp(.16,.2,.02,sx5*.16,1.82,.263);
+for(var yy5 of[1.2,1.37,1.54,1.71]){var sl=part(.02,.016,.46,WL);sl.position.set(sx5*.425,yy5,0);group.add(sl)}
+var sv=part(.02,.9,.016,WL);sv.position.set(sx5*.425,1.43,0);group.add(sv);
+for(var yh of[2.0,2.18,2.35]){var hl=part(.02,.018,.6,WL);hl.position.set(sx5*.352,yh,0);group.add(hl)}
+var hv=part(.02,.46,.018,WL);hv.position.set(sx5*.352,2.18,0);group.add(hv);
+var lens=part(.2,.14,.024,WH);lens.position.set(sx5*.15,2.285,-.364);lens.rotation.z=sx5*.3;group.add(lens);var le=part(.215,.012,.026,BK);le.position.set(sx5*.15,2.352,-.366);le.rotation.z=sx5*.3;group.add(le)}
+for(var __a3 of[leftArm,rightArm]){for(var sx6 of[-1,1])dp(.03,.3,.2,sx6*.152,-.3,0,__a3);var cf=part(.31,.03,.33,BK);cf.position.y=-.87;__a3.add(cf);var tr=part(.28,.12,.02,DR);tr.position.set(0,-.14,-.165);__a3.add(tr)}
+for(var __l3 of[leftLeg,rightLeg]){dp(.22,.3,.02,0,-.25,-.178,__l3);dp(.2,.3,.02,0,-.3,.178,__l3);var so=part(.37,.06,.54,BK);so.position.set(0,-1.03,-.06);__l3.add(so);var ab=part(.36,.04,.38,WL);ab.position.y=-.9;__l3.add(ab)}
 }
 if(looks.vip===22){
 var __Q=function(w,h,d){var r=[];group.traverse(function(c){var p=c.isMesh&&c.geometry&&c.geometry.parameters;if(p&&Math.abs(p.width-w)<.002&&Math.abs(p.height-h)<.002&&Math.abs(p.depth-d)<.002)r.push(c)});return r};
