@@ -3872,7 +3872,7 @@ async function enterOnlineWorld(code,creating=false){
     onlineJoinLoading=false;worldEntryBusy=false;
     const reason=(!navigator.onLine||/network|timeout|disconnected|unavailable/i.test(String(e&&e.message)))
       ?'الاتصال ضعيف أو انقطع. عالمك المحلي وشاشة البداية لم يتغيرا؛ حاول الاتصال مرة أخرى.'
-      :'تعذر الاتصال بـ Firebase. عالمك المحلي وشاشة البداية لم يتغيرا؛ حاول مرة أخرى.';
+      :'تعذر الاتصال بالخادم. عالمك المحلي وشاشة البداية لم يتغيرا؛ حاول مرة أخرى.';
     onlineMessage(reason);
   }
 }
