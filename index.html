@@ -3782,6 +3782,23 @@ document.getElementById('onlinePanelClose').addEventListener('click',()=>{playSo
 document.getElementById('createOnlineBtn').addEventListener('click',()=>enterOnlineWorld(randomOnlineCode(),true));
 document.getElementById('joinOnlineBtn').addEventListener('click',()=>enterOnlineWorld(document.getElementById('onlineCodeInput').value,false));
 document.getElementById('onlineCloseBtn').addEventListener('click',()=>document.getElementById('onlineNotice').style.display='none');
+// ---- tap a player (tag over him, or the player count list) to teleport next to him
+(function(){
+ const css=document.createElement('style');css.textContent='.ecTpTag{position:fixed;z-index:60;transform:translate(-50%,-100%);background:rgba(8,16,28,.82);color:#eaf4ff;border:1.5px solid #54e6ff;border-radius:14px;padding:6px 12px;font:bold 14px system-ui;display:none;touch-action:manipulation;white-space:nowrap}#ecTpList{position:fixed;z-index:61;top:46px;left:10px;display:none;flex-direction:column;gap:6px;max-width:70vw}#ecTpList button{background:rgba(8,16,28,.9);color:#eaf4ff;border:1.5px solid #54e6ff;border-radius:12px;padding:9px 14px;font:bold 15px system-ui;text-align:right}';document.head.appendChild(css);
+ const list=document.createElement('div');list.id='ecTpList';document.body.appendChild(list);
+ const tags=new Map();
+ const peers=()=>{const o=[];try{for(const [id,p] of onlineRemotePlayers){const q=p&&p.data;if(!q||!Number.isFinite(q.x)||!Number.isFinite(q.y)||!Number.isFinite(q.z))continue;o.push({id,q,name:String(q.name||'لاعب').slice(0,14)})}}catch(e){}return o};
+ const tp=id=>{try{const p=onlineRemotePlayers.get(id),q=p&&p.data;if(!q||!Number.isFinite(q.x)||!Number.isFinite(q.y)||!Number.isFinite(q.z))return;if(typeof active!=='undefined'&&active){toast('انزل من العربية الأول');return}const a=(q.yaw||0);pl.x=q.x+Math.cos(a)*1.8;pl.z=q.z+Math.sin(a)*1.8;pl.y=q.y+0.05;pl.vx=0;pl.vy=0;pl.vz=0;try{onlinePublishPlayer(true)}catch(e){}toast('انتقلت بجانب '+String(q.name||'اللاعب'));list.style.display='none'}catch(e){}};
+ window.__ecTeleportTo=tp;
+ const cnt=document.getElementById('onlineCount');
+ if(cnt){cnt.style.pointerEvents='auto';cnt.style.cursor='pointer';cnt.addEventListener('click',e=>{e.stopPropagation();const ps=peers();if(!ps.length){toast('مفيش لاعب تاني في العالم دلوقتي');return}if(list.style.display==='flex'){list.style.display='none';return}list.innerHTML='';ps.forEach(s=>{const b=document.createElement('button');b.textContent='🧍 '+s.name+' — روح له';b.addEventListener('click',ev=>{ev.stopPropagation();tp(s.id)});list.appendChild(b)});list.style.display='flex'})}
+ const v=new THREE.Vector3();
+ const loop=()=>{try{const ps=peers(),seen=new Set();if(typeof onlineWorldCode!=='undefined'&&onlineWorldCode&&typeof cam!=='undefined'){for(const s of ps){v.set(s.q.x,s.q.y+2.2,s.q.z).project(cam);let t=tags.get(s.id);if(!t){t=document.createElement('button');t.className='ecTpTag';t.addEventListener('click',ev=>{ev.stopPropagation();tp(s.id)});document.body.appendChild(t);tags.set(s.id,t)}
+   const on=v.z>0&&v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05;if(on){t.textContent='📍 '+s.name;t.style.left=((v.x+1)/2*innerWidth)+'px';t.style.top=((1-v.y)/2*innerHeight)+'px';t.style.display='block'}else t.style.display='none';seen.add(s.id)}}
+  for(const [id,t] of tags)if(!seen.has(id)){t.remove();tags.delete(id)}
+ }catch(e){}requestAnimationFrame(loop)};
+ requestAnimationFrame(loop);
+})();
 document.getElementById('onlineGoBtn').addEventListener('click',()=>{if(onlinePendingNotice){pl.x=onlinePendingNotice.x+1.8;pl.y=onlinePendingNotice.y;pl.z=onlinePendingNotice.z;onlinePublishPlayer(true);toast('انتقلت بجانب اللاعب الآخر');}document.getElementById('onlineNotice').style.display='none'});
 document.getElementById('onlineCodeInput').addEventListener('input',e=>e.target.value=e.target.value.replace(/[^a-z0-9]/gi,'').toUpperCase().slice(0,5));
 document.getElementById('voiceBtn').addEventListener('click',voiceToggle);
@@ -7167,7 +7184,9 @@ const sz0=gAz+17;
  };
  hideLegacy();
  [400,1200,3000,7000].forEach(ms=>setTimeout(()=>{try{hideLegacy()}catch(e){}},ms));
- window.__arenaHideTick=setInterval(()=>{try{if(window.ecRace&&window.ecRace.on)hideLegacy()}catch(e){}},2500);
+ window.__arenaHideTick=setInterval(()=>{try{if(window.ecRace&&window.ecRace.on)hideLegacy()}catch(e){}},400);
+ window.__arenaHideNow=hideLegacy;window.__arenaT0=Date.now();
+ if(!scene.__hlHook){scene.__hlHook=1;const oa=scene.add.bind(scene);scene.add=function(...a){const r=oa(...a);try{if(window.ecRace&&window.ecRace.on&&window.__arenaHideNow&&Date.now()-(window.__arenaT0||0)<20000&&!window.__hlP){window.__hlP=setTimeout(()=>{window.__hlP=0;try{window.__arenaHideNow()}catch(e){}},30)}}catch(e){}return r}}
  window.__arenaRestore=()=>{if(window.__arenaHidden){window.__arenaHidden.forEach(o=>{try{o.visible=true}catch(e){}});window.__arenaHidden=[]}};
  // ---- flames
  const pyro=[];
