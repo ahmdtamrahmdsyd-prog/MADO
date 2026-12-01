@@ -6800,6 +6800,7 @@ sign('🏁 النهاية 🏁','#111827',END+2.9,Y0+11.5,mid(END)+.5,16,3,-Math
  for(let i=-2;i<=2;i++){const m=add(new THREE.Mesh(new THREE.SphereGeometry(.45,14,10),new THREE.MeshBasicMaterial({color:0x330000})));m.position.set(-2.2,Y0+7.3,.5+i*2);lamps.push(m)}arena()}
 function arena(){
  try{
+  if(window.__arenaHideTick){clearInterval(window.__arenaHideTick);window.__arenaHideTick=null}
   if(window.__arenaHidden&&window.__arenaHidden.length){window.__arenaHidden.forEach(o=>{try{o.visible=true}catch(e){}});window.__arenaHidden=[]}
   const racing=(typeof on!=='undefined'&&on)||(window.ecRace&&window.ecRace.on);
   if(!racing){if(window.__arenaTick){clearInterval(window.__arenaTick);window.__arenaTick=null}return;}
@@ -6912,7 +6913,7 @@ function arena(){
  mkSign(false);mkSign(true);
  const hideLegacy=()=>{
  // ---- hide legacy geometry at group level, then leftover meshes
- const ours=new Set(list);let hid=0;const HID=[];
+ const ours=new Set(list);let hid=0;const HID=window.__arenaHidden=window.__arenaHidden||[];
  scene.children.forEach(ch=>{
   if(ours.has(ch))return;
   if(!ch.isMesh&&!ch.isGroup&&!ch.isSprite)return;
@@ -6944,7 +6945,7 @@ function arena(){
  };
  hideLegacy();
  [400,1200,3000,7000].forEach(ms=>setTimeout(()=>{try{hideLegacy()}catch(e){}},ms));
- window.__arenaHidden=(window.__arenaHidden||[]).concat(HID);
+ window.__arenaHideTick=setInterval(()=>{try{if(window.ecRace&&window.ecRace.on)hideLegacy()}catch(e){}},2500);
  window.__arenaRestore=()=>{if(window.__arenaHidden){window.__arenaHidden.forEach(o=>{try{o.visible=true}catch(e){}});window.__arenaHidden=[]}};
  // ---- flames
  const pyro=[];
@@ -6969,7 +6970,7 @@ function arena(){
   });
  },50);
  
- window.__arenaInfo={objs:list.length,chairs:chairs.length,hidLegacy:hid};
+ window.__arenaInfo={objs:list.length,chairs:chairs.length,hidLegacy:(window.__arenaHidden||[]).length};
 
  }catch(e){window.__arenaErr=String(e&&e.message||e);console.warn('arena',e)}
 }
