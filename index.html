@@ -8666,7 +8666,7 @@ var LIST=[
 ];
 function find(id){for(var i=0;i<LIST.length;i++)if(LIST[i].id===id)return LIST[i];return null}
 function ok(){try{return CHARACTER_LOOKS[selectedCharacter].vip===21}catch(e){return false}}
-function inGame(){try{return !menuMode&&!paused}catch(e){return false}}
+function inGame(){try{return !menuMode&&!paused&&!invOpen&&!mapOpen&&!missionBriefingOpen&&!teslaPhoneOpen}catch(e){return false}}
 function clamp(x,a,b){return x<a?a:x>b?b:x}
 /* ---------- sound (WebAudio, synthesized) ---------- */
 function ctx(){try{if(typeof soundEnabled!=='undefined'&&!soundEnabled)return null;audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx}catch(e){return null}}
