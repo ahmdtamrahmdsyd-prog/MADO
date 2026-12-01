@@ -7156,7 +7156,8 @@ const sz0=gAz+17;
  const keep=new Set();
  try{for(const p of onlineRemotePlayers.values()){if(p.group)keep.add(p.group);if(p.petGroup)keep.add(p.petGroup)}}catch(e){}
  try{for(const c of cars.values()){if(c.root)keep.add(c.root)}}catch(e){}
- try{for(let i=HID.length-1;i>=0;i--){if(keep.has(HID[i])){try{HID[i].visible=true}catch(e){}HID.splice(i,1)}}}catch(e){}
+ const isK=o=>{for(let q=o;q;q=q.parent){if(keep.has(q))return true}return false};
+ try{for(let i=HID.length-1;i>=0;i--){if(isK(HID[i])){try{HID[i].visible=true}catch(e){}HID.splice(i,1)}}}catch(e){}
  scene.children.forEach(ch=>{
   if(ours.has(ch)||!ch.visible||keep.has(ch))return;
   if(!ch.isMesh&&!ch.isGroup&&!ch.isSprite)return;
@@ -7170,7 +7171,7 @@ const sz0=gAz+17;
   if(cx>-46&&cx<152&&dz<30&&bb.max.y>Y+1.2)ch.visible=false,HID.push(ch),hid++;
  });
  scene.traverse(o=>{
-  if(!o.isMesh||ours.has(o)||!o.visible)return;
+  if(!o.isMesh||ours.has(o)||!o.visible||isK(o))return;
   if(/car|player|avatar|remote|vehicle|npc|bot/i.test((o.name||'')+' '+((o.parent&&o.parent.name)||'')))return;
   let bb;try{bb=new THREE.Box3().setFromObject(o)}catch(e){return}
   if(!isFinite(bb.min.x))return;
