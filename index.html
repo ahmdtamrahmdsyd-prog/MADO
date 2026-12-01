@@ -7203,11 +7203,25 @@ const sz0=gAz+17;
  });
   return hid;
  };
+ const isKeepObj=o=>{try{if(o.isGroup&&o.children.length>=20&&o.children.some(k=>k.isSprite))return true;for(let q=o;q;q=q.parent){for(const p of onlineRemotePlayers.values()){if(p.group===q||p.petGroup===q)return true}for(const c of cars.values()){if(c.root===q)return true}}}catch(e){}return false};
+ window.__arenaKeep=isKeepObj;
+ window.__arenaHideOne=ch=>{try{
+  if(!ch||!ch.visible||list.includes(ch)||deco.includes(ch)||rings.includes(ch))return;
+  if(!ch.isMesh&&!ch.isGroup&&!ch.isSprite)return;
+  if(isKeepObj(ch))return;
+  if(/car|player|avatar|remote|vehicle|npc|bot/i.test((ch.name||'')+' '+((ch.parent&&ch.parent.name)||'')))return;
+  const bb=new THREE.Box3().setFromObject(ch);if(!isFinite(bb.min.x))return;
+  const sx=bb.max.x-bb.min.x,sz=bb.max.z-bb.min.z,cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2;
+  if(sx>140||sz>70)return;
+  const dz=Math.abs(cz-(mid(cx)+0.5));
+  if(cx>-46&&cx<152&&dz<30&&bb.max.y>Y+1.2){ch.visible=false;(window.__arenaHidden=window.__arenaHidden||[]).push(ch)}
+ }catch(e){}};
+ try{const rend=(0,eval)('R');if(rend&&!rend.__hg){rend.__hg=1;const orr=rend.render.bind(rend);rend.render=function(sc,c){if(window.ecRace&&window.ecRace.on){const H=window.__arenaHidden;if(H)for(let i=0;i<H.length;i++){const o=H[i];if(o.visible&&!window.__arenaKeep(o))o.visible=false}}return orr(sc,c)}}}catch(e){}
  hideLegacy();
  [400,1200,3000,7000].forEach(ms=>setTimeout(()=>{try{hideLegacy()}catch(e){}},ms));
  window.__arenaHideTick=setInterval(()=>{try{if(window.ecRace&&window.ecRace.on)hideLegacy()}catch(e){}},400);
  window.__arenaHideNow=hideLegacy;window.__arenaT0=Date.now();
- if(!scene.__hlHook){scene.__hlHook=1;const oa=scene.add.bind(scene);scene.add=function(...a){const r=oa(...a);try{if(window.ecRace&&window.ecRace.on&&window.__arenaHideNow&&Date.now()-(window.__arenaT0||0)<20000&&!window.__hlP){window.__hlP=setTimeout(()=>{window.__hlP=0;try{window.__arenaHideNow()}catch(e){}},30)}}catch(e){}return r}}
+ if(!scene.__hlHook){scene.__hlHook=1;const oa=scene.add.bind(scene);scene.add=function(...a){const r=oa(...a);try{if(window.ecRace&&window.ecRace.on&&window.__arenaHideOne&&a[0]&&Date.now()-(window.__arenaT0||0)<20000){const _o=a[0];queueMicrotask(()=>window.__arenaHideOne(_o))}if(window.ecRace&&window.ecRace.on&&window.__arenaHideNow&&Date.now()-(window.__arenaT0||0)<20000&&!window.__hlP){window.__hlP=setTimeout(()=>{window.__hlP=0;try{window.__arenaHideNow()}catch(e){}},30)}}catch(e){}return r}}
  window.__arenaRestore=()=>{if(window.__arenaHidden){window.__arenaHidden.forEach(o=>{try{o.visible=true}catch(e){}});window.__arenaHidden=[]}};
  // ---- flames
  const pyro=[];
