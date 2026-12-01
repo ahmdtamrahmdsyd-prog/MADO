@@ -6816,38 +6816,61 @@ function arena(){
   bx(M.line,x,Y+0.41,z-8.6,12.6,0.04,0.28);bx(M.line,x,Y+0.41,z+8.6,12.6,0.04,0.28);
   if(Math.round((x+46)/12)%3===0)bx(M.line,x,Y+0.41,z,5,0.04,0.26)}
  for(let i=-8;i<8;i++)for(let j=0;j<2;j++)bx(((i+j)%2)?M.line:M.chalk,2+j*1.2,Y+0.42,mid(2)+0.5+i*1.1,1.15,0.05,1.05);
- // ---- grandstands
- const SEG=24,ROWS=5,RISE=1.2,DEP=1.9,Z0=10.4,CHAIRS=16,chairs=[];
- for(let sx=-36;sx<=144;sx+=SEG){
-  const z0=mid(sx)+0.5,si=Math.round((sx+36)/SEG);
+ // ---- grandstands: straight tiered rows facing the track
+ const SEG=24,ROWS=6,RISE=0.78,DEP=1.5,Z0=11.2,CHAIRS=22,chairs=[];
+ const AX0=-40,AX1=152;
+ for(let sx=AX0+SEG/2;sx<=AX1;sx+=SEG){const z0=mid(sx)+0.5;
+  for(const s of [-1,1])bx(M.step2,sx,Y+0.32,z0+s*(Z0+ROWS*DEP/2+0.3),SEG+0.2,0.64,ROWS*DEP+2.6);
+ }
+ for(let sx=AX0+SEG/2;sx<=AX1;sx+=SEG){
+  const z0=mid(sx)+0.5,si=Math.round((sx-AX0-SEG/2)/SEG);
   for(const s of [-1,1]){
-   bx(M.bar,sx,Y+0.6,z0+s*(Z0-0.5),SEG-0.3,1.2,0.9);
-   bx(M.led,sx,Y+1.24,z0+s*(Z0-0.5),SEG-0.3,0.16,0.95);
+   bx(M.bar,sx,Y+0.55,z0+s*(Z0-0.9),SEG+0.2,1.1,0.7);
+   bx(M.led,sx,Y+1.16,z0+s*(Z0-0.9),SEG+0.2,0.14,0.74);
    for(let t=0;t<ROWS;t++){
-    const zz=z0+s*(Z0+0.7+t*DEP);
-    bx(M.step,sx,Y+t*RISE+RISE/2,zz,SEG-0.3,RISE,DEP*0.64);
-    bx(M.step2,sx,Y+t*RISE+RISE/2,zz+s*DEP*0.35,SEG-0.3,RISE,DEP*0.3);
+    const zz=z0+s*(Z0+0.55+t*DEP);
+    bx(M.step,sx,Y+t*RISE+RISE/2,zz,SEG+0.2,RISE,DEP*0.72);
+    bx(M.step2,sx,Y+t*RISE+RISE/2,zz+s*DEP*0.36,SEG+0.2,RISE,DEP*0.3);
     for(let c=0;c<CHAIRS;c++){
-     if(c%5===2)continue;
+     if(c%8===3)continue;
      const cx=sx+(c-(CHAIRS-1)/2)*(SEG/CHAIRS);
-     chairs.push([cx,Y+t*RISE+RISE+0.12,zz-s*0.4,s,(t>=ROWS-1)?0xe8eef6:(si%2?0x1b2a45:0x16233a)]);
+     chairs.push([cx,Y+t*RISE+RISE+0.1,zz-s*0.34,s,(t>=ROWS-1)?0x33507a:((c%2)?0x1b2a45:0x16233a)]);
     }
-    const ax=sx+(2-(CHAIRS-1)/2)*(SEG/CHAIRS);
-    bx(M.dark,ax,Y+t*RISE+RISE/2,zz,1.15,RISE+0.05,DEP*0.92);
+    const ax=sx+(3-(CHAIRS-1)/2)*(SEG/CHAIRS);
+    bx(M.dark,ax,Y+t*RISE+RISE/2,zz,0.95,RISE+0.04,DEP*0.9);
    }
-   const zB=z0+s*(Z0+0.7+ROWS*DEP);
-   bx(M.bar,sx,Y+ROWS*RISE+0.9,zB,SEG-0.3,1.9,0.6);
-   bx(M.dark,sx,Y+ROWS*RISE+1.05,zB-s*0.36,SEG-7,1.1,0.1);
-   bx(si%2?M.led2:M.led,sx,Y+ROWS*RISE+1.05,zB-s*0.4,SEG-9,0.34,0.1);
-   bx(M.roof,sx,Y+ROWS*RISE+4.3,z0+s*(Z0+0.7+ROWS*DEP*0.42),SEG+0.2,0.22,ROWS*DEP+1.2);
-   bx(M.steel,sx,Y+ROWS*RISE+4.0,z0+s*(Z0+0.5),SEG+0.2,0.4,0.3);
-   bx(M.steel,sx,Y+(ROWS*RISE+4.0)/2,z0+s*(Z0+0.5),0.24,ROWS*RISE+4.0,0.24);
-   const wz=z0+s*(Z0+ROWS*DEP/2);
-   bx(M.step2,sx-SEG/2+0.3,Y+ROWS*RISE/2-0.5,wz,0.5,ROWS*RISE+1.0,ROWS*DEP+0.9);
-   bx(M.step2,sx+SEG/2-0.3,Y+ROWS*RISE/2-0.5,wz,0.5,ROWS*RISE+1.0,ROWS*DEP+0.9);
-   bx(M.step2,sx,Y+ROWS*RISE/2-0.5,z0+s*(Z0+ROWS*DEP+0.5),SEG-0.3,ROWS*RISE+1.0,0.5);
+   const zB=z0+s*(Z0+0.55+ROWS*DEP);
+   bx(M.bar,sx,Y+ROWS*RISE+0.55,zB,SEG+0.2,1.1,0.55);
+   bx(si%2?M.led2:M.led,sx,Y+ROWS*RISE+0.95,zB-s*0.3,SEG-2,0.28,0.1);
+   bx(M.roof,sx,Y+ROWS*RISE+3.9,z0+s*(Z0+ROWS*DEP*0.55),SEG+0.2,0.2,ROWS*DEP+2.8);
+   bx(M.steel,sx,Y+ROWS*RISE+3.6,z0+s*(Z0-0.2),SEG+0.2,0.36,0.28);
+   bx(M.steel,sx,Y+(ROWS*RISE+3.6)/2,z0+s*(Z0-0.2),0.22,ROWS*RISE+3.6,0.22);
+   bx(M.steel,sx,Y+(ROWS*RISE+3.6)/2,z0+s*(Z0+ROWS*DEP+0.2),0.22,ROWS*RISE+3.6,0.22);
+   bx(M.bar,sx-SEG/2,Y+0.9,z0+s*(Z0+ROWS*DEP/2+0.2),0.28,1.8,ROWS*DEP+2.2);
   }
  }
+ // ---- enclosure: dark hoarding all round the stands
+ for(let sx=AX0+SEG/2;sx<=AX1;sx+=SEG){const z0=mid(sx)+0.5;
+  for(const s of [-1,1]){
+   bx(M.dark,sx,Y+1.9,z0+s*(Z0+ROWS*DEP+2.9),SEG+0.2,3.8,0.4);
+   bx(M.steel,sx,Y+3.85,z0+s*(Z0+ROWS*DEP+2.9),SEG+0.2,0.18,0.5);
+  }
+ }
+ for(const s of [-1,1]){
+  bx(M.dark,AX0-0.4,Y+1.9,mid(AX0)+0.5+s*(Z0+ROWS*DEP/2+2.2),0.5,3.8,ROWS*DEP+9.4);
+  bx(M.dark,AX1+0.4,Y+1.9,mid(AX1)+0.5+s*(Z0+ROWS*DEP/2+2.2),0.5,3.8,ROWS*DEP+9.4);
+ }
+ // ---- gantry over the start line
+ const gz0=mid(4)+0.5;
+ for(const s of [-1,1]){
+  bx(M.steel,4.3,Y+5.3,gz0+s*10.4,0.55,10.6,0.55);
+  bx(M.steel,4.3,Y+0.5,gz0+s*10.4,1.5,1.0,1.5);
+  bx(M.steel,4.3,Y+10.9,gz0+s*10.4,1.2,0.5,1.2);
+  bx(M.lamp,4.3,Y+10.15,gz0+s*9.4,0.9,0.35,1.1);
+ }
+ bx(M.steel,4.3,Y+11.4,gz0,0.6,0.55,21.8);
+ bx(M.steel,4.3,Y+9.9,gz0,0.6,0.55,21.8);
+ bx(M.dark,4.3,Y+10.65,gz0,0.32,2.3,20.6);
  for(const x of [-30,20,70,120])for(const s of [-1,1]){
   const z0=mid(x)+0.5+s*(Z0+ROWS*DEP+3.2);
   bx(M.steel,x,Y+9,z0,0.5,18,0.5);bx(M.steel,x,Y+18.2,z0,3.4,0.6,1.8);bx(M.lamp,x,Y+17.7,z0,3.0,0.45,1.5);
@@ -6871,7 +6894,7 @@ function arena(){
  chairs.forEach((c,i)=>{
   dummy.scale.set(1,1,1);
   dummy.position.set(c[0],c[1],c[2]);dummy.updateMatrix();panI.setMatrixAt(i,dummy.matrix);
-  dummy.position.set(c[0],c[1]+0.34,c[2]-c[3]*0.26);dummy.updateMatrix();backI.setMatrixAt(i,dummy.matrix);
+  dummy.position.set(c[0],c[1]+0.34,c[2]+c[3]*0.26);dummy.updateMatrix();backI.setMatrixAt(i,dummy.matrix);
   col.setHex(c[4]);panI.setColorAt(i,col);backI.setColorAt(i,col);
  });
  panI.instanceMatrix.needsUpdate=true;backI.instanceMatrix.needsUpdate=true;
@@ -6879,12 +6902,13 @@ function arena(){
  if(backI.instanceColor)backI.instanceColor.needsUpdate=true;
  panI.frustumCulled=false;backI.frustumCulled=false;add(panI);add(backI);list.push(panI,backI);
  // ---- banner (one per direction)
- const mkSign=(flip)=>{const cv=document.createElement('canvas');cv.width=1024;cv.height=160;const q=cv.getContext('2d');
-  q.fillStyle='#06121f';q.fillRect(0,0,1024,160);q.strokeStyle='#54e6ff';q.lineWidth=8;q.strokeRect(10,10,1004,140);
-  q.fillStyle='#54e6ff';q.fillRect(0,146,1024,14);q.fillStyle='#fff';q.font='bold 74px system-ui';q.textAlign='center';q.textBaseline='middle';
-  q.fillText('START  •  البداية',512,78);
-  const me=new THREE.Mesh(new THREE.PlaneGeometry(19,2.6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),side:THREE.FrontSide}));
-  me.position.set(flip?7.4:1.2,Y+9.9,gz);me.rotation.y=flip?Math.PI/2:-Math.PI/2;add(me);list.push(me)};
+ const mkSign=(flip)=>{const cv=document.createElement('canvas');cv.width=2048;cv.height=256;const q=cv.getContext('2d');
+  q.fillStyle='#050b14';q.fillRect(0,0,2048,256);q.strokeStyle='#54e6ff';q.lineWidth=12;q.strokeRect(14,14,2020,228);
+  q.fillStyle='#54e6ff';q.fillRect(0,236,2048,20);q.fillStyle='#fff';q.font='bold 118px system-ui';q.textAlign='center';q.textBaseline='middle';
+  q.fillText('START  \u2022  \u0627\u0644\u0628\u062f\u0627\u064a\u0629',1024,118);
+  const tx=new THREE.CanvasTexture(cv);tx.anisotropy=4;
+  const me=new THREE.Mesh(new THREE.PlaneGeometry(26,3.25),new THREE.MeshBasicMaterial({map:tx,side:THREE.DoubleSide}));
+  me.position.set(flip?4.62:3.98,Y+10.6,gz);me.rotation.y=flip?Math.PI/2:-Math.PI/2;add(me);list.push(me)};
  mkSign(false);mkSign(true);
  const hideLegacy=()=>{
  // ---- hide legacy geometry at group level, then leftover meshes
