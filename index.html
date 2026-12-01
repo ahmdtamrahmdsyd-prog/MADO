@@ -6951,14 +6951,15 @@ function arena(){
  const M={asphalt:new THREE.MeshLambertMaterial({map:_asTex}),line:bas(0xeef2f6),chalk:bas(0x0d0d0f),step:lam(0x9aa3ae),step2:lam(0x8b949f),bar:lam(0x141b26),roof:lam(0xe9eff6),steel:lam(0xb9c4d0),led:bas(0x54e6ff),led2:bas(0xff2f6a),lamp:bas(0xfff6d8),dark:lam(0x0a1018)};
  const bx=(m,x,y,z,sx,sy,sz)=>{let a=boxes.get(m);if(!a){a=[];boxes.set(m,a)}a.push([x,y,z,sx,sy,sz])};
  // ---- road slab covers old markings
- for(let x=-46;x<=282;x+=12){const z=mid(x)+0.5;bx(M.asphalt,x,Y+0.51,z,12.6,1.0,17.8)}
- for(let x=-46;x<=282;x+=12){const z=mid(x)+0.5;
+ for(let x=-46;x<=END+48;x+=12){const z=mid(x)+0.5;bx(M.asphalt,x,Y+0.51,z,12.6,1.0,17.8)}
+ for(let x=-46;x<=END+48;x+=12){const z=mid(x)+0.5;
   bx(M.line,x,Y+1.04,z-8.6,12.6,0.04,0.28);bx(M.line,x,Y+1.04,z+8.6,12.6,0.04,0.28);
   if(Math.round((x+46)/12)%3===0)bx(M.line,x,Y+1.04,z,5,0.04,0.26)}
  for(let i=-8;i<8;i++)for(let j=0;j<2;j++)bx(((i+j)%2)?M.line:M.chalk,2+j*1.2,Y+1.05,mid(2)+0.5+i*1.1,1.15,0.05,1.05);
  // ---- ground: continuous floor level with the road
  const YS=Y+1.02;M.ground=lam(0x3a414c);
- for(let gx=-72;gx<=288;gx+=12)for(const s of [-1,1])bx(M.ground,gx,Y+0.51,mid(gx)+0.5+s*24.45,12.6,1.0,31.1);
+ for(let gx=-72;gx<=END+60;gx+=12)for(const s of [-1,1])bx(M.ground,gx,Y+0.51,mid(gx)+0.5+s*24.45,12.6,1.0,31.1);
+ for(let i=-8;i<8;i++)for(let j=0;j<2;j++)bx(((i+j)%2)?M.line:M.chalk,END-1+j*1.2,Y+1.05,mid(END)+0.5+i*1.1,1.15,0.05,1.05);
  // ---- grandstands: straight tiered rows facing the track
  const SEG=24,ROWS=6,RISE=0.78,DEP=1.5,Z0=11.2,CHAIRS=22,chairs=[];
  const AX0=-40,AX1=152;
