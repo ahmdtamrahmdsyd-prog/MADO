@@ -7193,6 +7193,7 @@ const sz0=gAz+17;
   if(!isFinite(bb.min.x))return;
   const cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2;
   const sx=bb.max.x-bb.min.x,sy=bb.max.y-bb.min.y,sz=bb.max.z-bb.min.z;
+  if(o.material&&o.material.vertexColors&&o.geometry&&o.geometry.type==='BufferGeometry'){o.visible=false;HID.push(o);hid++;return}
   if(cx<-46||cx>152)return;
   const dz=Math.abs(cz-(mid(cx)+0.5));
   if(dz>30)return;
@@ -7209,6 +7210,7 @@ const sz0=gAz+17;
   if(!ch||!ch.visible||list.includes(ch)||deco.includes(ch)||rings.includes(ch))return;
   if(!ch.isMesh&&!ch.isGroup&&!ch.isSprite)return;
   if(isKeepObj(ch))return;
+  {const o=ch;if(o.isMesh&&o.material&&o.material.vertexColors&&o.geometry&&o.geometry.type==='BufferGeometry'){o.visible=false;(window.__arenaHidden=window.__arenaHidden||[]).push(o);return}}
   if(/car|player|avatar|remote|vehicle|npc|bot/i.test((ch.name||'')+' '+((ch.parent&&ch.parent.name)||'')))return;
   const bb=new THREE.Box3().setFromObject(ch);if(!isFinite(bb.min.x))return;
   const sx=bb.max.x-bb.min.x,sz=bb.max.z-bb.min.z,cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2;
