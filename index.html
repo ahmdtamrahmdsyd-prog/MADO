@@ -6819,7 +6819,7 @@ function arena(){
  for(let i=-8;i<8;i++)for(let j=0;j<2;j++)bx(((i+j)%2)?M.line:M.chalk,2+j*1.2,Y+1.05,mid(2)+0.5+i*1.1,1.15,0.05,1.05);
  // ---- ground: continuous floor level with the road
  const YS=Y+1.02;M.ground=lam(0x3a414c);
- for(let gx=-60;gx<=170;gx+=12)for(const s of [-1,1])bx(M.ground,gx,Y+0.51,mid(gx)+0.5+s*24.45,12.6,1.0,31.1);
+ for(let gx=-72;gx<=288;gx+=12)for(const s of [-1,1])bx(M.ground,gx,Y+0.51,mid(gx)+0.5+s*24.45,12.6,1.0,31.1);
  // ---- grandstands: straight tiered rows facing the track
  const SEG=24,ROWS=6,RISE=0.78,DEP=1.5,Z0=11.2,CHAIRS=22,chairs=[];
  const AX0=-40,AX1=152;
@@ -6828,6 +6828,7 @@ function arena(){
  for(let sx=AX0+SEG/2;sx<=AX1;sx+=SEG){
   const z0=mid(sx)+0.5,si=Math.round((sx-AX0-SEG/2)/SEG);
   for(const s of [-1,1]){
+   if(s>0&&sx>56&&sx<130)continue;
    bx(M.bar,sx,YS+0.55,z0+s*(Z0-0.9),SEG+0.2,1.1,0.7);
    bx(M.led,sx,YS+1.16,z0+s*(Z0-0.9),SEG+0.2,0.14,0.74);
    for(let t=0;t<ROWS;t++){
@@ -6883,6 +6884,64 @@ function arena(){
  for(const px of [-3,11])for(const s of [-1,1]){
   const pz=mid(px)+0.5+s*9.3;
   bx(M.steel,px,Y+1.55,pz,0.9,1.0,0.9);bx(M.dark,px,Y+2.12,pz,0.44,0.44,0.44);
+ }
+ // ---- pit garages: four units with shutters, replacing stands on the +z side
+ const GW=11.4;
+ for(let gi=0;gi<4;gi++){
+  const gx=56.9+gi*(GW+0.55),z0=mid(gx)+0.5,zf=z0+10.9,zc=z0+13.9;
+  bx(M.bar,gx-(GW/2-0.28),YS+1.65,zc,0.56,3.3,6);
+  bx(M.bar,gx+(GW/2-0.28),YS+1.65,zc,0.56,3.3,6);
+  bx(M.bar,gx,YS+1.65,zc+3.0,GW,3.3,0.4);
+  bx(M.steel,gx,YS+3.45,zc,GW+0.7,0.36,6.8);
+  bx(M.bar,gx,YS+3.12,zf,GW-0.5,0.55,0.4);
+  bx(M.step2,gx,YS+1.42,zf+0.12,GW-1.9,2.85,0.2);
+  for(let k=-3;k<=3;k++)bx(M.step,gx+k*((GW-1.9)/7),YS+1.42,zf+0.04,0.14,2.85,0.06);
+  bx(M.led2,gx,YS+2.86,zf+0.06,GW-1.9,0.14,0.1);
+  bx(M.lamp,gx,YS+2.55,zc+2.55,GW-3.4,0.12,0.12);
+  sign('PIT '+(gi+1),'#0b4f8a',gx,YS+3.12,zf-0.24,4.0,0.5,Math.PI);
+ }
+ // ---- scoreboard on the pit roof
+ const sbcv=document.createElement('canvas');sbcv.width=1024;sbcv.height=384;const sq=sbcv.getContext('2d');
+ sq.fillStyle='#050b14';sq.fillRect(0,0,1024,384);sq.strokeStyle='#54e6ff';sq.lineWidth=10;sq.strokeRect(10,10,1004,364);
+ sq.fillStyle='#54e6ff';sq.font='bold 76px system-ui';sq.textAlign='center';sq.fillText('MADO RACE',512,92);
+ sq.fillStyle='#fff';sq.font='bold 50px system-ui';['1  ---','2  ---','3  ---'].forEach((t,i)=>sq.fillText(t,512,178+i*70));
+ const sbz=mid(80)+0.5+14.0;
+ const sbm=new THREE.Mesh(new THREE.PlaneGeometry(12.4,4.65),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sbcv),side:THREE.DoubleSide}));
+ sbm.position.set(80,YS+7.35,sbz-0.2);sbm.rotation.y=Math.PI;add(sbm);
+ bx(M.steel,74.2,YS+4.45,sbz-0.2,0.28,1.7,0.28);bx(M.steel,85.8,YS+4.45,sbz-0.2,0.28,1.7,0.28);
+ // ---- winners podium plaza
+ const pdx=117,pdz=mid(pdx)+0.5;
+ bx(M.bar,pdx,YS+0.3,pdz+13.6,20,0.6,7.2);
+ bx(M.step,pdx,YS+1.8,pdz+13.6,5,2.4,4.4);
+ bx(M.step,pdx-6,YS+1.5,pdz+13.6,5,1.8,4.4);
+ bx(M.step,pdx+6,YS+1.2,pdz+13.6,5,1.2,4.4);
+ bx(M.dark,pdx,YS+3.1,pdz+16.6,20,5.0,0.5);
+ bx(M.led,pdx,YS+5.55,pdz+16.6,19.4,0.16,0.56);
+ sign('🏆 PODIUM','#111827',pdx,YS+4.1,pdz+16.32,9,2.2,Math.PI);
+ for(const s of [-1,1])bx(M.bar,pdx+s*9.6,YS+1.6,pdz+12.6,0.5,2.0,0.5);
+ // ---- tyre walls at both ends of the straight
+ for(const xe of [-44,154])for(const s of [-1,1]){
+  const z0=mid(xe)+0.5;
+  for(let k=-4;k<=4;k++){bx(M.dark,xe+k*0.95,YS+0.36,z0+s*9.9,0.9,0.72,1.1);bx(M.dark,xe+k*0.95,YS+1.06,z0+s*9.9,0.9,0.7,1.1)}
+ }
+ // ---- flags on the roof line
+ for(let fx=AX0+SEG/2;fx<=AX1;fx+=SEG){const fz=mid(fx)+0.5,fi=Math.round((fx-AX0-SEG/2)/SEG);
+  for(const s of [-1,1]){if(s>0&&fx>56&&fx<130)continue;
+   bx(M.steel,fx,YS+ROWS*RISE+5.0,fz+s*(Z0-0.4),0.14,2.0,0.14);
+   bx(fi%2?M.led2:M.led,fx+1.25,YS+ROWS*RISE+5.55,fz+s*(Z0-0.4),2.2,1.1,0.1);
+  }}
+ // ---- billboards above the enclosure
+ for(const b of [[-30,-1,'MADO','#0b4f8a'],[126,-1,'TURBO','#b3121f'],[-30,1,'RACE','#111827']]){
+  const bxx=b[0],bs=b[1],bz=mid(bxx)+0.5+bs*(Z0+ROWS*DEP+3.1);
+  bx(M.steel,bxx-5.4,YS+2.5,bz,0.3,5.0,0.3);
+  bx(M.steel,bxx+5.4,YS+2.5,bz,0.3,5.0,0.3);
+  bx(M.steel,bxx,YS+4.95,bz,11.4,0.4,0.4);
+  sign(b[2],b[3],bxx,YS+6.7,bz+(bs>0?-0.24:0.24),11.4,3.6,bs>0?Math.PI:0);
+ }
+ // ---- more lighting down the straight
+ for(const lx of [160,200,240])for(const s of [-1,1]){
+  const z0=mid(lx)+0.5+s*(Z0+ROWS*DEP+3.2);
+  bx(M.steel,lx,Y+9,z0,0.5,18,0.5);bx(M.steel,lx,Y+18.2,z0,3.4,0.6,1.8);bx(M.lamp,lx,Y+17.7,z0,3.0,0.45,1.5);
  }
  const list=deco,dummy=new THREE.Object3D(),geo=new THREE.BoxGeometry(1,1,1);
  boxes.forEach((arr,mat)=>{
