@@ -6912,8 +6912,8 @@ const baseGen=gen;gen=function(cx,cz){if(!on)return baseGen(cx,cz);const d=new U
   if(x>250&&x<300){if(a===11)for(let y=1;y<=6;y++)put(Y0+y,y===3?102:24);if(a<=11)put(Y0+7,(a===0||a===7)&&x%4===0?102:23)}
   if(x>400&&x<450&&x%12===6){if(a===12)for(let y=1;y<=9;y++)put(Y0+y,97);if(a<=12)put(Y0+9,a%4?97:102)}
   if(window.ecLite)continue;
-  if(x>-24&&x<60&&a>=14&&a<=21){const s=a-13;for(let y=1;y<s;y++)put(Y0+y,24);put(Y0+s,18);put(Y0+s+1,(x*7+a*3)%4?[97,99,150,98][Math.abs(x*5+a)%4]:0);if(a===21){for(let y=1;y<=13;y++)put(Y0+y,x%10?(y>11?150:0):24);if(x%10===0)put(Y0+14,102)}}
-  else if(x%60===30&&a>=23&&a<=24){const h=14+(x%7);for(let y=1;y<=h;y++)put(Y0+y,y%5?24:150);put(Y0+h+1,102)}
+  if(false&&x>-24&&x<60&&a>=14&&a<=21){const s=a-13;for(let y=1;y<s;y++)put(Y0+y,24);put(Y0+s,18);put(Y0+s+1,(x*7+a*3)%4?[97,99,150,98][Math.abs(x*5+a)%4]:0);if(a===21){for(let y=1;y<=13;y++)put(Y0+y,x%10?(y>11?150:0):24);if(x%10===0)put(Y0+14,102)}}
+  else if(x%60===30&&a>=23&&a<=24&&!(x>-24&&x<60)){const h=14+(x%7);for(let y=1;y<=h;y++)put(Y0+y,y%5?24:150);put(Y0+h+1,102)}
   const tx=Math.floor(x/8)*8+3,tz=Math.floor(z/8)*8+3,ta=Math.abs(tz-mid(tx));
   if(ta>=29&&ta<52&&Math.abs(tx*13+tz*7)%3===0&&!(tx>396&&tx<454)){const m=Math.max(Math.abs(x-tx),Math.abs(z-tz));if(m<=2){put(Y0+4,5);put(Y0+5,5)}if(m<=1)put(Y0+6,5);if(!m)for(let y=1;y<=4;y++)put(Y0+y,4)}
  }
