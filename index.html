@@ -1285,7 +1285,7 @@ let earthCraftFirebase=null,earthCraftDB=null;
 function startEarthCraftAnnouncementListener(){if(!earthCraftDB||window.earthCraftAnnouncementRef)return;try{earthCraftDB.goOnline();const ref=earthCraftDB.ref('gameAnnouncements/current');window.earthCraftAnnouncementRef=ref;ref.on('value',snap=>window.dispatchEvent(new CustomEvent('earthcraft-announcement',{detail:snap.val()})),err=>console.warn('announcement listener failed',err))}catch(e){console.warn('announcement listener setup failed',e)}}
 try{earthCraftFirebase=firebase.initializeApp(earthCraftFirebaseConfig,'earth-craft-online');earthCraftDB=firebase.database(earthCraftFirebase);try{earthCraftDB.goOffline()}catch(e2){}startEarthCraftAnnouncementListener()}catch(e){console.warn('Firebase online init failed',e)}
 const gameAnnouncementDismissKey='earthCraftDismissedAnnouncementId';let gameAnnouncementCurrentId='',gameAnnouncementDismissedId='';try{gameAnnouncementDismissedId=localStorage.getItem(gameAnnouncementDismissKey)||''}catch(e){}
-window.addEventListener('earthcraft-announcement',e=>{const a=e.detail||{},text=typeof a.text==='string'?a.text:'',image=typeof a.imageData==='string'?a.imageData:'';const overlay=document.getElementById('gameAnnouncementOverlay');if(!overlay)return;const id=String(a.id||a.updatedAt||''),img=document.getElementById('gameAnnouncementImage');if(!id||(!text&&!image)){overlay.style.display='none';img.removeAttribute('src');img.style.display='none';document.getElementById('gameAnnouncementCard').classList.remove('has-image');gameAnnouncementCurrentId='';return}document.getElementById('gameAnnouncementCard').classList.toggle('has-image',!!image);document.getElementById('gameAnnouncementText').textContent=text;if(image){img.src=image;img.style.display='block'}else{img.removeAttribute('src');img.style.display='none'}gameAnnouncementCurrentId=id;if(id!==gameAnnouncementDismissedId)overlay.style.display='flex';else overlay.style.display='none'});
+window.addEventListener('earthcraft-announcement',e=>{if(window.__ecQ&&!(e.detail&&e.detail.__q))return;const a=e.detail||{},text=typeof a.text==='string'?a.text:'',image=typeof a.imageData==='string'?a.imageData:'';const overlay=document.getElementById('gameAnnouncementOverlay');if(!overlay)return;const id=String(a.id||a.updatedAt||''),img=document.getElementById('gameAnnouncementImage');if(!id||(!text&&!image)){overlay.style.display='none';img.removeAttribute('src');img.style.display='none';document.getElementById('gameAnnouncementCard').classList.remove('has-image');gameAnnouncementCurrentId='';return}document.getElementById('gameAnnouncementCard').classList.toggle('has-image',!!image);document.getElementById('gameAnnouncementText').textContent=text;if(image){img.src=image;img.style.display='block'}else{img.removeAttribute('src');img.style.display='none'}gameAnnouncementCurrentId=id;if(id!==gameAnnouncementDismissedId)overlay.style.display='flex';else overlay.style.display='none'});
 document.getElementById('gameAnnouncementClose').addEventListener('click',()=>{gameAnnouncementDismissedId=gameAnnouncementCurrentId;try{if(gameAnnouncementDismissedId)localStorage.setItem(gameAnnouncementDismissKey,gameAnnouncementDismissedId)}catch(e){}document.getElementById('gameAnnouncementOverlay').style.display='none'});
 ['copy','cut'].forEach(type=>document.addEventListener(type,e=>{e.preventDefault();e.stopImmediatePropagation()},true));
 document.addEventListener('contextmenu',e=>e.preventDefault(),true);
@@ -8368,88 +8368,189 @@ sendB.addEventListener('click',send);
 <script>
 (function(){
 if(window.__ecGate)return;window.__ecGate=1;
-/* ecGateTrial1: popup button + One Tap/FedCM prompt + top-level redirect flow */
-var CID='164161202539-6odaradn2klgai6mt1glbjbaaei0daid.apps.googleusercontent.com',KEY='earthCraftGoogleAccount';
-function jwt(t){var p=String(t||'').split('.');if(p.length!==3)throw Error('jwt');var b=p[1].replace(/-/g,'+').replace(/_/g,'/');b+='='.repeat((4-b.length%4)%4);return JSON.parse(decodeURIComponent(atob(b).split('').map(function(c){return '%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)}).join('')))}
-function saved(){try{var a=JSON.parse(localStorage.getItem(KEY)||'null');return a&&a.sub&&a.email?a:null}catch(e){return null}}
-function checkClaims(u){if(!u.sub||!u.email||u.email_verified===false)throw Error('claims');if(u.aud!==CID)throw Error('aud');if(!(u.exp*1000>Date.now()-60000))throw Error('exp');if(u.iss!=='https://accounts.google.com'&&u.iss!=='accounts.google.com')throw Error('iss')}
+/* ecAccounts1: username+password accounts (signup/login), avatar circle, account window, world save sync */
+var SESKEY='earthCraftAccount';
+var SYNC_KEYS=['earthCraftDecorations_v1','earthCraftCharacter','earthCraftCharacterSize','shAuth','earthCraftLocalPos'];
+function dbBase(){try{return (typeof earthCraftFirebaseConfig!=='undefined'&&earthCraftFirebaseConfig.databaseURL||'').replace(/\/$/,'')}catch(e){return ''}}
 function hex(buf){return Array.from(new Uint8Array(buf)).map(function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
-async function link(sub){
- var out={restored:false,linked:false};
- try{
-  var base=(typeof earthCraftFirebaseConfig!=='undefined'&&earthCraftFirebaseConfig.databaseURL)||'';if(!base||!(window.crypto&&crypto.subtle))return out;
-  var h='g'+hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('earthcraft-google-v1:'+sub))).slice(0,40);
-  var url=base.replace(/\/$/,'')+'/googleAccounts/'+h+'.json';
-  var r=await fetch(url,{headers:{'X-Firebase-ETag':'true'}});if(!r.ok)return out;
-  var cur=await r.json();
-  if(cur&&cur.pid){
-   var mine='';try{mine=ecPidRead()||''}catch(e){}
-   if(mine!==cur.pid){try{await ecPidWrite(cur.pid)}catch(e){}out.restored=true}
-   try{if(cur.oid&&localStorage.getItem('earthCraftShieldOwnerId')!==cur.oid){localStorage.setItem('earthCraftShieldOwnerId',cur.oid);out.restored=true}}catch(e){}
-   out.linked=true;return out}
-  var pid='';try{pid=onlinePlayerKey()}catch(e){}var oid='';try{oid=shMyId()}catch(e){}
-  if(!pid)return out;
-  var w=await fetch(url,{method:'PUT',headers:{'if-match':'null_etag','Content-Type':'application/json'},body:JSON.stringify({pid:pid,oid:oid,t:Date.now()})});
-  out.linked=w.ok;
- }catch(e){console.warn('google link failed',e)}
- return out}
-function saveAccount(u){var a={sub:u.sub,name:u.name||'',email:u.email,picture:u.picture||'',t:Date.now()};try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}return a}
-var hashErr='';
-/* Redirect-flow return: Google came back with id_token in the URL hash */
-(function(){
- try{
-  if(!location.hash||location.hash.indexOf('id_token=')<0)return;
-  var q={};location.hash.slice(1).split('&').forEach(function(p){var i=p.indexOf('=');if(i>0)q[p.slice(0,i)]=decodeURIComponent(p.slice(i+1))});
-  var tok=q.id_token;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
-  if(!tok)return;
-  var u=jwt(tok);
-  var n='';try{n=localStorage.getItem('ecGN')||'';localStorage.removeItem('ecGN')}catch(e){}
-  if(!n||u.nonce!==n)throw Error('nonce');
-  checkClaims(u);
-  saveAccount(u);
-  link(u.sub).then(function(){try{location.replace(location.pathname+location.search)}catch(e){location.reload()}});
- }catch(e){console.error('ec redirect login failed',e);hashErr='redirect:'+String(e&&e.message||e)}
+async function sha(s){return hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))}
+function ukey(u){return sha('earthcraft-account-v1:'+String(u).trim().toLowerCase()).then(function(h){return 'u'+h.slice(0,40)})}
+function pkey(p){return sha('earthcraft-pass-v1:'+String(p)).then(function(h){return 'p'+h.slice(0,40)})}
+function ses(){try{var a=JSON.parse(localStorage.getItem(SESKEY)||'null');return a&&a.u?a:null}catch(e){return null}}
+function setSes(u){try{localStorage.setItem(SESKEY,JSON.stringify({u:u,t:Date.now()}))}catch(e){}}
+function clearSes(){try{localStorage.removeItem(SESKEY)}catch(e){}}
+function api(path,opt){return fetch(dbBase()+'/'+path+'.json',opt||{}).then(function(r){if(r.status===412){var x=new Error('exists');x.code=412;throw x}if(!r.ok)throw new Error('net '+r.status);return r.json()})}
+function getAcc(uk){return api('accounts/'+uk)}
+function putAcc(uk,obj,createOnly){return api('accounts/'+uk,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},createOnly?{'if-match':'null_etag'}:{}),body:JSON.stringify(obj)})}
+function patchAcc(uk,obj){return api('accounts/'+uk,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)})}
+function snapshot(){var o={};SYNC_KEYS.forEach(function(k){try{var v=localStorage.getItem(k);if(v!==null)o[k]=v}catch(e){}});return o}
+function applySnapshot(sv){if(!sv||typeof sv!=='object')return false;var any=false;Object.keys(sv).forEach(function(k){if(SYNC_KEYS.indexOf(k)<0)return;try{var v=String(sv[k]);if(localStorage.getItem(k)!==v){localStorage.setItem(k,v);any=true}}catch(e){}});return any}
+var lastSnap='',saveTimer=null;
+function pushSave(force){var a=ses();if(!a)return Promise.resolve(false);var s;try{s=JSON.stringify(snapshot())}catch(e){return Promise.resolve(false)}if(!force&&s===lastSnap)return Promise.resolve(false);lastSnap=s;return ukey(a.u).then(function(uk){return api('accountSaves/'+uk,{method:'PUT',headers:{'Content-Type':'application/json'},body:s})}).then(function(){return true}).catch(function(e){console.warn('save sync failed',e);return false})}
+function startSync(){stopSync();try{lastSnap=JSON.stringify(snapshot())}catch(e){}saveTimer=setInterval(function(){pushSave(false)},15000);document.addEventListener('visibilitychange',visSync)}
+function visSync(){if(document.visibilityState==='hidden')pushSave(false)}
+function stopSync(){if(saveTimer){clearInterval(saveTimer);saveTimer=null}document.removeEventListener('visibilitychange',visSync)}
+/* ---------- avatar circle + account window ---------- */
+var circle=null,win=null;
+function firstLetter(u){return (String(u).replace(/^@/,'').trim().charAt(0)||'?').toUpperCase()}
+function paintCircle(photo,u){if(!circle)return;circle.textContent='';if(photo){var im=document.createElement('img');im.src=photo;im.alt='';circle.appendChild(im)}else{circle.textContent=firstLetter(u)}}
+function mountCircle(){if(circle||!ses())return;var st=document.createElement('style');st.textContent='#ecAcct{position:fixed;top:14px;right:14px;z-index:2147482000;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;cursor:pointer;user-select:none;font:800 20px system-ui;color:#dff4ff;background:linear-gradient(160deg,rgba(255,255,255,.25),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.35);box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.4);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);overflow:hidden}#ecAcct img{width:100%;height:100%;object-fit:cover}#ecAcctWin{position:fixed;inset:0;z-index:2147482500;display:flex;align-items:center;justify-content:center;background:rgba(3,8,16,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}#ecAcctWin .card{width:min(320px,86vw);padding:20px 18px 16px;border-radius:22px;text-align:center;color:#fff;font-family:system-ui,Tahoma,sans-serif;background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.28);box-shadow:0 18px 50px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.35);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4)}#ecAcctWin .av{width:76px;height:76px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;font:800 30px system-ui;color:#dff4ff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);overflow:hidden}#ecAcctWin .av img{width:100%;height:100%;object-fit:cover}#ecAcctWin .un{font:700 15px system-ui;color:#eaf6ff;margin-bottom:12px;direction:ltr}#ecAcctWin button.b{display:block;width:100%;margin:7px 0;padding:11px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font:600 13px system-ui;cursor:pointer}#ecAcctWin button.b:active{background:rgba(255,255,255,.2)}#ecAcctWin button.danger{border-color:rgba(255,150,150,.4);color:#ffc9c9}#ecAcctWin .msg{font:12px system-ui;color:#8dffb4;min-height:17px;margin-top:6px;line-height:1.6}#ecAcctWin .msg.err{color:#ff9a9a}#ecAcctWin .row2{display:flex;gap:6px;margin-top:7px}#ecAcctWin .row2 input{flex:1;min-width:0;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff;font:13px system-ui;direction:ltr;text-align:left}#ecAcctWin .row2 button{padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(140,255,190,.18);color:#c9ffe2;font:700 12px system-ui;cursor:pointer}';document.head.appendChild(st);
+ circle=document.createElement('div');circle.id='ecAcct';circle.setAttribute('role','button');circle.setAttribute('aria-label','حسابي');document.body.appendChild(circle);
+ var a=ses();paintCircle('',a.u);
+ ukey(a.u).then(getAcc).then(function(acc){if(acc&&acc.photo)paintCircle(acc.photo,a.u)}).catch(function(){});
+ circle.addEventListener('click',openWin)}
+function closeWin(){if(win&&win.parentNode)win.parentNode.removeChild(win);win=null}
+function openWin(){if(win||!ses())return;var a=ses();
+ win=document.createElement('div');win.id='ecAcctWin';win.dir='rtl';
+ win.innerHTML='<div class="card"><div class="av" id="ecWAv"></div><div class="un" id="ecWUn"></div><button class="b" id="ecWPhoto">تغيير الصورة</button><button class="b" id="ecWUser">تغيير اليوزر</button><button class="b" id="ecWPass">تغيير كلمة المرور</button><button class="b danger" id="ecWOut">تسجيل خروج</button><button class="b" id="ecWClose">إغلاق</button><div id="ecWForm"></div><div class="msg" id="ecWMsg"></div></div>';
+ win.addEventListener('pointerdown',function(e){if(e.target===win)closeWin()});
+ document.body.appendChild(win);
+ var av=win.querySelector('#ecWAv'),un=win.querySelector('#ecWUn'),msg=win.querySelector('#ecWMsg'),form=win.querySelector('#ecWForm');
+ un.textContent=a.u;
+ function say(t,err){msg.textContent=t;msg.className='msg'+(err?' err':'')}
+ function refreshAv(photo){av.textContent='';if(photo){var im=document.createElement('img');im.src=photo;av.appendChild(im)}else{av.textContent=firstLetter(ses().u)}paintCircle(photo,ses().u)}
+ refreshAv('');
+ ukey(a.u).then(getAcc).then(function(acc){if(acc&&acc.photo)refreshAv(acc.photo)}).catch(function(){});
+ win.querySelector('#ecWClose').addEventListener('click',closeWin);
+ win.querySelector('#ecWOut').addEventListener('click',function(){stopSync();clearSes();location.reload()});
+ win.querySelector('#ecWPhoto').addEventListener('click',function(){
+  var inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.style.display='none';document.body.appendChild(inp);
+  inp.addEventListener('change',function(){var f=inp.files&&inp.files[0];inp.remove();if(!f)return;
+   var rd=new FileReader();rd.onload=function(){var img=new Image();img.onload=function(){try{
+    var c=document.createElement('canvas');c.width=128;c.height=128;var x=c.getContext('2d');var s=Math.min(img.width,img.height);x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,128,128);
+    var url=c.toDataURL('image/jpeg',.85);
+    say('جاري الحفظ…');
+    ukey(ses().u).then(function(uk){return patchAcc(uk,{photo:url,updated:Date.now()})}).then(function(){refreshAv(url);say('تم الحفظ ✓')}).catch(function(){say('مشكلة في الاتصال. حاول تاني.',1)});
+   }catch(e){say('الصورة دي مش شغالة.',1)}};img.onerror=function(){say('الصورة دي مش شغالة.',1)};img.src=String(rd.result)};rd.readAsDataURL(f)});
+  inp.click()});
+ win.querySelector('#ecWUser').addEventListener('click',function(){
+  form.innerHTML='<div class="row2"><input id="ecFIn" maxlength="24" placeholder="@يوزر جديد" dir="ltr"><button id="ecFOk">تأكيد</button></div>';
+  var inp=form.querySelector('#ecFIn');inp.value=ses().u;inp.focus();
+  form.querySelector('#ecFOk').addEventListener('click',function(){
+   var nu=inp.value.trim();
+   if(!/^@..+/.test(nu)){say('اليوزر لازم يبدأ بـ @ وفيه حروف بعده.',1);return}
+   say('جاري الحفظ…');
+   var oldU=ses().u,oldUk,newUk,acc;
+   ukey(oldU).then(function(k){oldUk=k;return getAcc(k)}).then(function(ac){acc=ac||{};return ukey(nu)}).then(function(k){newUk=k;
+    if(newUk===oldUk){throw {done:true}}
+    return getAcc(newUk).then(function(ex){if(ex)throw {msg:'اليوزر ده مستخدم'};
+     var na=Object.assign({},acc,{u:nu,updated:Date.now()});
+     return putAcc(newUk,na,true).then(function(){return api('accounts/'+oldUk,{method:'DELETE'})}).then(function(){
+      return pkeyFromAcc(acc).then(function(pk){if(pk)return api('passIdx/'+pk,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(newUk)}).catch(function(){})})})}).then(function(){
+    if(newUk!==oldUk){return api('accountSaves/'+oldUk).then(function(sv){if(sv)return api('accountSaves/'+newUk,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(sv)}).then(function(){return api('accountSaves/'+oldUk,{method:'DELETE'})})})}
+   }).then(function(){setSes(nu);un.textContent=nu;refreshAv(acc&&acc.photo||'');form.innerHTML='';say('تم الحفظ ✓')}).catch(function(e){if(e&&e.done){say('ده نفس اليوزر بتاعك.',1)}else if(e&&e.msg){say(e.msg,1)}else if(e&&e.code===412){say('اليوزر ده مستخدم',1)}else{say('مشكلة في الاتصال. حاول تاني.',1)}})})})});
+ win.querySelector('#ecWPass').addEventListener('click',function(){
+  form.innerHTML='<div class="row2"><input id="ecFIn" type="password" maxlength="40" placeholder="كلمة مرور جديدة" dir="ltr"><button id="ecFOk">تأكيد</button></div>';
+  var inp=form.querySelector('#ecFIn');inp.focus();
+  form.querySelector('#ecFOk').addEventListener('click',function(){
+   var np=inp.value;
+   if(!np||np.length<4){say('كلمة المرور لازم ٤ حروف على الأقل.',1);return}
+   say('جاري الحفظ…');
+   var uk,oldPk;
+   ukey(ses().u).then(function(k){uk=k;return getAcc(k)}).then(function(acc){oldPk=acc&&acc._pk||'';return pkey(np)}).then(function(newPk){
+    return api('passIdx/'+newPk).then(function(owner){if(owner&&owner!==uk)throw {msg:'كلمة المرور دي مستخدمة'};
+     return api('passIdx/'+newPk,{method:'PUT',headers:{'if-match':'null_etag','Content-Type':'application/json'},body:JSON.stringify(uk)}).catch(function(e){if(e&&e.code===412)throw {msg:'كلمة المرور دي مستخدمة'};throw e}).then(function(){
+      return sha('earthcraft-pass-v1:'+np).then(function(ph){return patchAcc(uk,{ph:ph,_pk:newPk,updated:Date.now()})}).then(function(){if(oldPk&&oldPk!==newPk)return api('passIdx/'+oldPk,{method:'DELETE'}).catch(function(){})})})})}).then(function(){form.innerHTML='';say('تم الحفظ ✓')}).catch(function(e){if(e&&e.msg){say(e.msg,1)}else{say('مشكلة في الاتصال. حاول تاني.',1)}})})})}
+function pkeyFromAcc(acc){return Promise.resolve(acc&&acc._pk||'')}
+/* ---------- gate (signup / login) ---------- */
+var st,ov,gated=false,blk=function(e){if(gated){var t=e.target;if(ov&&t&&ov.contains(t))return;e.stopImmediatePropagation();e.preventDefault&&e.preventDefault()}};
+function dismissGate(){gated=false;if(ov){ov.style.opacity='0';setTimeout(function(){if(ov&&ov.parentNode)ov.parentNode.removeChild(ov);ov=null},600)}mountCircle();startSync()}
+function enterAccount(acc,uk,isNew){
+ setSes(acc.u);
+ var curPid='';try{curPid=ecPidRead()||''}catch(e){}
+ var needReload=false,chain=Promise.resolve();
+ if(acc.pid&&acc.pid!==curPid){needReload=true;chain=chain.then(function(){try{return ecPidWrite(acc.pid)}catch(e){}})}
+ try{if(acc.oid&&localStorage.getItem('earthCraftShieldOwnerId')!==acc.oid){localStorage.setItem('earthCraftShieldOwnerId',acc.oid);needReload=true}}catch(e){}
+ chain=chain.then(function(){return api('accountSaves/'+uk).catch(function(){return null})}).then(function(sv){
+  if(sv&&applySnapshot(sv))needReload=true;
+  if(needReload){try{location.reload()}catch(e){}return}
+  dismissGate()});
+ return chain}
+function buildGate(){
+ gated=true;
+ var css=document.createElement('style');css.textContent='#ecGate{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,rgba(20,40,70,.42),rgba(4,10,20,.6));-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);opacity:0;transition:opacity .6s ease;touch-action:none;user-select:none}#ecGate.in{opacity:1}#ecGate .ecgc{width:min(340px,88vw);padding:24px 22px 18px;border-radius:24px;text-align:center;color:#fff;font-family:system-ui,Tahoma,sans-serif;background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.3);box-shadow:0 18px 50px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.4);-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);transform:translateY(14px) scale(.97);transition:transform .8s cubic-bezier(.2,.8,.2,1)}#ecGate.in .ecgc{transform:none}#ecGate .ecgt{font:800 15px system-ui;letter-spacing:.12em;color:#9fe9ff;margin-bottom:4px}#ecGate .ecgh{font:600 14px system-ui;color:#e8f2ff;margin-bottom:16px}#ecGate .tabs{display:flex;gap:8px;margin-bottom:14px}#ecGate .tabs button{flex:1;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#cfe0f2;font:700 13px system-ui;cursor:pointer}#ecGate .tabs button.on{background:rgba(140,220,255,.22);border-color:rgba(160,230,255,.5);color:#fff}#ecGate input{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.28);color:#fff;font:14px system-ui;direction:ltr;text-align:left;outline:none}#ecGate input:focus{border-color:rgba(150,225,255,.6)}#ecGate .go{width:100%;margin-top:10px;padding:13px;border-radius:14px;border:1px solid rgba(170,255,210,.45);background:linear-gradient(120deg,rgba(120,255,190,.3),rgba(80,200,255,.25));color:#eafff3;font:800 14px system-ui;cursor:pointer}#ecGate .go:active{filter:brightness(1.15)}#ecGate .ecgs{font:12px system-ui;color:#c4d3e6;margin-top:12px;line-height:1.7;min-height:18px}#ecGate .ecgs.err{color:#ff9a9a}#ecGate .ecgs.ok{color:#8dffb4}';document.head.appendChild(css);
+ ov=document.createElement('div');ov.id='ecGate';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.dir='rtl';
+ ov.innerHTML='<div class="ecgc"><div class="ecgt">EARTH CRAFT</div><div class="ecgh">سجّل دخولك للعب</div><div class="tabs"><button type="button" id="ecTIn">تسجيل دخول</button><button type="button" id="ecTUp" class="on">إنشاء حساب</button></div><input id="ecU" maxlength="24" placeholder="@اليوزر" autocomplete="username" dir="ltr"><input id="ecP" type="password" maxlength="40" placeholder="كلمة المرور" autocomplete="current-password" dir="ltr"><button class="go" id="ecGo">إنشاء حساب</button><div class="ecgs" id="ecGSt"></div></div>';
+ ['pointerdown','mousedown','touchstart','click','contextmenu','wheel'].forEach(function(n){ov.addEventListener(n,function(e){if(e.target===ov){e.preventDefault();e.stopPropagation()}},{passive:false})});
+ ['keydown','keyup','keypress'].forEach(function(n){window.addEventListener(n,blk,true)});
+ (document.body||document.documentElement).appendChild(ov);st=ov.querySelector('#ecGSt');
+ requestAnimationFrame(function(){requestAnimationFrame(function(){ov.classList.add('in')})});
+ var mode='up',tIn=ov.querySelector('#ecTIn'),tUp=ov.querySelector('#ecTUp'),go=ov.querySelector('#ecGo'),U=ov.querySelector('#ecU'),P=ov.querySelector('#ecP');
+ function say(t,cls){st.textContent=t;st.className='ecgs'+(cls?' '+cls:'')}
+ function setMode(m){mode=m;tIn.className=m==='in'?'on':'';tUp.className=m==='up'?'on':'';go.textContent=m==='up'?'إنشاء حساب':'دخول';say('')}
+ tIn.addEventListener('click',function(){setMode('in')});tUp.addEventListener('click',function(){setMode('up')});
+ function busy(b){go.disabled=b;go.style.opacity=b?.55:1}
+ go.addEventListener('click',function(){
+  var u=U.value.trim(),p=P.value;
+  if(!/^@..+/.test(u)){say('اليوزر لازم يبدأ بـ @ وفيه حروف بعده.','err');return}
+  if(!p||p.length<4){say('كلمة المرور لازم ٤ حروف على الأقل.','err');return}
+  if(!dbBase()||!(window.crypto&&crypto.subtle)){say('المتصفح ده مش بيدعم الحسابات. جرّب متصفح أحدث.','err');return}
+  busy(true);say('جاري الحفظ…');
+  if(mode==='up'){
+   var uk,pk,ph;
+   ukey(u).then(function(k){uk=k;return getAcc(uk)}).then(function(ex){
+    if(ex){say('اليوزر ده مستخدم','err');busy(false);throw {stop:true}}
+    return pkey(p)}).then(function(k){pk=k;return api('passIdx/'+pk)}).then(function(owner){
+    if(owner){say('كلمة المرور دي مستخدمة','err');busy(false);throw {stop:true}}
+    return sha('earthcraft-pass-v1:'+p)}).then(function(h){ph=h;
+    return api('passIdx/'+pk,{method:'PUT',headers:{'if-match':'null_etag','Content-Type':'application/json'},body:JSON.stringify(uk)}).catch(function(e){if(e&&e.code===412)throw {msg:'كلمة المرور دي مستخدمة'};throw e})}).then(function(){
+    var pid='';try{pid=onlinePlayerKey()}catch(e){}
+    var oid='';try{oid=shMyId()}catch(e){}
+    return putAcc(uk,{u:u,ph:ph,_pk:pk,pid:pid,oid:oid,created:Date.now(),updated:Date.now()},true)}).then(function(){
+    say('تم إنشاء الحساب ✓','ok');
+    setSes(u);
+    return pushSave(true).catch(function(){}).then(function(){setTimeout(dismissGate,700)})}).catch(function(e){
+    if(e&&e.stop)return;
+    if(e&&e.msg){say(e.msg,'err')}else if(e&&e.code===412){say('اليوزر ده مستخدم','err')}else{console.error(e);say('مشكلة في الاتصال. حاول تاني.','err')}
+    busy(false)});
+  }else{
+   var uk2;
+   ukey(u).then(function(k){uk2=k;return getAcc(uk2)}).then(function(acc){
+    if(!acc){say('الحساب ده مش موجود','err');busy(false);throw {stop:true}}
+    return sha('earthcraft-pass-v1:'+p).then(function(ph){
+     if(acc.ph!==ph){say('كلمة المرور غلط','err');busy(false);throw {stop:true}}
+     say('تم تسجيل الدخول ✓','ok');
+     return enterAccount(acc,uk2,false)})}).catch(function(e){
+    if(e&&e.stop)return;
+    console.error(e);say('مشكلة في الاتصال. حاول تاني.','err');busy(false)});
+  }});
+ P.addEventListener('keydown',function(e){if(e.key==='Enter'){e.stopPropagation();go.click()}});
+}
+/* ---------- boot ---------- */
+window.__ecAcct={user:function(){var a=ses();return a?a.u:null},pushSave:function(){return pushSave(true)},logout:function(){stopSync();clearSes();location.reload()}};
+window.__ecGoogleUser=function(){return null};
+if(ses()){mountCircle();startSync()}else{buildGate()}
 })();
-if(saved())return;
-var isWV=/; wv\)/.test(navigator.userAgent)||/(iPhone|iPad|iPod).*AppleWebKit(?!.*Safari)/.test(navigator.userAgent);
-window.__ecIsWebView=isWV;
-var st,box,ov,gated=false,blk=function(e){if(gated){var t=e.target;if(ov&&t&&ov.contains(t))return;e.stopImmediatePropagation();e.preventDefault&&e.preventDefault()}};
-function done(u){
- var a=saveAccount(u);
- if(st){st.textContent='تم تسجيل الدخول ✓';st.className='ecgs ok'}
- link(u.sub).then(function(r){
-  if(r.restored){location.reload();return}
-  gated=false;if(ov){ov.style.opacity='0';setTimeout(function(){if(ov&&ov.parentNode)ov.parentNode.removeChild(ov);ov=null},600)}
-  try{window.dispatchEvent(new CustomEvent('ec-google-login',{detail:a}))}catch(e){}
- })}
-window.__ecGoogleCb=function(r){
- try{var u=jwt(r&&r.credential);checkClaims(u);done(u)}catch(e){console.error(e);if(st){st.textContent='تعذر إتمام تسجيل الدخول باستخدام Google. حاول مرة أخرى.';st.className='ecgs err'}}};
-window.__ecGoogleUser=saved;
-gated=true;
-var css=document.createElement('style');css.textContent='#ecGate{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(3,8,16,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .6s ease;touch-action:none;user-select:none}#ecGate.in{opacity:1}#ecGate .ecgc{width:min(330px,86vw);padding:22px 20px 18px;border-radius:22px;text-align:center;color:#fff;font-family:system-ui,Tahoma,sans-serif;background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.28);box-shadow:0 18px 50px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.35);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);transform:translateY(14px) scale(.97);transition:transform .8s cubic-bezier(.2,.8,.2,1)}#ecGate.in .ecgc{transform:none}#ecGate .ecgt{font:800 15px system-ui;letter-spacing:.12em;color:#9fe9ff;margin-bottom:6px}#ecGate .ecgh{font:600 14px system-ui;color:#e8f2ff;margin-bottom:16px}#ecGate #ecGBtn{display:flex;justify-content:center;min-height:44px}#ecGate .ecgs{font:12px system-ui;color:#c4d3e6;margin-top:12px;line-height:1.6;min-height:18px}#ecGate .ecgs.err{color:#ff9a9a}#ecGate .ecgs.ok{color:#8dffb4}#ecGate .ecred{margin-top:10px}#ecGate .ecred button{font:600 12px system-ui;color:#cfe4ff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 16px;cursor:pointer}#ecGate .ecred button:active{background:rgba(255,255,255,.18)}#ecGate .ecmode{font:10px system-ui;color:#7c8ba0;margin-top:10px;direction:ltr}';document.head.appendChild(css);
-ov=document.createElement('div');ov.id='ecGate';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.dir='rtl';
-ov.innerHTML='<div class="ecgc"><div class="ecgt">EARTH CRAFT</div><div class="ecgh">سجّل دخولك للعب</div><div id="ecGBtn"></div><div class="ecred"><button type="button" id="ecGRedB">تجربة: الدخول عبر إعادة التوجيه</button></div><div class="ecgs" id="ecGSt">جاري فتح حسابات Google…</div><div class="ecmode" id="ecGMode"></div></div>';
-['pointerdown','mousedown','touchstart','click','contextmenu','wheel'].forEach(function(n){ov.addEventListener(n,function(e){if(e.target===ov){e.preventDefault();e.stopPropagation()}},{passive:false})});
-['keydown','keyup','keypress'].forEach(function(n){window.addEventListener(n,blk,true)});
-(document.body||document.documentElement).appendChild(ov);st=ov.querySelector('#ecGSt');
-ov.querySelector('#ecGMode').textContent='trial: popup + onetap + redirect · '+(isWV?'webview':'browser');
-ov.querySelector('#ecGRedB').addEventListener('click',function(){
- try{
-  var n=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('ecGN',n);
-  var u='https://accounts.google.com/o/oauth2/v2/auth?client_id='+encodeURIComponent(CID)+'&redirect_uri='+encodeURIComponent(location.origin+location.pathname)+'&response_type=id_token&response_mode=fragment&scope='+encodeURIComponent('openid email profile')+'&nonce='+encodeURIComponent(n)+'&prompt=select_account';
-  (window.top||window).location.href=u;
- }catch(e){console.error(e)}
-});
-requestAnimationFrame(function(){requestAnimationFrame(function(){ov.classList.add('in')})});
-var tries=0;
-function init(){
- if(!(window.google&&google.accounts&&google.accounts.id)){if(++tries>150){st.textContent='تعذر تحميل Google. تأكد من الإنترنت ثم أعد فتح الصفحة.';st.className='ecgs err';return}setTimeout(init,80);return}
- try{google.accounts.id.initialize({client_id:CID,callback:window.__ecGoogleCb,auto_select:false,cancel_on_tap_outside:false});
-  google.accounts.id.renderButton(document.getElementById('ecGBtn'),{type:'standard',theme:'filled_black',size:'large',text:'signin_with',shape:'pill',logo_alignment:'left',width:280,use_fedcm_for_button:true});
-  try{google.accounts.id.prompt(function(notif){try{window.__ecOneTap={m:notif.getMomentType?notif.getMomentType():'',nd:notif.isNotDisplayed?notif.isNotDisplayed():false,sk:notif.isSkippedMoment?notif.isSkippedMoment():false,r:(notif.getNotDisplayedReason&&notif.isNotDisplayed())?notif.getNotDisplayedReason():((notif.getSkippedReason&&notif.isSkippedMoment())?notif.getSkippedReason():'')};console.log('ecOneTap',JSON.stringify(window.__ecOneTap))}catch(e){}})}catch(e){console.warn('onetap failed',e)}
-  st.textContent=hashErr?'تعذر تسجيل الدخول ('+hashErr+'). جرّب الزر بالأسفل.':'اضغط الزر لاختيار حسابك.';if(hashErr)st.className='ecgs err'}catch(e){console.error(e);st.textContent='تعذر تشغيل Google في هذا المتصفح. جرّب Chrome.';st.className='ecgs err'}}
-var s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.defer=true;s.onerror=function(){st.textContent='تعذر تحميل Google. تأكد من الإنترنت.';st.className='ecgs err'};document.head.appendChild(s);
-init();
+</script>
+<script>
+(function(){
+if(window.__ecQInit)return;window.__ecQInit=1;
+var DK='earthCraftDismissedAnnList',cur='';
+function dis(){try{return JSON.parse(localStorage.getItem(DK)||'[]')}catch(e){return []}}
+function addDis(id){var a=dis();if(a.indexOf(id)<0){a.push(id);if(a.length>200)a=a.slice(-200)}try{localStorage.setItem(DK,JSON.stringify(a))}catch(e){}}
+var items=[];
+function show(){
+ var d=dis(),n=null;
+ for(var i=0;i<items.length;i++){if(d.indexOf(items[i].id)<0){n=items[i];break}}
+ if(!n){cur='';try{window.dispatchEvent(new CustomEvent('earthcraft-announcement',{detail:{__q:true}}))}catch(e){}return}
+ if(n.id===cur)return;cur=n.id;
+ try{window.dispatchEvent(new CustomEvent('earthcraft-announcement',{detail:{__q:true,id:n.id,text:n.text||'',imageData:n.imageData||''}}))}catch(e){}
+}
+function start(){
+ var db=(typeof earthCraftDB!=='undefined')?earthCraftDB:null;
+ if(!db||typeof db.ref!=='function'){setTimeout(start,600);return}
+ try{db.ref('gameAnnouncements/list').on('value',function(s){
+  var v=s.val()||{};items=[];
+  Object.keys(v).forEach(function(k){var o=v[k];if(o&&(o.text||o.imageData))items.push({id:k,text:o.text||'',imageData:o.imageData||'',t:Number(o.updatedAt)||0})});
+  items.sort(function(a,b){return a.t-b.t});
+  window.__ecQ=items.length>0;
+  if(window.__ecQ){if(cur&&!items.some(function(x){return x.id===cur}))cur='';show()}
+  else if(cur){cur='';try{window.dispatchEvent(new CustomEvent('earthcraft-announcement',{detail:{__q:true}}))}catch(e){}}
+ },function(){})}catch(e){}
+}
+var cb=document.getElementById('gameAnnouncementClose');
+if(cb)cb.addEventListener('click',function(){if(window.__ecQ&&cur){addDis(cur);cur='';setTimeout(show,350)}});
+start();
 })();
 </script>
 </body></html>
