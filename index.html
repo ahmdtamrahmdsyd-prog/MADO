@@ -1986,7 +1986,7 @@ if(n&&n.id===d.id&&d.elev&&d.elev.floors){const E=d.elev;keepE.set(k,{cabY:E.cab
 detachDecor(d);decorations.splice(i,1)}
 for(const [k,n] of incoming){if(seen.has(k))continue;addDecor(n,false);const o=keepE.get(k);if(o){const it=decorations[decorations.length-1];if(it&&it.elev)Object.assign(it.elev,o)}}} function writeDecorations(){try{const data=decorData();if(!onlineWorldCode){localStorage.setItem(DECOR_SAVE_KEY,JSON.stringify(data))}if(onlineWorldRef&&onlineStateReady)onlineWorldRef.child('state/decorations').set(data).catch(()=>toast('تعذر حفظ الأثاث أونلاين'))}catch(e){console.warn('تعذر حفظ الأثاث',e);toast('تعذر حفظ الأثاث؛ تحقق من مساحة التخزين')}}
 function saveDecorations(){clearTimeout(decorSaveTimer);var _on=(typeof onlineWorldRef!=='undefined'&&onlineWorldRef&&onlineStateReady);decorSaveTimer=setTimeout(()=>{decorSaveTimer=0;(window.requestIdleCallback&&!_on?window.requestIdleCallback:function(f){setTimeout(f,0)})(()=>writeDecorations(),{timeout:2000})},_on?180:2500)}
-window._ironSaveDecorations=saveDecorations;
+window._ironSaveDecorations=saveDecorations;(function(){var K='earthCraftHotbar',last='';function valid(a){return Array.isArray(a)&&a.length>=1&&a.length<=40&&a.every(function(v){return Number.isInteger(v)&&NAME[v]!==undefined})}function save(){try{if(document.body.classList.contains('race-world'))return;var s=JSON.stringify(HOT);if(s!==last&&valid(HOT)){last=s;localStorage.setItem(K,s)}}catch(e){}}setTimeout(function(){try{var s=localStorage.getItem(K);if(s){var a=JSON.parse(s);if(valid(a)){HOT.length=0;a.forEach(function(v){HOT.push(v)});last=s;drawBars()}}}catch(e){}setInterval(save,1000);addEventListener('pagehide',save);document.addEventListener('visibilitychange',function(){if(document.hidden)save()})},0)})();
 function flushDecorations(){if(decorSaveTimer){clearTimeout(decorSaveTimer);decorSaveTimer=0;writeDecorations()}}
  function animateDecorations(time){for(const d of decorations){if(Math.abs(d.x-pl.x)>48||Math.abs(d.z-pl.z)>48)continue;if(d.screen)d.screen.draw(time);if(d.aquariumFish)for(const f of d.aquariumFish){f.mesh.position.x=-.36+((time*.00012+f.phase*.17)%1)*.72;f.mesh.position.y=.43+Math.sin(time*.002+f.phase)*.12;f.mesh.rotation.y=Math.sin(time*.001+f.phase)*.16}if(d.flames)for(const f of d.flames){const s=.82+.22*Math.sin(time*.012+f.phase);f.mesh.scale.set(s,.78+.28*Math.sin(time*.014+f.phase),s);f.mesh.material.opacity=.72+.2*Math.sin(time*.016+f.phase)}}}
 
@@ -8373,7 +8373,7 @@ sendB.addEventListener('click',send);
 if(window.__ecGate)return;window.__ecGate=1;
 /* ecAccounts1: username+password accounts (signup/login), avatar circle, account window, world save sync */
 var SESKEY='earthCraftAccount';
-var SYNC_KEYS=['earthCraftDecorations_v1','earthCraftCharacter','earthCraftCharacterSize','shAuth','earthCraftLocalPos'];
+var SYNC_KEYS=['earthCraftHotbar','earthCraftDecorations_v1','earthCraftCharacter','earthCraftCharacterSize','shAuth','earthCraftLocalPos'];
 function dbBase(){try{return (typeof earthCraftFirebaseConfig!=='undefined'&&earthCraftFirebaseConfig.databaseURL||'').replace(/\/$/,'')}catch(e){return ''}}
 function hex(buf){return Array.from(new Uint8Array(buf)).map(function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
 async function sha(s){return hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))}
