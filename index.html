@@ -8368,9 +8368,11 @@ sendB.addEventListener('click',send);
 <script>
 (function(){
 if(window.__ecGate)return;window.__ecGate=1;
+/* ecGateTrial1: popup button + One Tap/FedCM prompt + top-level redirect flow */
 var CID='164161202539-6odaradn2klgai6mt1glbjbaaei0daid.apps.googleusercontent.com',KEY='earthCraftGoogleAccount';
 function jwt(t){var p=String(t||'').split('.');if(p.length!==3)throw Error('jwt');var b=p[1].replace(/-/g,'+').replace(/_/g,'/');b+='='.repeat((4-b.length%4)%4);return JSON.parse(decodeURIComponent(atob(b).split('').map(function(c){return '%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)}).join('')))}
 function saved(){try{var a=JSON.parse(localStorage.getItem(KEY)||'null');return a&&a.sub&&a.email?a:null}catch(e){return null}}
+function checkClaims(u){if(!u.sub||!u.email||u.email_verified===false)throw Error('claims');if(u.aud!==CID)throw Error('aud');if(!(u.exp*1000>Date.now()-60000))throw Error('exp');if(u.iss!=='https://accounts.google.com'&&u.iss!=='accounts.google.com')throw Error('iss')}
 function hex(buf){return Array.from(new Uint8Array(buf)).map(function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
 async function link(sub){
  var out={restored:false,linked:false};
@@ -8391,10 +8393,29 @@ async function link(sub){
   out.linked=w.ok;
  }catch(e){console.warn('google link failed',e)}
  return out}
+function saveAccount(u){var a={sub:u.sub,name:u.name||'',email:u.email,picture:u.picture||'',t:Date.now()};try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}return a}
+var hashErr='';
+/* Redirect-flow return: Google came back with id_token in the URL hash */
+(function(){
+ try{
+  if(!location.hash||location.hash.indexOf('id_token=')<0)return;
+  var q={};location.hash.slice(1).split('&').forEach(function(p){var i=p.indexOf('=');if(i>0)q[p.slice(0,i)]=decodeURIComponent(p.slice(i+1))});
+  var tok=q.id_token;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  if(!tok)return;
+  var u=jwt(tok);
+  var n='';try{n=localStorage.getItem('ecGN')||'';localStorage.removeItem('ecGN')}catch(e){}
+  if(!n||u.nonce!==n)throw Error('nonce');
+  checkClaims(u);
+  saveAccount(u);
+  link(u.sub).then(function(){try{location.replace(location.pathname+location.search)}catch(e){location.reload()}});
+ }catch(e){console.error('ec redirect login failed',e);hashErr='redirect:'+String(e&&e.message||e)}
+})();
+if(saved())return;
+var isWV=/; wv\)/.test(navigator.userAgent)||/(iPhone|iPad|iPod).*AppleWebKit(?!.*Safari)/.test(navigator.userAgent);
+window.__ecIsWebView=isWV;
 var st,box,ov,gated=false,blk=function(e){if(gated){var t=e.target;if(ov&&t&&ov.contains(t))return;e.stopImmediatePropagation();e.preventDefault&&e.preventDefault()}};
 function done(u){
- var a={sub:u.sub,name:u.name||'',email:u.email,picture:u.picture||'',t:Date.now()};
- try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}
+ var a=saveAccount(u);
  if(st){st.textContent='تم تسجيل الدخول ✓';st.className='ecgs ok'}
  link(u.sub).then(function(r){
   if(r.restored){location.reload();return}
@@ -8402,28 +8423,31 @@ function done(u){
   try{window.dispatchEvent(new CustomEvent('ec-google-login',{detail:a}))}catch(e){}
  })}
 window.__ecGoogleCb=function(r){
- try{var u=jwt(r&&r.credential);
-  if(!u.sub||!u.email||u.email_verified===false)throw Error('claims');
-  if(u.aud!==CID)throw Error('aud');
-  if(!(u.exp*1000>Date.now()-60000))throw Error('exp');
-  if(u.iss!=='https://accounts.google.com'&&u.iss!=='accounts.google.com')throw Error('iss');
-  done(u)}catch(e){console.error(e);if(st){st.textContent='تعذر إتمام تسجيل الدخول باستخدام Google. حاول مرة أخرى.';st.className='ecgs err'}}};
+ try{var u=jwt(r&&r.credential);checkClaims(u);done(u)}catch(e){console.error(e);if(st){st.textContent='تعذر إتمام تسجيل الدخول باستخدام Google. حاول مرة أخرى.';st.className='ecgs err'}}};
 window.__ecGoogleUser=saved;
-if(saved())return;
 gated=true;
-var css=document.createElement('style');css.textContent='#ecGate{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(3,8,16,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .6s ease;touch-action:none;user-select:none}#ecGate.in{opacity:1}#ecGate .ecgc{width:min(330px,86vw);padding:22px 20px 18px;border-radius:22px;text-align:center;color:#fff;font-family:system-ui,Tahoma,sans-serif;background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.28);box-shadow:0 18px 50px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.35);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);transform:translateY(14px) scale(.97);transition:transform .8s cubic-bezier(.2,.8,.2,1)}#ecGate.in .ecgc{transform:none}#ecGate .ecgt{font:800 15px system-ui;letter-spacing:.12em;color:#9fe9ff;margin-bottom:6px}#ecGate .ecgh{font:600 14px system-ui;color:#e8f2ff;margin-bottom:16px}#ecGate #ecGBtn{display:flex;justify-content:center;min-height:44px}#ecGate .ecgs{font:12px system-ui;color:#c4d3e6;margin-top:12px;line-height:1.6;min-height:18px}#ecGate .ecgs.err{color:#ff9a9a}#ecGate .ecgs.ok{color:#8dffb4}';document.head.appendChild(css);
+var css=document.createElement('style');css.textContent='#ecGate{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(3,8,16,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .6s ease;touch-action:none;user-select:none}#ecGate.in{opacity:1}#ecGate .ecgc{width:min(330px,86vw);padding:22px 20px 18px;border-radius:22px;text-align:center;color:#fff;font-family:system-ui,Tahoma,sans-serif;background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.28);box-shadow:0 18px 50px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.35);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);transform:translateY(14px) scale(.97);transition:transform .8s cubic-bezier(.2,.8,.2,1)}#ecGate.in .ecgc{transform:none}#ecGate .ecgt{font:800 15px system-ui;letter-spacing:.12em;color:#9fe9ff;margin-bottom:6px}#ecGate .ecgh{font:600 14px system-ui;color:#e8f2ff;margin-bottom:16px}#ecGate #ecGBtn{display:flex;justify-content:center;min-height:44px}#ecGate .ecgs{font:12px system-ui;color:#c4d3e6;margin-top:12px;line-height:1.6;min-height:18px}#ecGate .ecgs.err{color:#ff9a9a}#ecGate .ecgs.ok{color:#8dffb4}#ecGate .ecred{margin-top:10px}#ecGate .ecred button{font:600 12px system-ui;color:#cfe4ff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 16px;cursor:pointer}#ecGate .ecred button:active{background:rgba(255,255,255,.18)}#ecGate .ecmode{font:10px system-ui;color:#7c8ba0;margin-top:10px;direction:ltr}';document.head.appendChild(css);
 ov=document.createElement('div');ov.id='ecGate';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.dir='rtl';
-ov.innerHTML='<div class="ecgc"><div class="ecgt">EARTH CRAFT</div><div class="ecgh">سجّل دخولك للعب</div><div id="ecGBtn"></div><div class="ecgs" id="ecGSt">جاري فتح حسابات Google…</div></div>';
+ov.innerHTML='<div class="ecgc"><div class="ecgt">EARTH CRAFT</div><div class="ecgh">سجّل دخولك للعب</div><div id="ecGBtn"></div><div class="ecred"><button type="button" id="ecGRedB">تجربة: الدخول عبر إعادة التوجيه</button></div><div class="ecgs" id="ecGSt">جاري فتح حسابات Google…</div><div class="ecmode" id="ecGMode"></div></div>';
 ['pointerdown','mousedown','touchstart','click','contextmenu','wheel'].forEach(function(n){ov.addEventListener(n,function(e){if(e.target===ov){e.preventDefault();e.stopPropagation()}},{passive:false})});
 ['keydown','keyup','keypress'].forEach(function(n){window.addEventListener(n,blk,true)});
 (document.body||document.documentElement).appendChild(ov);st=ov.querySelector('#ecGSt');
+ov.querySelector('#ecGMode').textContent='trial: popup + onetap + redirect · '+(isWV?'webview':'browser');
+ov.querySelector('#ecGRedB').addEventListener('click',function(){
+ try{
+  var n=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('ecGN',n);
+  var u='https://accounts.google.com/o/oauth2/v2/auth?client_id='+encodeURIComponent(CID)+'&redirect_uri='+encodeURIComponent(location.origin+location.pathname)+'&response_type=id_token&response_mode=fragment&scope='+encodeURIComponent('openid email profile')+'&nonce='+encodeURIComponent(n)+'&prompt=select_account';
+  (window.top||window).location.href=u;
+ }catch(e){console.error(e)}
+});
 requestAnimationFrame(function(){requestAnimationFrame(function(){ov.classList.add('in')})});
 var tries=0;
 function init(){
  if(!(window.google&&google.accounts&&google.accounts.id)){if(++tries>150){st.textContent='تعذر تحميل Google. تأكد من الإنترنت ثم أعد فتح الصفحة.';st.className='ecgs err';return}setTimeout(init,80);return}
  try{google.accounts.id.initialize({client_id:CID,callback:window.__ecGoogleCb,auto_select:false,cancel_on_tap_outside:false});
   google.accounts.id.renderButton(document.getElementById('ecGBtn'),{type:'standard',theme:'filled_black',size:'large',text:'signin_with',shape:'pill',logo_alignment:'left',width:280,use_fedcm_for_button:true});
-  st.textContent='اضغط الزر لاختيار حسابك.'}catch(e){console.error(e);st.textContent='تعذر تشغيل Google في هذا المتصفح. جرّب Chrome.';st.className='ecgs err'}}
+  try{google.accounts.id.prompt(function(notif){try{window.__ecOneTap={m:notif.getMomentType?notif.getMomentType():'',nd:notif.isNotDisplayed?notif.isNotDisplayed():false,sk:notif.isSkippedMoment?notif.isSkippedMoment():false,r:(notif.getNotDisplayedReason&&notif.isNotDisplayed())?notif.getNotDisplayedReason():((notif.getSkippedReason&&notif.isSkippedMoment())?notif.getSkippedReason():'')};console.log('ecOneTap',JSON.stringify(window.__ecOneTap))}catch(e){}})}catch(e){console.warn('onetap failed',e)}
+  st.textContent=hashErr?'تعذر تسجيل الدخول ('+hashErr+'). جرّب الزر بالأسفل.':'اضغط الزر لاختيار حسابك.';if(hashErr)st.className='ecgs err'}catch(e){console.error(e);st.textContent='تعذر تشغيل Google في هذا المتصفح. جرّب Chrome.';st.className='ecgs err'}}
 var s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.defer=true;s.onerror=function(){st.textContent='تعذر تحميل Google. تأكد من الإنترنت.';st.className='ecgs err'};document.head.appendChild(s);
 init();
 })();
