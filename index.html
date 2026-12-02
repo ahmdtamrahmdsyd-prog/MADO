@@ -9185,7 +9185,7 @@ back.addEventListener('click',function(e){e.stopPropagation();closeW()});
 wh.querySelector('.jx').addEventListener('click',function(e){e.stopPropagation();closeW()});
 wh.addEventListener('click',function(e){e.stopPropagation();var s=e.target.closest&&e.target.closest('.js');if(s){sel=+s.getAttribute('data-i');paint()}});
 gEl.addEventListener('click',function(e){e.stopPropagation();if(sel<0)return;var id=LIST[sel].id;if(curId()===id){window.__jt=''}else if(ok()&&inGame()){window.__jt=id+'@'+Date.now()+Math.floor(Math.random()*99)}closeW()});
-function panelState(){try{jw_sync()}catch(e){}var show=ok()&&inGame();var v=show?'flex':'none';if(btn.style.display!==v)btn.style.display=v;if(!show&&wh.classList.contains('open'))closeW();if(wh.classList.contains('open'))paint()}
+function panelState(){try{jw_sync()}catch(e){}var show=ok()&&inGame()&&!(document.body&&(document.body.classList.contains('car-driving')||document.body.classList.contains('car-riding')));var v=show?'flex':'none';if(btn.style.display!==v)btn.style.display=v;if(!show&&wh.classList.contains('open'))closeW();if(wh.classList.contains('open'))paint()}
 window.ecJt={mk:function(k,id,av){kill(k);mk(k,id+'@t',{local:false,av:av})},start:function(id){window.__jt=id+'@'+Date.now()},stop:function(){window.__jt=''},A:A};
 requestAnimationFrame(loop)
 })();
