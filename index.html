@@ -8743,6 +8743,30 @@ function ecNagCheck(){try{
  var a=ses();if(!a||gated||document.getElementById('ecMail'))return;
  var last=+localStorage.getItem('ecEmNag')||0;if(Date.now()-last<3*864e5)return;
  ukey(a.u).then(function(uk){return getAcc(uk)}).then(function(acc){if(!acc||acc.emv)return;if(gated||document.getElementById('ecMail')||document.getElementById('ecAcctWin'))return;ecMailOpen({nag:1})}).catch(function(){})}catch(e){}}
+/* ---------- back button ---------- */
+(function(){
+ var C=['ecMlt','ecWClose','ecCmpClose','ecRateClose','evaClose','gameAnnouncementClose','mapClose','missionClose','tpClose','charactersClose','onlinePanelClose','settingsClose'];
+ function vis(e){try{return !!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden'}catch(x){return false}}
+ function zi(e){var m=0;try{for(;e&&e.nodeType===1;e=e.parentElement){var v=parseInt(getComputedStyle(e).zIndex,10);if(v>m)m=v}}catch(x){}return m}
+ function topLayer(){var best=null,bz=-1;C.forEach(function(id){var e=document.getElementById(id);if(!vis(e))return;var q=zi(e);if(q>bz||(q===bz&&best&&(best.compareDocumentPosition(e)&4))){best=e;bz=q}});return best}
+ var armed=false,last=0;
+ function arm(){if(armed)return;armed=true;try{history.pushState({ec:1},'')}catch(e){}}
+ ['pointerdown','touchstart','keydown','click'].forEach(function(t){addEventListener(t,arm,{capture:true,passive:true})});
+ addEventListener('popstate',function(){
+  if(!armed)return;
+  try{history.pushState({ec:1},'')}catch(e){}
+  try{
+   var b=topLayer();if(b){b.click();return}
+   var pp=document.getElementById('pausePanel');
+   if(vis(pp)){var r=document.getElementById('resumeBtn');if(r){r.click();return}}
+   if(typeof locked!=='undefined'&&locked&&typeof pauseGame==='function'){pauseGame();return}
+  }catch(e){}
+  var n=Date.now();
+  if(n-last<2500){armed=false;history.go(-2);return}
+  last=n;try{toast('اضغط رجوع تاني للخروج')}catch(e){}
+ });
+})();
+
 /* ---------- boot ---------- */
 window.__ecAcct={user:function(){var a=ses();return a?a.u:null},pushSave:function(){return pushSave(true)},logout:function(){stopSync();clearSes();location.reload()}};
 window.__ecGoogleUser=function(){return null};
