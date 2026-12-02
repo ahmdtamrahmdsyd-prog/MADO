@@ -1274,7 +1274,7 @@ body #settingsPanel .quality-options .fps-btn{white-space:normal!important;overf
 }
 </style>
 <div id="ecRateOverlay" role="dialog" aria-labelledby="ecRateTitle"><section id="ecRateCard"><button id="ecRateClose" type="button" aria-label="إغلاق">×</button><h2 id="ecRateTitle">⭐ قيّم اللعبة</h2><p id="ecRateSub">اضغط على النجوم لاختيار تقييمك</p><div id="ecRateStars"><button type="button" aria-label="نجمة واحدة">★</button><button type="button" aria-label="نجمتان">★</button><button type="button" aria-label="3 نجوم">★</button><button type="button" aria-label="4 نجوم">★</button><button type="button" aria-label="5 نجوم">★</button></div><input id="ecRateName" maxlength="24" placeholder="ادخل اسمك (اختياري)" autocomplete="off"><button id="ecRateSend" type="button">إرسال التقييم للمطور</button><div id="ecRateMsg" aria-live="polite"></div></section></div>
-<div id="ecCmpOverlay" role="dialog" aria-labelledby="ecCmpTitle"><section id="ecCmpCard"><button id="ecCmpClose" type="button" aria-label="إغلاق">×</button><h2 id="ecCmpTitle"><svg class="ecCmpIco" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.2em;margin-inline-end:6px;flex:none"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H11l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M7 9h10M7 12.5h6"/></svg>الشكاوي</h2><p class="ecCmpSub">اكتب مشكلتك بالتفصيل، والمطور هيراجعها ويرد عليك هنا.</p><div class="ecCmpField"><label class="ecCmpLbl" for="ecCmpText">شكوى جديدة</label><textarea id="ecCmpText" maxlength="1000" placeholder="اكتب شكواك أو مشكلتك هنا... مثال: اللعبة بتعلّق لما أفتح المتجر"></textarea><div class="ecCmpMeta"><span id="ecCmpCount">0 / 1000</span></div></div><button id="ecCmpSend" type="button">إرسال الشكوى</button><div id="ecCmpMsg" aria-live="polite"></div><div class="ecCmpListWrap"><h3 class="ecCmpH3">شكاويّ السابقة</h3><div id="ecCmpList"></div><div id="ecCmpEmpty">مفيش شكاوي لسه. أول شكوى تكتبها هتظهر هنا مع رد المطور.</div></div></section></div>
+<div id="ecCmpOverlay" role="dialog" aria-labelledby="ecCmpTitle"><section id="ecCmpCard"><button id="ecCmpClose" type="button" aria-label="إغلاق">×</button><h2 id="ecCmpTitle"><svg class="ecCmpIco" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.2em;margin-inline-end:6px;flex:none"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H11l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M7 9h10M7 12.5h6"/></svg>الشكاوي</h2><p class="ecCmpSub">اكتب مشكلتك بالتفصيل، والمطور هيراجعها ويرد عليك هنا.</p><div class="ecCmpField"><label class="ecCmpLbl" for="ecCmpText">شكوى جديدة</label><textarea id="ecCmpText" maxlength="1000" placeholder="اكتب شكواك أو مشكلتك هنا... مثال: اللعبة بتعلّق لما أفتح المتجر"></textarea><div class="ecCmpMeta"><span id="ecCmpCount">0 / 1000</span></div></div><button id="ecCmpSend" type="button">إرسال الشكوى</button><div id="ecCmpMsg" aria-live="polite"></div><div class="ecCmpListWrap"><div class="ecCmpListHead"><h3 class="ecCmpH3">شكاويّ السابقة</h3><button id="ecCmpClear" type="button">مسح</button></div><div id="ecCmpList"></div><div id="ecCmpEmpty">مفيش شكاوي لسه. أول شكوى تكتبها هتظهر هنا مع رد المطور.</div></div></section></div>
 <div id="gameAnnouncementOverlay" role="dialog" aria-labelledby="gameAnnouncementTitle">
   <section id="gameAnnouncementCard"><button id="gameAnnouncementClose" type="button" aria-label="إغلاق الإعلان">×</button><div id="gameAnnouncementSticker" aria-hidden="true">✦ خبر من عالمك ✦</div><h2 id="gameAnnouncementTitle">إعلان اللعبة</h2><div id="gameAnnouncementText"></div><img id="gameAnnouncementImage" alt="صورة الإعلان"></section>
 </div>
@@ -8412,7 +8412,7 @@ window.addEventListener('beforeunload',()=>{if(active)exitCar();else if(riding&&
 const $=id=>document.getElementById(id);
 const ov=$('ecCmpOverlay'),txt=$('ecCmpText'),sendB=$('ecCmpSend'),msg=$('ecCmpMsg'),list=$('ecCmpList'),dot=$('ecCmpDot'),openB=$('ecCmpOpen');
 if(!ov||!openB)return;
-const PEND='ecComplaintPending',SEEN='ecComplaintSeen';
+const PEND='ecComplaintPending',SEEN='ecComplaintSeen',CLEARED='ecComplaintCleared';
 let ref=null,pid='',items=[],lastSend=0,started=false;
 const getDB=()=>{try{return typeof earthCraftDB!=='undefined'?earthCraftDB:null}catch(e){return null}};
 const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch(e){return d}};
@@ -8420,7 +8420,9 @@ const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const say=t=>{msg.textContent=t||'';msg.className=t&&/^تم/.test(t)?'ecCmpOk':''};
 function render(){
   list.textContent='';
-  items.forEach(it=>{
+  const _clr=(rd(CLEARED,{})||{})[pid||'me']||0;
+  const _vis=items.filter(it=>(it.createdAt||0)>_clr||(it.repliedAt||0)>_clr);
+  _vis.forEach(it=>{
     const d=document.createElement('div');d.className='ecCmpItem';
     d.appendChild(document.createTextNode(it.text||''));
     const r=document.createElement('div');
@@ -8429,9 +8431,11 @@ function render(){
     d.appendChild(r);list.appendChild(d)
   });
   const _em=document.getElementById('ecCmpEmpty');
-  if(_em){_em.style.display=items.length?'none':'block';list.style.display=items.length?'grid':'none'}
+  if(_em){_em.style.display=_vis.length?'none':'block';list.style.display=_vis.length?'grid':'none'}
+  const _cb=document.getElementById('ecCmpClear');
+  if(_cb)_cb.style.display=_vis.length?'inline-flex':'none';
 }
-function unseen(){const s=rd(SEEN,{});return items.filter(i=>i.reply&&s[i.id]!==String(i.repliedAt||1))}
+function unseen(){const s=rd(SEEN,{});const c=(rd(CLEARED,{})||{})[pid||'me']||0;return items.filter(i=>i.reply&&(i.repliedAt||0)>c&&s[i.id]!==String(i.repliedAt||1))}
 function markSeen(){const s=rd(SEEN,{});items.forEach(i=>{if(i.reply)s[i.id]=String(i.repliedAt||1)});wr(SEEN,s);dot.style.display='none'}
 function openPanel(){ov.style.display='flex';render();markSeen();start()}
 async function start(){
@@ -8478,6 +8482,13 @@ async function send(){
     say('تعذر الإرسال دلوقتي، اتأكد من النت وجرب تاني. الشكوى لسه مكتوبة.')
   }finally{sendB.disabled=false}
 }
+const _clearB=document.getElementById('ecCmpClear');
+if(_clearB)_clearB.addEventListener('click',()=>{
+  if(!items.length){say('مفيش شكاوي عندك');return}
+  if(!confirm('تمسح الشكاوي من عندك؟ ده مش هيمسحها من عند المطور.'))return;
+  const m=rd(CLEARED,{})||{};m[pid||'me']=Date.now();wr(CLEARED,m);
+  say('تم مسح الشكاوي من عندك');render();
+});
 const _cnt=document.getElementById('ecCmpCount');
 const _updCount=()=>{if(!_cnt)return;_cnt.textContent=txt.value.length+' / 1000';if(_cnt.parentNode)_cnt.parentNode.classList.toggle('ecCmpWarn',txt.value.length>900)};
 txt.addEventListener('input',_updCount);_updCount();
@@ -9215,7 +9226,10 @@ requestAnimationFrame(loop)
 #ecCmpMsg{min-height:22px;margin-top:10px;color:#ffb0b0;font:800 13.5px system-ui}
 #ecCmpMsg.ecCmpOk{color:#8dffb4}
 .ecCmpListWrap{margin-top:16px;padding-top:14px;border-top:1px solid rgba(190,235,255,.14)}
-.ecCmpH3{margin:0 0 10px;font:900 15px system-ui;color:#8fd8ff}
+.ecCmpH3{margin:0;font:900 15px system-ui;color:#8fd8ff}
+.ecCmpListHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+#ecCmpClear{display:none;align-items:center;justify-content:center;min-height:34px;padding:0 14px;border:1px solid rgba(255,123,123,.35);border-radius:11px;background:rgba(255,100,100,.10);color:#ffb0b0;font:800 12.5px system-ui;cursor:pointer}
+#ecCmpClear:hover{background:rgba(255,100,100,.2)}
 #ecCmpList{display:grid;gap:10px}
 #ecCmpList .ecCmpItem{padding:12px 14px;border:1px solid rgba(190,235,255,.14);border-radius:14px;background:rgba(2,10,17,.55);color:#eaf6ff;font:600 14px/1.7 system-ui;overflow-wrap:anywhere;white-space:pre-wrap}
 #ecCmpList .ecCmpWait{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:99px;background:rgba(255,196,107,.12);border:1px solid rgba(255,196,107,.35);color:#ffc46b;font:800 11.5px system-ui}
