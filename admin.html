@@ -23,6 +23,7 @@ body{margin:0;min-height:100vh;background:radial-gradient(900px 500px at 85% -10
 .nav::-webkit-scrollbar{display:none}
 .nav a{white-space:nowrap;color:var(--muted);text-decoration:none;font-size:13px;font-weight:700;padding:8px 12px;border-radius:10px;border:1px solid transparent;transition:.2s}
 .nav a:hover{color:var(--txt);background:rgba(255,255,255,.05);border-color:var(--line2)}
+.nav a.on{color:#eafaff;background:rgba(39,179,119,.16);border-color:rgba(95,227,168,.45)}
 .top #lockBtn{flex:none}
 .card{background:linear-gradient(165deg,rgba(13,40,60,.96),rgba(5,16,26,.985));border:1px solid var(--line);border-radius:24px;box-shadow:0 24px 70px rgba(0,10,20,.6),inset 0 1px 0 rgba(255,255,255,.08)}
 .locked{max-width:440px;margin:12vh auto 0;padding:34px 28px}
@@ -82,7 +83,7 @@ button:disabled{opacity:.55;cursor:wait;transform:none}
 #delList .accItem{border-color:rgba(255,123,123,.18)}
 #accList,#delList,#annList,#cmpList,#rateList{max-height:520px;overflow-y:auto;padding-inline-end:2px;scrollbar-width:thin;scrollbar-color:rgba(143,216,255,.25) transparent}
 .dangerZone{margin-top:14px}
-@media (max-width:860px){.layout{grid-template-columns:1fr}.nav{display:none}}
+@media (max-width:860px){.layout{grid-template-columns:1fr}.top{flex-wrap:wrap;row-gap:6px}.nav{order:3;width:100%;margin-inline-start:0;padding:0 0 2px}.nav a{flex:0 0 auto}.panel{scroll-margin-top:152px}.pageHead{margin-top:0}}
 @media (max-width:560px){.wrap{padding:0 12px 36px}.tt b{font-size:15px;letter-spacing:.13em}.tt span{font-size:10.5px}.logoMark{width:34px;height:34px}.top{margin:0 -12px 16px;padding:10px 12px}.panel{padding:16px;border-radius:18px}.pageHead h1{font-size:23px}.row button{min-width:100%}.locked{margin-top:6vh;padding:26px 20px}.accItem{flex-wrap:wrap}.accItem button{margin-inline-start:auto}#accList,#delList,#annList,#cmpList,#rateList{max-height:420px}}
 </style>
 </head>
@@ -185,6 +186,27 @@ function renderComplaints(all){const box=document.getElementById('cmpList');cons
 function loadRatings(){if(!db){document.getElementById('rateCount').textContent='Firebase غير متاح';return}const btn=document.getElementById('rateBtn');btn.disabled=true;db.ref('gameRatings').once('value').then(snap=>{const v=snap.val()||{};const all=Object.keys(v).map(k=>v[k]).filter(r=>r&&Number(r.stars)>0).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));const box=document.getElementById('rateList');box.textContent='';if(!all.length){document.getElementById('rateCount').textContent='لا توجد تقييمات حتى الآن.';return}const avg=all.reduce((t,r)=>t+Number(r.stars||0),0)/all.length;document.getElementById('rateCount').textContent='عدد التقييمات: '+all.length+' · المتوسط: '+avg.toFixed(1)+' من 5';all.forEach(r=>{const d=document.createElement('div');d.className='cmpItem';const m=document.createElement('div');m.className='cmpMeta';m.textContent=r.createdAt?new Date(r.createdAt).toLocaleString():'';const t=document.createElement('div');t.className='cmpText';const n=Math.max(1,Math.min(5,Number(r.stars)||0));t.textContent=(r.name?String(r.name):'بدون اسم')+' — '+'★'.repeat(n)+'☆'.repeat(5-n);d.append(m,t);box.appendChild(d)})}).catch(e=>document.getElementById('rateCount').textContent='تعذر تحميل التقييمات: '+e.message).finally(()=>btn.disabled=false)}
 document.getElementById('rateBtn').addEventListener('click',loadRatings);
 document.getElementById('lockBtn').addEventListener('click',()=>{adminCard.classList.add('hidden');loginCard.classList.remove('hidden');document.getElementById('adminPassword').focus()});
+</script>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.nav a'));
+  if(!links.length) return;
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))}).filter(Boolean);
+  var lock=false;
+  function setActive(id,scroll){
+    links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+id)});
+    if(scroll){var el=links.filter(function(a){return a.getAttribute('href')==='#'+id})[0];if(el&&el.scrollIntoView){try{el.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}}}
+  }
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      if(lock) return;
+      var vis=es.filter(function(e){return e.isIntersecting}).sort(function(a,b){return a.boundingClientRect.top-b.boundingClientRect.top});
+      if(vis.length) setActive(vis[0].target.id,true);
+    },{rootMargin:'-150px 0px -55% 0px',threshold:0});
+    secs.forEach(function(s){io.observe(s)});
+  }
+  links.forEach(function(a){a.addEventListener('click',function(){setActive(a.getAttribute('href').slice(1),true);lock=true;setTimeout(function(){lock=false},900)})});
+})();
 </script>
 </body>
 </html>
