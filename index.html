@@ -8711,7 +8711,7 @@ function ecMailOpen(o){
   if(o.auto&&o.email&&pw0){o.auto=0;send()}
  }
  function stepCode(em,masked){
-  var c=card('<div class="mt">اكتب الكود</div><p class="mp">بعتنا كود من ٦ أرقام على '+masked+'. صلاحيته ١٠ دقائق. شوف الـ Spam لو ما وصلش.</p><input id="ecMc" class="cd" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000"><div class="ms" role="status"></div><button class="mb" id="ecMgo" type="button">تأكيد</button><button class="ml" id="ecMre" type="button">إعادة إرسال الكود</button><button class="ml" id="ecMlt" type="button">لاحقًا</button>');
+  var c=card('<div class="mt">اكتب الكود</div><p class="mp">بعتنا كود من ٦ أرقام على '+masked+'. صلاحيته ١٠ دقائق. لو الكود مجاش شوف Spam واضغط مش سبام.</p><input id="ecMc" class="cd" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000"><div class="ms" role="status"></div><button class="mb" id="ecMgo" type="button">تأكيد</button><button class="ml" id="ecMre" type="button">إعادة إرسال الكود</button><button class="ml" id="ecMlt" type="button">لاحقًا</button>');
   var C=c.querySelector('#ecMc');c.querySelector('#ecMlt').addEventListener('click',later);
   c.querySelector('#ecMre').addEventListener('click',function(){lock(true);stat('جاري الإرسال…',1);mApi({action:'email-send',u:u0,p:pw0,email:em}).then(function(r){lock(false);stat(r.ok?'اتبعت كود جديد':mErr(r.error),r.ok)})});
   function ok(){var cd=C.value.replace(/\D/g,'');if(cd.length!==6){stat('اكتب الكود من ٦ أرقام');return}
@@ -8729,7 +8729,7 @@ function ecMailOpen(o){
   c.querySelector('#ecMgo').addEventListener('click',go);Uu.addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Enter')go()});setTimeout(function(){try{Uu.focus()}catch(e){}},80)
  }
  function resetCode(masked){
-  var c=card('<div class="mt">كلمة مرور جديدة</div><p class="mp">بعتنا كود على '+masked+'. اكتبه واختار كلمة مرور جديدة.</p><label for="ecMc">الكود</label><input id="ecMc" class="cd" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000"><label for="ecMnp">كلمة المرور الجديدة</label><input id="ecMnp" type="password" maxlength="40" autocomplete="new-password"><div class="ms" role="status"></div><button class="mb" id="ecMgo" type="button">تغيير كلمة المرور</button><button class="ml" id="ecMlt" type="button">إلغاء</button>');
+  var c=card('<div class="mt">كلمة مرور جديدة</div><p class="mp">بعتنا كود على '+masked+'. اكتبه واختار كلمة مرور جديدة. لو الكود مجاش شوف Spam واضغط مش سبام.</p><label for="ecMc">الكود</label><input id="ecMc" class="cd" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000"><label for="ecMnp">كلمة المرور الجديدة</label><input id="ecMnp" type="password" maxlength="40" autocomplete="new-password"><div class="ms" role="status"></div><button class="mb" id="ecMgo" type="button">تغيير كلمة المرور</button><button class="ml" id="ecMlt" type="button">إلغاء</button>');
   var C=c.querySelector('#ecMc'),N=c.querySelector('#ecMnp');c.querySelector('#ecMlt').addEventListener('click',close);
   function go(){var cd=C.value.replace(/\D/g,''),np=N.value;if(cd.length!==6){stat('اكتب الكود من ٦ أرقام');return}if(np.length<4){stat('كلمة المرور لازم ٤ حروف على الأقل.');return}
    lock(true);stat('جاري الحفظ…',1);mApi({action:'reset-verify',u:u0,code:cd,np:np}).then(function(r){if(!r.ok){lock(false);stat(mErr(r.error));return}
