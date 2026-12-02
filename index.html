@@ -1763,7 +1763,7 @@ function buildLandmarks(cx,cz,put){
     }
   }
 }
-function gen(cx,cz){
+function gen(cx,cz,raw){
   const d=new Uint16Array(CS*H*CS),x0=cx*CS,z0=cz*CS,hc=new Int16Array(400),L=(x,y,z)=>x+z*CS+y*CS*CS;let top=SEA;
   for(let i=0;i<20;i++)for(let j=0;j<20;j++)hc[i+j*20]=height(x0-2+i,z0-2+j);
   const put=(x,y,z,id)=>{if(x<0||z<0||x>=CS||z>=CS||y<0||y>=H)return;d[L(x,y,z)]=id;if(id&&y>top)top=y};
@@ -1788,9 +1788,10 @@ function gen(cx,cz){
       if(Math.abs(dx)==r&&Math.abs(dz)==r&&hash(dx+x,dz+z+dy)<.5)continue;const px=tx+dx,pz=tz+dz;
       if(px>=0&&px<CS&&pz>=0&&pz<CS&&h+dy<H&&!d[L(px,h+dy,pz)])put(px,h+dy,pz,5)}}}
   buildLandmarks(cx,cz,put);
-  const m=ed.get(ck(cx,cz));if(m)for(const [li,id] of m){d[li]=id;const y=li>>8;if(id&&y>top)top=y}
+  const m=raw?null:ed.get(ck(cx,cz));if(m)for(const [li,id] of m){if(d[li]===9&&!isWaterBlock(id))continue;d[li]=id;const y=li>>8;if(id&&y>top)top=y}
   return{d,top}}
 function chunkAt(a,b){const k=ck(a,b);let c=chunks.get(k);if(!c){c=gen(a,b);chunks.set(k,c)}return c}
+const pondRawCache=new Map();function pondAt(x,y,z){if(y<0||y>=H)return false;const a=x>>4,b=z>>4,k=ck(a,b);let r=pondRawCache.get(k);if(!r){r=gen(a,b,true).d;pondRawCache.set(k,r);if(pondRawCache.size>300)pondRawCache.delete(pondRawCache.keys().next().value)}return r[(x&15)+(z&15)*16+y*256]===9}
 let cc=null,cck=-1;
 function get(x,y,z){if(y<0||y>=H)return 0;const a=x>>4,b=z>>4,k=ck(a,b);if(k!==cck){cc=chunkAt(a,b);cck=k}return cc.d[(x&15)+(z&15)*16+y*256]}
 
@@ -2421,8 +2422,8 @@ for(let q=0;q<8;q++)Pl.C.push(.95,.95,.95);
 const water=isWaterBlock(id),gl=id>=204&&id<=208,S=water?Wt:gl?Gl:A;
 for(const f of FACES){if(y==0&&f.d[1]<0)continue;const nb=f.d[1]===1?(y+1>=H?0:c.d[di+256]):f.d[1]===-1?c.d[di-256]:f.d[0]===1?((x&15)===15?nbD[5][(z&15)*16+y*256]:c.d[di+1]):f.d[0]===-1?((x&15)===0?nbD[3][15+(z&15)*16+y*256]:c.d[di-1]):f.d[2]===1?((z&15)===15?nbD[7][(x&15)+y*256]:c.d[di+16]):((z&15)===0?nbD[1][(x&15)+240+y*256]:c.d[di-16]),visibleNb=nb&&nb!==142&&!(nb>=152&&nb<=167)&&!(nb>=204&&nb<=208);if(gl?(nb===id||(visibleNb&&!isLiquidBlock(nb)&&!isPlant(nb))):water?(visibleNb&&!isPlant(nb)):(visibleNb&& !isLiquidBlock(nb)&&!isPlant(nb)))continue;
 const ti=B[id][f.t],b=S.P.length/3,ao=(ECAO&&!water&&!gl)?ecFaceAO(x,y,z,f,gN):null;let ci=0;
-for(const q of f.c){S.P.push(x+q[0],y+q[1]-(water&&q[1]?.12:0),z+q[2]);S.U.push((ti+.002+q[3]*.996)/T,.002+q[4]*.996);
-const sh=f.s*(.93+hash(x+y*3,z-y)*.07)*(ao?ECAOF[ao[ci]]:1),tn=BTINT[id]||BT1;ci++;S.C.push(sh*tn[0],sh*tn[1],sh*tn[2])}
+for(const q of f.c){S.P.push(x+q[0],y+q[1]-(water&&q[1]&&!isWaterBlock(gN(x,y+1,z))?.12:0),z+q[2]);S.U.push(water?(ti+.5)/T:(ti+.002+q[3]*.996)/T,water?.5:.002+q[4]*.996);
+const sh=f.s*(water?1:(.93+hash(x+y*3,z-y)*.07))*(ao?ECAOF[ao[ci]]:1),tn=BTINT[id]||BT1;ci++;S.C.push(sh*tn[0],sh*tn[1],sh*tn[2])}
 if(ao&&ao[0]+ao[3]<ao[1]+ao[2])S.I.push(b,b+1,b+3,b,b+3,b+2);else S.I.push(b,b+1,b+2,b+2,b+1,b+3)}}
 meshes.set(k,[mk(A,mat),mk(Wt,wmat),mk(Pl,pmat),mk(Gl,gmat)].filter(Boolean));torchBudget=0}
 let pcx=1e9,pcz=1e9,need=[];
@@ -2441,7 +2442,7 @@ function flushChunkRebuilds(){chunkRebuildFrame=0;const k=pendingChunkRebuilds.v
 let blockSaveTimer=0;
 function scheduleBlockSave(){lastEditAt=performance.now();clearTimeout(blockSaveTimer);blockSaveTimer=setTimeout(()=>{blockSaveTimer=0;(window.requestIdleCallback||function(f){setTimeout(f,0)})(()=>saveWorld(),{timeout:2000})},3200)}
 function bulk(L,deferSave=false){const rb=new Set();
-for(let i=0;i<L.length;i++){const [x,y,z,id]=L[i];if(y<0||y>=H)continue;if(!houseMutationPermit&&typeof houseProtectedAt==='function'&&houseProtectedAt(x,y,z)){if(!window._houseProtectToastAt||performance.now()-window._houseProtectToastAt>900){window._houseProtectToastAt=performance.now();if(typeof toast==='function')toast('🏠 هذا البيت محمي — اختر إزالة البيت من نافذته')}continue;}const a=x>>4,b=z>>4,c=chunkAt(a,b),li=(x&15)+(z&15)*16+y*256,previousId=c.d[li];c.d[li]=id;if(id&&y>c.top)c.top=y;
+for(let i=0;i<L.length;i++){const [x,y,z,id]=L[i];if(y<0||y>=H)continue;if(!houseMutationPermit&&typeof houseProtectedAt==='function'&&houseProtectedAt(x,y,z)){if(!window._houseProtectToastAt||performance.now()-window._houseProtectToastAt>900){window._houseProtectToastAt=performance.now();if(typeof toast==='function')toast('🏠 هذا البيت محمي — اختر إزالة البيت من نافذته')}continue;}const a=x>>4,b=z>>4,c=chunkAt(a,b),li=(x&15)+(z&15)*16+y*256,previousId=c.d[li];if(!houseMutationPermit&&isWaterBlock(previousId)&&!isWaterBlock(id)&&pondAt(x,y,z)){if(!window.__ecNoPondToast&&typeof toast==='function'&&(!window._pondToastAt||performance.now()-window._pondToastAt>900)){window._pondToastAt=performance.now();toast('ممنوع')};continue}c.d[li]=id;if(id&&y>c.top)c.top=y;
 const k=ck(a,b);let m=ed.get(k);if(!m)ed.set(k,m=new Map());m.set(li,id);
 rb.add(a+','+b);if((x&15)==0)rb.add((a-1)+','+b);if((x&15)==15)rb.add((a+1)+','+b);if((z&15)==0)rb.add(a+','+(b-1));if((z&15)==15)rb.add(a+','+(b+1));
 	if(isLiquidBlock(id))enqueueFluid(x,y,z);else if(id===0||isLiquidBlock(previousId))for(const [dx,dy,dz]of[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]])enqueueFluid(x+dx,y+dy,z+dz);
@@ -2505,7 +2506,7 @@ function updateBlockFluids(dt){
    const [x,y,z]=k.split(',').map(Number);
    batch.push([x,y,z,id]);
   }
-  bulk(batch,true);
+  window.__ecNoPondToast=1;try{bulk(batch,true)}finally{window.__ecNoPondToast=0}
  }
  for(const p of sourceRetry)enqueueFluid(p[0],p[1],p[2]);
 }
@@ -2954,6 +2955,7 @@ function fireArrow(){if(!HOT.includes(ARROW_ID)){toast('ضع سهمًا في إ�
 function updateFiredArrows(dt){for(let i=firedArrows.length-1;i>=0;i--){const a=firedArrows[i];a.life+=dt;if(a.life>18){scene.remove(a.root);firedArrows.splice(i,1);continue}if(a.stuck)continue;a.velocity.y-=9.8*dt;const next=a.root.position.clone().addScaledVector(a.velocity,dt);if(solid(next.x,next.y,next.z)){a.stuck=true;continue}a.root.position.copy(next);a.root.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),a.velocity.clone().normalize())}}
 function drainWater(h){
   if(!isWaterBlock(get(h.x,h.y,h.z))){toast('وجّه الأداة إلى الماء');playSound('click');return}
+  if(pondAt(h.x,h.y,h.z)){toast('ممنوع');playSound('click');return}
   const CAP=250000,seen=new Set([h.x+','+h.y+','+h.z]),q=[[h.x,h.y,h.z]],out=[],dirs=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
   for(let i=0;i<q.length&&out.length<CAP;i++){const [x,y,z]=q[i];out.push([x,y,z,0]);
     for(const [dx,dy,dz] of dirs){const nx=x+dx,ny=y+dy,nz=z+dz;if(ny<0||ny>=H)continue;const k=nx+','+ny+','+nz;if(seen.has(k))continue;seen.add(k);if(isWaterBlock(get(nx,ny,nz)))q.push([nx,ny,nz])}}
@@ -3343,7 +3345,7 @@ function onlineBlockKey(x,y,z){return `${x}_${y}_${z}`}
 function onlineBlockPosition(key){const m=/^(-?\d+)_(-?\d+)_(-?\d+)$/.exec(String(key));return m?m.slice(1).map(Number):null}
 function onlineApplyBlock(x,y,z,id){
   if(!Number.isSafeInteger(x)||!Number.isInteger(y)||!Number.isSafeInteger(z)||y<0||y>=H||!Number.isInteger(id)||id<0||id>65535)return;
-  const a=x>>4,b=z>>4,c=chunkAt(a,b),li=(x&15)+(z&15)*16+y*256;c.d[li]=id;if(id&&y>c.top)c.top=y;
+  const a=x>>4,b=z>>4,c=chunkAt(a,b),li=(x&15)+(z&15)*16+y*256;if(isWaterBlock(c.d[li])&&!isWaterBlock(id)&&pondAt(x,y,z))return;c.d[li]=id;if(id&&y>c.top)c.top=y;
   const k=ck(a,b);let m=ed.get(k);if(!m)ed.set(k,m=new Map());m.set(li,id);dirty=true;
   const rebuild=new Set([a+','+b]);if((x&15)===0)rebuild.add((a-1)+','+b);if((x&15)===15)rebuild.add((a+1)+','+b);if((z&15)===0)rebuild.add(a+','+(b-1));if((z&15)===15)rebuild.add(a+','+(b+1));
   for(const q of rebuild){const [cx,cz]=q.split(',').map(Number);if(meshes.has(ck(cx,cz)))build(cx,cz)}
