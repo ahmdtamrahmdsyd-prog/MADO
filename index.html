@@ -2944,7 +2944,7 @@ function useTool(it,h){const g=get(h.x,h.y,h.z),up=get(h.x,h.y+1,h.z);
 if(it==60){if((g==1||g==2)&&(!up||isPlant(up))){setBlock(h.x,h.y,h.z,37);playSound('place')}}
 else if(it==68){if(g==1&&(!up||isPlant(up))){setBlock(h.x,h.y,h.z,101);playSound('place')}}
 else if(it==61){if(isLiquidBlock(g)){setBlock(h.x,h.y,h.z,0);HOT[slot]=isWaterBlock(g)?62:63;drawBars();playSound('place')}}
-else if(it==62||it==63){const x=h.x+h.nx,y=h.y+h.ny,z=h.z+h.nz,g0=get(x,y,z);if(!g0||isPlant(g0)||it==62&&isWaterBlock(g0)){setBlock(x,y,z,it==62?9:11);HOT[slot]=61;drawBars();playSound('place')}else if(isLiquidBlock(g0)&&isWaterBlock(g0)!==(it==62)){setBlock(x,y,z,g0===(isWaterBlock(g0)?9:11)?25:8);HOT[slot]=61;drawBars();playSound('place')}}
+else if(it==62||it==63){const x=h.x+h.nx,y=h.y+h.ny,z=h.z+h.nz,g0=get(x,y,z);if(!g0||isPlant(g0)||it==62&&isWaterBlock(g0)){setBlock(x,y,z,it==62?9:11);if(it==62&&get(x,y,z)===9)ecWaterFill(x,y,z);HOT[slot]=61;drawBars();playSound('place')}else if(isLiquidBlock(g0)&&isWaterBlock(g0)!==(it==62)){setBlock(x,y,z,g0===(isWaterBlock(g0)?9:11)?25:8);HOT[slot]=61;drawBars();playSound('place')}}
 else if(it===FIRE_REMOVER_ID){removeFireConnected(h)}
 else if(it==64){if(g==36)explode(h.x,h.y,h.z)}
 else if(it==65){if(g==43)growTree(h.x,h.y,h.z);else if(g==44){setBlock(h.x,h.y,h.z,45);playSound('place')}
@@ -2954,6 +2954,15 @@ else if(TOOL_META[it]){const family=TOOL_META[it].family;if(family===3&&(g==1||g
 const firedArrows=[];let bowLastFired=0;
 function fireArrow(){if(!HOT.includes(ARROW_ID)){toast('ضع سهمًا في إحدى خانات الشريط لاستخدام القوس');return}const now=performance.now();if(now-bowLastFired<360)return;bowLastFired=now;const dir=new THREE.Vector3();cam.getWorldDirection(dir);const group=new THREE.Group(),shaft=new THREE.Mesh(arrowShaftGeo,arrowWoodMat),tip=new THREE.Mesh(arrowHeadGeo,arrowMetalMat);shaft.position.y=.36;tip.position.y=.82;group.add(shaft,tip);group.position.copy(cam.position).addScaledVector(dir,.62);group.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir);scene.add(group);firedArrows.push({root:group,velocity:dir.clone().multiplyScalar(22),life:0,stuck:false});if(firedArrows.length>32){const old=firedArrows.shift();scene.remove(old.root)}playSound('place')}
 function updateFiredArrows(dt){for(let i=firedArrows.length-1;i>=0;i--){const a=firedArrows[i];a.life+=dt;if(a.life>18){scene.remove(a.root);firedArrows.splice(i,1);continue}if(a.stuck)continue;a.velocity.y-=9.8*dt;const next=a.root.position.clone().addScaledVector(a.velocity,dt);if(solid(next.x,next.y,next.z)){a.stuck=true;continue}a.root.position.copy(next);a.root.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),a.velocity.clone().normalize())}}
+function ecWaterFill(x0,y0,z0){try{
+ var CAP=500,R=24,seen=new Set([x0+','+y0+','+z0]),q=[[x0,y0,z0]],out=[],i=0;
+ while(i<q.length){if(q.length>CAP)return;var c=q[i++],x=c[0],y=c[1],z=c[2],nb=[[x,y-1,z],[x+1,y,z],[x-1,y,z],[x,y,z+1],[x,y,z-1]];
+  for(var t=0;t<5;t++){var nx=nb[t][0],ny=nb[t][1],nz=nb[t][2];if(ny<1)continue;if(Math.abs(nx-x0)>R||Math.abs(nz-z0)>R)return;
+   var kk=nx+','+ny+','+nz;if(seen.has(kk))continue;var id=get(nx,ny,nz);
+   if(id===9){seen.add(kk);q.push([nx,ny,nz])}
+   else if(!id||isPlant(id)||(isWaterBlock(id)&&id!==9)){seen.add(kk);q.push([nx,ny,nz]);out.push([nx,ny,nz,9])}}}
+ if(!out.length)return;var j=0;(function step(){var b=out.slice(j,j+60);j+=60;if(b.length){window.__ecNoPondToast=1;try{bulk(b,true)}finally{window.__ecNoPondToast=0}}if(j<out.length)setTimeout(step,70);else scheduleBlockSave()})()
+}catch(e){}}
 function drainWater(h){
   if(!isWaterBlock(get(h.x,h.y,h.z))){toast('وجّه الأداة إلى الماء');playSound('click');return}
   if(pondAt(h.x,h.y,h.z)){toast('ممنوع');playSound('click');return}
