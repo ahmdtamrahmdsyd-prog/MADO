@@ -1,7 +1,7 @@
 /* Anime VRM character: extra free selectable look. Blocky avatars untouched. */
 (function(){
   if(window.__ecVrmChar)return;window.__ecVrmChar=1;
-  var VURL='HairSample_Male_small.vrm';
+  var VURL='2-HairSample_Male_small.vrm';
   var CDN='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/';
   var VCDN='https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@0.6.11/lib/three-vrm.min.js';
   var S={buf:null,libs:0,inst:0,off:false,ready:false,err:''};
