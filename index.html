@@ -8627,6 +8627,8 @@ function openWin(){if(win||!ses())return;var a=ses();
 function pkeyFromAcc(acc){return Promise.resolve(acc&&acc._pk||'')}
 /* ---------- gate (signup / login) ---------- */
 var st,ov,gated=false,blk=function(e){if(gated){var t=e.target;if(ov&&t&&ov.contains(t))return;e.stopImmediatePropagation();e.preventDefault&&e.preventDefault()}};
+var ecKicked=false;function ecKick(){if(ecKicked)return;ecKicked=true;try{stopSync()}catch(e){}try{clearSes()}catch(e){}try{localStorage.setItem('ecDelMsg','1')}catch(e){}location.reload()}
+function ecDelCheck(){try{var a=ses();if(!a||ecKicked)return;ukey(a.u).then(function(k){return api('accounts/'+k+'/del')}).then(function(v){if(v)ecKick()}).catch(function(){})}catch(e){}}
 function dismissGate(){gated=false;setTimeout(ecNagCheck,3500);if(ov){ov.style.opacity='0';setTimeout(function(){if(ov&&ov.parentNode)ov.parentNode.removeChild(ov);ov=null},600)}mountCircle();startSync()}
 function enterAccount(acc,uk,isNew){
  setSes(acc.u);
@@ -8668,7 +8670,7 @@ function buildGate(){
   if(mode==='up'){
    var uk,pk,ph;
    ukey(u).then(function(k){uk=k;return getAcc(uk)}).then(function(ex){
-    if(ex){say('اليوزر ده مستخدم','err');busy(false);throw {stop:true}}
+    if(ex){say(ex.del?'الحساب ده اتحذف':'اليوزر ده مستخدم','err');busy(false);throw {stop:true}}
     return pkey(p)}).then(function(k){pk=k;return api('passIdx/'+pk)}).then(function(owner){
     if(owner){say('كلمة المرور دي مستخدمة','err');busy(false);throw {stop:true}}
     return sha('earthcraft-pass-v1:'+p)}).then(function(h){ph=h;
@@ -8688,6 +8690,7 @@ function buildGate(){
     if(!acc){say('الحساب ده مش موجود','err');busy(false);throw {stop:true}}
     return sha('earthcraft-pass-v1:'+p).then(function(ph){
      if(acc.ph!==ph){say('كلمة المرور غلط','err');busy(false);throw {stop:true}}
+     if(acc.del){say('الحساب ده اتحذف','err');busy(false);throw {stop:true}}
      say('تم تسجيل الدخول','ok');ecSessPw=p;
      return enterAccount(acc,uk2,false)})}).catch(function(e){
     if(e&&e.stop)return;
@@ -8695,6 +8698,7 @@ function buildGate(){
   }});
  P.addEventListener('keydown',function(e){if(e.key==='Enter'){e.stopPropagation();go.click()}});
  try{var eye=ov.querySelector('#ecEye');eye.addEventListener('click',function(){var sh=P.type==='password';P.type=sh?'text':'password';eye.classList.toggle('on',sh);eye.setAttribute('aria-label',sh?'إخفاء كلمة المرور':'إظهار كلمة المرور')});U.addEventListener('keydown',function(e){if(e.key==='Enter'){e.stopPropagation();e.preventDefault();P.focus()}});U.addEventListener('input',function(){U.classList.remove('bad')});P.addEventListener('input',function(){P.classList.remove('bad')})}catch(e){}
+ try{if(localStorage.getItem('ecDelMsg')){localStorage.removeItem('ecDelMsg');say('تم حذف حسابك','err')}}catch(e){}
 }
 
 /* ---------- email: link + recover ---------- */
@@ -8780,7 +8784,7 @@ function ecNagCheck(){try{
 /* ---------- boot ---------- */
 window.__ecAcct={user:function(){var a=ses();return a?a.u:null},pushSave:function(){return pushSave(true)},logout:function(){stopSync();clearSes();location.reload()}};
 window.__ecGoogleUser=function(){return null};
-if(ses()){mountCircle();startSync();try{var pa=ses();ukey(pa.u).then(function(k){return getAcc(k)}).then(function(acc){if(acc)localStorage.setItem('ecEm:'+pa.u,JSON.stringify({v:acc.emv?1:0,m:acc.emm||''}))}).catch(function(){})}catch(e){}setTimeout(ecNagCheck,4000)}else{buildGate()}
+if(ses()){mountCircle();startSync();ecDelCheck();setInterval(ecDelCheck,8000);try{var pa=ses();ukey(pa.u).then(function(k){return getAcc(k)}).then(function(acc){if(acc)localStorage.setItem('ecEm:'+pa.u,JSON.stringify({v:acc.emv?1:0,m:acc.emm||''}))}).catch(function(){})}catch(e){}setTimeout(ecNagCheck,4000)}else{buildGate()}
 })();
 </script>
 <script>
