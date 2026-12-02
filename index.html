@@ -8597,7 +8597,12 @@ function openWin(){if(win||!ses())return;var a=ses();
     if(newUk!==oldUk){return api('accountSaves/'+oldUk).then(function(sv){if(sv)return api('accountSaves/'+newUk,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(sv)}).then(function(){return api('accountSaves/'+oldUk,{method:'DELETE'})})})}
    }).then(function(){if(acc&&acc.photo)phSet(nu,acc.photo);setSes(nu);un.textContent=nu;refreshAv(acc&&acc.photo||'');form.innerHTML='';say('تم الحفظ')}).catch(function(e){if(e&&e.done){say('ده نفس اليوزر بتاعك.',1)}else if(e&&e.msg){say(e.msg,1)}else if(e&&e.code===412){say('اليوزر ده مستخدم',1)}else{say('مشكلة في الاتصال. حاول تاني.',1)}})})})});
  win.querySelector('#ecWMail').addEventListener('click',function(){ecMailOpen({})});try{var m1=win.querySelector('#ecWMail'),m2=m1.cloneNode(true);m2.id='ecWMail2';m2.style.display='none';var t2=m2.querySelector('#ecWMailTx');t2.id='ecWMailTx2';t2.textContent='تغيير البريد الإلكتروني';m1.parentNode.insertBefore(m2,m1.nextSibling);m2.addEventListener('click',function(){ecMailOpen({change:1})})}catch(e){}
- try{ukey(a.u).then(function(k){return getAcc(k)}).then(function(acc){if(acc&&acc.emv){var t=win&&win.querySelector('#ecWMailTx');if(t)t.textContent='البريد: '+(acc.emm||'مربوط');var m2=win&&win.querySelector('#ecWMail2');if(m2)m2.style.display=''}})}catch(e){}
+ try{var ck='ecEm:'+a.u;
+ var rd=function(){try{return JSON.parse(localStorage.getItem(ck))}catch(e){return null}};
+ var show=function(s){var r1=win&&win.querySelector('#ecWMail'),r2=win&&win.querySelector('#ecWMail2'),t=win&&win.querySelector('#ecWMailTx');if(!r1||!t)return;r1.style.visibility='';if(s&&s.v){t.textContent='البريد: '+(s.m||'مربوط');if(r2)r2.style.display=''}else{t.textContent='ربط البريد الإلكتروني';if(r2)r2.style.display='none'}};
+ var c0=rd();if(c0)show(c0);else{var h1=win.querySelector('#ecWMail');if(h1)h1.style.visibility='hidden'}
+ var ref=function(){ukey(a.u).then(function(k){return getAcc(k)}).then(function(acc){var s={v:acc&&acc.emv?1:0,m:acc&&acc.emm||''};if(acc){try{localStorage.setItem(ck,JSON.stringify(s))}catch(e){}}show(s)}).catch(function(){show(rd()||{v:0})})};
+ window.__ecEmRef=ref;ref()}catch(e){}
  win.querySelector('#ecWPass').addEventListener('click',function(){
   form.innerHTML='<div class="row2"><input id="ecFIn" type="password" maxlength="40" placeholder="كلمة مرور جديدة" dir="ltr"><button id="ecFOk">تأكيد</button></div>';
   var inp=form.querySelector('#ecFIn');inp.focus();
@@ -8692,7 +8697,7 @@ function ecMailOpen(o){
  o=o||{};if(document.getElementById('ecMail'))return;var u0=(o.u||(ses()&&ses().u)||''),pw0=o.pw||ecSessPw||'';mCss();
  var host=(gated&&ov)?ov:document.body,bx=document.createElement('div');bx.id='ecMail';bx.setAttribute('role','dialog');bx.setAttribute('aria-modal','true');
  var mode=o.mode||'link';
- function close(){if(bx.parentNode)bx.parentNode.removeChild(bx)}
+ function close(){if(bx.parentNode)bx.parentNode.removeChild(bx);try{setTimeout(function(){if(window.__ecEmRef)window.__ecEmRef()},500)}catch(e){}}
  function card(h){bx.innerHTML='<div class="mc">'+h+'</div>';return bx.querySelector('.mc')}
  function stat(t,ok){var e=bx.querySelector('.ms');if(e){e.textContent=t||'';e.className='ms'+(ok?' ok':'')}}
  function lock(b){[].forEach.call(bx.querySelectorAll('button,input'),function(x){x.disabled=b})}
@@ -8743,19 +8748,21 @@ function ecMailOpen(o){
 function ecNagCheck(){try{
  var a=ses();if(!a||gated||document.getElementById('ecMail'))return;
  var last=+localStorage.getItem('ecEmNag')||0;if(Date.now()-last<3*864e5)return;
- ukey(a.u).then(function(uk){return getAcc(uk)}).then(function(acc){if(!acc||acc.emv)return;if(gated||document.getElementById('ecMail')||document.getElementById('ecAcctWin'))return;ecMailOpen({nag:1})}).catch(function(){})}catch(e){}}
+ ukey(a.u).then(function(uk){return getAcc(uk)}).then(function(acc){try{if(acc)localStorage.setItem('ecEm:'+a.u,JSON.stringify({v:acc.emv?1:0,m:acc.emm||''}))}catch(e){}if(!acc||acc.emv)return;if(gated||document.getElementById('ecMail')||document.getElementById('ecAcctWin'))return;ecMailOpen({nag:1})}).catch(function(){})}catch(e){}}
 /* ---------- back button ---------- */
 (function(){
  var C=['ecMlt','ecWClose','ecCmpClose','ecRateClose','evaClose','gameAnnouncementClose','mapClose','missionClose','tpClose','charactersClose','onlinePanelClose','settingsClose'];
  function vis(e){try{return !!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden'}catch(x){return false}}
  function zi(e){var m=0;try{for(;e&&e.nodeType===1;e=e.parentElement){var v=parseInt(getComputedStyle(e).zIndex,10);if(v>m)m=v}}catch(x){}return m}
  function topLayer(){var best=null,bz=-1;C.forEach(function(id){var e=document.getElementById(id);if(!vis(e))return;var q=zi(e);if(q>bz||(q===bz&&best&&(best.compareDocumentPosition(e)&4))){best=e;bz=q}});return best}
- var armed=false,last=0;
- function arm(){if(armed)return;armed=true;try{history.pushState({ec:1},'')}catch(e){}}
+ var armed=false,last=0,n=0,exiting=false;
+ function push(){try{history.pushState({ec:1},'');n++}catch(e){}}
+ function arm(){if(armed||exiting)return;armed=true;push()}
  ['pointerdown','touchstart','keydown','click'].forEach(function(t){addEventListener(t,arm,{capture:true,passive:true})});
  addEventListener('popstate',function(){
+  if(exiting){if(n>0)n--;return}
   if(!armed)return;
-  try{history.pushState({ec:1},'')}catch(e){}
+  if(n>0)n--;push();
   try{
    var b=topLayer();if(b){b.click();return}
    var pp=document.getElementById('pausePanel');
@@ -8772,7 +8779,7 @@ function ecNagCheck(){try{
   document.body.appendChild(o);
   o.querySelector('#ecExitNo').addEventListener('click',function(){o.remove()});
   o.addEventListener('click',function(e){if(e.target===o)o.remove()});
-  o.querySelector('#ecExitYes').addEventListener('click',function(){armed=false;o.remove();try{history.back()}catch(e){}setTimeout(function(){if(document.visibilityState!=='hidden'){try{history.back()}catch(e){}}setTimeout(function(){try{window.close()}catch(e){}},300)},250)});
+  o.querySelector('#ecExitYes').addEventListener('click',function(){armed=false;exiting=true;o.remove();var k=n;try{if(k>0)history.go(-k)}catch(e){}setTimeout(function(){try{history.back()}catch(e){}setTimeout(function(){try{if(navigator.app&&navigator.app.exitApp)navigator.app.exitApp()}catch(e){}try{window.close()}catch(e){}setTimeout(function(){exiting=false;armed=n>0},400)},350)},350)});
  }
 })();
 
