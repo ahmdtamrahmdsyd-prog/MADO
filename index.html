@@ -8553,7 +8553,7 @@ function snapshot(){var o={};SYNC_KEYS.forEach(function(k){try{var v=localStorag
 function applySnapshot(sv){if(!sv||typeof sv!=='object')return false;var any=false;Object.keys(sv).forEach(function(k){if(SYNC_KEYS.indexOf(k)<0)return;try{var v=String(sv[k]);if(localStorage.getItem(k)!==v){localStorage.setItem(k,v);any=true}}catch(e){}});return any}
 var lastSnap='',saveTimer=null;
 function pushSave(force){var a=ses();if(!a)return Promise.resolve(false);var s;try{s=JSON.stringify(snapshot())}catch(e){return Promise.resolve(false)}if(!force&&s===lastSnap)return Promise.resolve(false);lastSnap=s;return ukey(a.u).then(function(uk){return api('accountSaves/'+uk,{method:'PUT',headers:{'Content-Type':'application/json'},body:s})}).then(function(){return true}).catch(function(e){console.warn('save sync failed',e);return false})}
-function startSync(){stopSync();try{lastSnap=JSON.stringify(snapshot())}catch(e){}saveTimer=setInterval(function(){pushSave(false)},15000);document.addEventListener('visibilitychange',visSync)}
+function startSync(){stopSync();try{lastSnap=JSON.stringify(snapshot())}catch(e){}saveTimer=setInterval(function(){pushSave(false);try{ecDelCheck()}catch(e){}},15000);document.addEventListener('visibilitychange',visSync)}
 function visSync(){if(document.visibilityState==='hidden')pushSave(false)}
 function stopSync(){if(saveTimer){clearInterval(saveTimer);saveTimer=null}document.removeEventListener('visibilitychange',visSync)}
 /* ---------- avatar circle + account window ---------- */
@@ -8628,7 +8628,7 @@ function pkeyFromAcc(acc){return Promise.resolve(acc&&acc._pk||'')}
 /* ---------- gate (signup / login) ---------- */
 var st,ov,gated=false,blk=function(e){if(gated){var t=e.target;if(ov&&t&&ov.contains(t))return;e.stopImmediatePropagation();e.preventDefault&&e.preventDefault()}};
 var ecKicked=false;function ecKick(){if(ecKicked)return;ecKicked=true;try{stopSync()}catch(e){}try{clearSes()}catch(e){}try{localStorage.setItem('ecDelMsg','1')}catch(e){}location.reload()}
-function ecDelCheck(){try{var a=ses();if(!a||ecKicked)return;ukey(a.u).then(function(k){return api('accounts/'+k+'/del')}).then(function(v){if(v)ecKick()}).catch(function(){})}catch(e){}}
+function ecDelCheck(){try{window.__ecDC=(window.__ecDC||0)+1;var a=ses();if(!a||ecKicked)return;ukey(a.u).then(function(k){return api('accounts/'+k+'/del',{cache:'no-store'})}).then(function(v){window.__ecDV=String(v);if(v===true||v==='true'||v===1)ecKick()}).catch(function(e){window.__ecDE=String(e)})}catch(e){window.__ecDE=String(e)}}
 setInterval(ecDelCheck,8000);try{document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')ecDelCheck()})}catch(e){}
 function dismissGate(){gated=false;setTimeout(ecNagCheck,3500);if(ov){ov.style.opacity='0';setTimeout(function(){if(ov&&ov.parentNode)ov.parentNode.removeChild(ov);ov=null},600)}mountCircle();startSync()}
 function enterAccount(acc,uk,isNew){
