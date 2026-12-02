@@ -8697,7 +8697,7 @@ function ecMailOpen(o){
  function lock(b){[].forEach.call(bx.querySelectorAll('button,input'),function(x){x.disabled=b})}
  function later(){if(mode==='link'){try{localStorage.setItem('ecEmNag',String(Date.now()))}catch(e){}}close()}
  function stepEmail(){
-  var nag=o.nag?'ده اختياري. لكن لو نسيت كلمة المرور مش هتقدر تسترجع حسابك من غير بريد مربوط بيه.':'اربط بريدك عشان تقدر تسترجع حسابك لو نسيت كلمة المرور. هنبعتلك كود تأكيد.';
+  var nag=o.nag?'ده اختياري. لكن لو نسيت كلمة المرور مش هتقدر تسترجع حسابك من غير بريد مربوط بيه.':'اربط بريدك عشان تقدر تسترجع حسابك لو نسيت كلمة المرور. هنستخدمه بس لإرسال كود الاسترجاع، وده اختياري. بعد ما تكتبه هيوصلك كود تأكيد على البريد.';
   var c=card('<div class="mt">'+(o.nag?'أضف بريدك الإلكتروني':'ربط البريد الإلكتروني')+'</div><p class="mp">'+nag+'</p><label for="ecMe">البريد الإلكتروني</label><input id="ecMe" type="email" maxlength="100" autocomplete="email" placeholder="name@example.com" autocapitalize="none" spellcheck="false">'+(pw0?'':'<label for="ecMpw">كلمة المرور الحالية</label><input id="ecMpw" type="password" maxlength="80" autocomplete="current-password">')+'<div class="ms" role="status"></div><button class="mb" id="ecMgo" type="button">إرسال الكود</button><button class="ml" id="ecMlt" type="button">لاحقًا</button>');
   var E=c.querySelector('#ecMe'),W=c.querySelector('#ecMpw');if(o.email)E.value=o.email;
   c.querySelector('#ecMlt').addEventListener('click',later);
