@@ -2439,9 +2439,9 @@ function updateChunks(budget){
     for(const k of [...chunks.keys()])if(Math.abs(ckA(k)-a)>RD+4||Math.abs(ckB(k)-b)>RD+4){chunks.delete(k);cck=-1}}
   const t0=performance.now();let builtChunk=false;
   while(need.length){if(builtChunk&&budget<40)break;const q=need.pop();build(q[0],q[1]);builtChunk=true;if(performance.now()-t0>budget)break}}
-const pendingChunkRebuilds=new Set();let chunkRebuildFrame=0,chunkRebuildTimer=0;
-function queueChunkRebuild(a,b){const k=ck(a,b);if(meshes.has(k))pendingChunkRebuilds.add(k);if(!chunkRebuildFrame&&!chunkRebuildTimer&&pendingChunkRebuilds.size)chunkRebuildTimer=setTimeout(()=>{chunkRebuildTimer=0;chunkRebuildFrame=requestAnimationFrame(flushChunkRebuilds)},45)}
-function flushChunkRebuilds(){chunkRebuildFrame=0;const k=pendingChunkRebuilds.values().next().value;if(k!==undefined){pendingChunkRebuilds.delete(k);if(meshes.has(k))build(ckA(k),ckB(k))}if(pendingChunkRebuilds.size&&!chunkRebuildFrame&&!chunkRebuildTimer)chunkRebuildFrame=requestAnimationFrame(flushChunkRebuilds)}
+const pendingChunkRebuilds=new Set(),priorityChunkRebuilds=new Set();let chunkRebuildFrame=0,chunkRebuildTimer=0;
+function queueChunkRebuild(a,b,prio){const k=ck(a,b);if(meshes.has(k))(prio?priorityChunkRebuilds:pendingChunkRebuilds).add(k);if(!chunkRebuildFrame&&!chunkRebuildTimer&&(pendingChunkRebuilds.size||priorityChunkRebuilds.size))chunkRebuildTimer=setTimeout(()=>{chunkRebuildTimer=0;chunkRebuildFrame=requestAnimationFrame(flushChunkRebuilds)},45)}
+function flushChunkRebuilds(){chunkRebuildFrame=0;const src=priorityChunkRebuilds.size?priorityChunkRebuilds:pendingChunkRebuilds,k=src.values().next().value;if(k!==undefined){src.delete(k);if(meshes.has(k))build(ckA(k),ckB(k))}if((pendingChunkRebuilds.size||priorityChunkRebuilds.size)&&!chunkRebuildFrame&&!chunkRebuildTimer)chunkRebuildFrame=requestAnimationFrame(flushChunkRebuilds)}
 let blockSaveTimer=0;
 function scheduleBlockSave(){lastEditAt=performance.now();clearTimeout(blockSaveTimer);blockSaveTimer=setTimeout(()=>{blockSaveTimer=0;(window.requestIdleCallback||function(f){setTimeout(f,0)})(()=>saveWorld(),{timeout:2000})},3200)}
 function bulk(L,deferSave=false){const rb=new Set();
@@ -2450,7 +2450,7 @@ const k=ck(a,b);let m=ed.get(k);if(!m)ed.set(k,m=new Map());m.set(li,id);
 rb.add(a+','+b);if((x&15)==0)rb.add((a-1)+','+b);if((x&15)==15)rb.add((a+1)+','+b);if((z&15)==0)rb.add(a+','+(b-1));if((z&15)==15)rb.add(a+','+(b+1));
 	if(isLiquidBlock(id))enqueueFluid(x,y,z);else if(id===0||isLiquidBlock(previousId))for(const [dx,dy,dz]of[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]])enqueueFluid(x+dx,y+dy,z+dz);
 	if(!isPlant(id)&&isPlant(get(x,y+1,z)))L.push([x,y+1,z,0])}
-dirty=true;lastEditAt=performance.now();onlinePublishBlocks(L);if(!deferSave)scheduleBlockSave();for(const q of rb){const [a,b]=q.split(',').map(Number);queueChunkRebuild(a,b)}}
+dirty=true;lastEditAt=performance.now();onlinePublishBlocks(L);if(!deferSave)scheduleBlockSave();for(const q of rb){const [a,b]=q.split(',').map(Number);queueChunkRebuild(a,b,!deferSave)}}
 const setBlock=(x,y,z,id)=>bulk([[x,y,z,id]]);
 function updateBlockFluids(dt){
  fluidClock+=dt;
@@ -3346,7 +3346,7 @@ document.addEventListener('click',async e=>{
 function ecAcctName(){try{var s=JSON.parse(localStorage.getItem('earthCraftAccount')||'null');return s&&s.u?String(s.u).trim().slice(0,18):''}catch(e){return''}}
 function onlineName(){var an=ecAcctName();if(an)return an;try{return String(localStorage.getItem('earthCraftPlayerName')||'').trim().slice(0,18)}catch(e){return''}}
 function showOnlineNameModal(){const input=document.getElementById('onlineNameInput');input.value=onlinePlayerName||'';document.getElementById('onlineNameModal').style.display='flex';setTimeout(()=>input.focus(),80)}
-function confirmOnlineName(){const input=document.getElementById('onlineNameInput'),name=input.value.trim().replace(/\s+/g,' ');if(name.length<2){input.setCustomValidity('اكتب اسمًا من حرفين على الأقل');input.reportValidity();return}input.setCustomValidity('');onlinePlayerName=name.slice(0,18);try{localStorage.setItem('earthCraftPlayerName',onlinePlayerName)}catch(e){}if(onlinePlayerRef)onlinePlayerRef.update({name:onlinePlayerName});onlineNeedName=false;document.getElementById('onlineNameModal').style.display='none';if(onlineJoinLoading){onlineJoinLoading=false;beginWorldEntry(5000)}else start()}
+function confirmOnlineName(){const input=document.getElementById('onlineNameInput'),name=input.value.trim().replace(/\s+/g,' ');if(name.length<2){input.setCustomValidity('اكتب اسمًا من حرفين على الأقل');input.reportValidity();return}input.setCustomValidity('');onlinePlayerName=name.slice(0,18);try{localStorage.setItem('earthCraftPlayerName',onlinePlayerName)}catch(e){}if(onlinePlayerRef)onlinePlayerRef.update({name:onlinePlayerName});onlineNeedName=false;document.getElementById('onlineNameModal').style.display='none';if(onlineJoinLoading){onlineJoinLoading=false;beginWorldEntry(4000,true)}else start()}
 function onlineUpdateCount(){const el=document.getElementById('onlineCount');if(el)el.textContent='👥 '+(onlineRemotePlayers.size+1)}
 function onlineHideCount(){const el=document.getElementById('onlineCount');if(el)el.style.display='none'}
 function rememberOfflineWorld(){if(offlineRuntimeBackup!==null)return;try{saveWorld(true)}catch(e){console.warn('Local save skipped before online join:',e)}offlineRuntimeBackup={decorations:decorData(),blocks:onlineBlocksArray(),clock:worldClock,player:{x:pl.x,y:pl.y,z:pl.z,yaw:pl.yaw,pitch:pl.pitch,fly:pl.fly}};try{onlineOfflineBackup=localStorage.getItem(SAVE_KEY)}catch(e){onlineOfflineBackup=null}}
@@ -3930,7 +3930,7 @@ async function enterOnlineWorld(code,creating=false){
     document.getElementById('onlineHud').style.display='block';document.getElementById('voiceBtn').style.display='block';requestAnimationFrame(positionOnlineMic);document.getElementById('onlineHudText').textContent='أونلاين · '+code;
     onlineMessage('تم الاتصال بالعالم — استعادة موقعك وجارٍ تحميل المباني في الخلفية');
     if(creating){document.getElementById('onlineCodeLarge').textContent=code;document.getElementById('onlineCodeModal').style.display='flex'}
-    else{onlineJoinLoading=true;if(onlineNeedName)showOnlineNameModal();else{onlineJoinLoading=false;beginWorldEntry(5000)}}
+    else{onlineJoinLoading=true;if(onlineNeedName)showOnlineNameModal();else{onlineJoinLoading=false;beginWorldEntry(4000,true)}}
   }catch(e){
     console.warn('Online world connection failed; keeping the local scene active:',e);
     if(onlineWorldCode===code){
@@ -3979,19 +3979,27 @@ document.getElementById('onlineNameConfirm').addEventListener('click',confirmOnl
 document.getElementById('onlineNameInput').addEventListener('keydown',e=>{if(e.key==='Enter')confirmOnlineName()});
 document.getElementById('onlineCopyBtn').addEventListener('click',async()=>{const code=document.getElementById('onlineCodeLarge').textContent;try{await navigator.clipboard.writeText(code);onlineMessage('تم نسخ الكود: '+code);document.getElementById('onlineCopyBtn').textContent='تم النسخ ✓'}catch(e){onlineMessage('الكود هو: '+code)}});
 let worldEntryBusy=false;
-function beginWorldEntry(ms){
+function beginWorldEntry(ms,waitSync){
   if(worldEntryBusy)return;worldEntryBusy=true;
   const screen=document.getElementById('worldLoadingScreen'),fill=document.getElementById('entryProgressFill'),label=document.getElementById('entryProgressText'),message=document.getElementById('entryMessage'),progress=document.getElementById('entryProgress');
   start();screen.classList.remove('fade-out');screen.classList.add('active');screen.setAttribute('aria-hidden','false');
   fill.style.width='0%';label.textContent='0%';progress.setAttribute('aria-valuenow','0');
   const phases=['جارٍ تجهيز نقطة البداية...','جارٍ بناء تضاريس العالم...','تحميل تفاصيل البيئة والشخصية...','تجهيز العالم للدخول...','أوشكنا على البدء...'];
-  const started=performance.now(),duration=ms||2550;setTimeout(()=>{try{if(!screen.classList.contains('active'))return;message.textContent='أهلًا بك في عالمك!';screen.classList.add('fade-out');setTimeout(()=>{screen.classList.remove('active','fade-out');screen.setAttribute('aria-hidden','true');worldEntryBusy=false},520)}catch(e){}},duration+400);
+  const started=performance.now(),duration=ms||2550,maxWait=waitSync?20000:0;
+  let finished=false;
+  const finish=()=>{if(finished)return;finished=true;message.textContent='أهلًا بك في عالمك!';screen.classList.add('fade-out');setTimeout(()=>{screen.classList.remove('active','fade-out');screen.setAttribute('aria-hidden','true');worldEntryBusy=false},520)};
+  const syncBusy=()=>{try{return waitSync&&!window.__ecInitialSyncDone||waitSync&&(onlineEditQueue.size>0||pendingChunkRebuilds.size>0||priorityChunkRebuilds.size>0)}catch(e){return false}};
+  setTimeout(()=>{try{if(screen.classList.contains('active'))finish()}catch(e){}},Math.max(duration+400,maxWait));
   function update(now){
-    const elapsed=now-started,p=Math.max(0,Math.min(1,elapsed/duration)),pct=Math.round(p*100),phase=Math.min(phases.length-1,Math.floor(p*phases.length));
+    if(finished||!screen.classList.contains('active'))return;
+    const elapsed=now-started,p=Math.max(0,Math.min(1,elapsed/duration));
+    if(p>=1){
+      if(syncBusy()&&elapsed<maxWait){fill.style.width='99%';label.textContent='99%';progress.setAttribute('aria-valuenow','99');message.textContent='تجهيز مباني اللاعبين...';requestAnimationFrame(update);return}
+      finish();return;
+    }
+    const pct=Math.round(p*100),phase=Math.min(phases.length-1,Math.floor(p*phases.length));
     fill.style.width=pct+'%';label.textContent=pct+'%';progress.setAttribute('aria-valuenow',String(pct));message.textContent=phases[phase];
-    if(p<1){requestAnimationFrame(update);return}
-    message.textContent='أهلًا بك في عالمك!';screen.classList.add('fade-out');
-    setTimeout(()=>{screen.classList.remove('active','fade-out');screen.setAttribute('aria-hidden','true');worldEntryBusy=false},520);
+    requestAnimationFrame(update);
   }
   requestAnimationFrame(update);
 }
@@ -5300,12 +5308,11 @@ async function ecLoadWorld(ref,code){
  const btn=document.getElementById('joinOnlineBtn');btn.disabled=true;
  try{
   onlineMessage('⏳ جاري تحميل المباني... استنى');
-  const cached=await ecRead(code),r=ref.child('edits'),noop=()=>{};
-  if(ecKeep)ecKeep.r.off('value',ecKeep.f);
-  r.on('value',noop);ecKeep={r,f:noop};
+  const cached=await ecRead(code),r=ref.child('edits');
+  if(ecKeep){ecKeep.r.off('value',ecKeep.f);ecKeep=null}
   let data;
   try{const snap=await Promise.race([r.once('value'),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),Object.keys(cached).length?20000:90000))]);data=snap.val()||{}}
-  catch(e){if(!Object.keys(cached).length){r.off('value',noop);ecKeep=null;throw new Error('المباني ما اتحملتش، اتأكد من النت وحاول تاني')}data=cached}
+  catch(e){if(!Object.keys(cached).length)throw new Error('المباني ما اتحملتش، اتأكد من النت وحاول تاني');data=cached}
   Object.assign(data,ecPending(code));
   onlineApplyBlocks([]);ecC={code,data};
   for(const key in data){const p=onlineBlockPosition(key);if(!p||p[1]<0||p[1]>=H)continue;const [x,y,z]=p,k=ck(x>>4,z>>4);let m=ed.get(k);if(!m)ed.set(k,m=new Map());m.set((x&15)+(z&15)*16+y*256,Number(data[key]))}
@@ -5319,10 +5326,11 @@ const ecOldQueue=onlineQueueBlockSnapshot;
 onlineQueueBlockSnapshot=function(s){if(ecC.code===onlineWorldCode){const v=Number(s.val());if(ecC.data[s.key]!==v){ecC.data[s.key]=v;(ecC.delta||(ecC.delta={}))[s.key]=v;ecLater()}}const q=onlineBlockPosition(s.key);if(q){const [x,y,z]=q,m=ed.get(ck(x>>4,z>>4));if(m&&m.get((x&15)+(z&15)*16+y*256)===Number(s.val())){onlineEditQueue.delete(s.key);return}}ecOldQueue(s)};
 const ecOldWatch=onlineWatchBlocks;
 onlineWatchBlocks=function(){
+ window.__ecInitialSyncDone=false;
  const code=onlineWorldCode;if(ecC.code!==code)ecC={code,data:{}};
  ecOldWatch();if(ecKeep){ecKeep.r.off('value',ecKeep.f);ecKeep=null}const ref=onlineBlocksRef;if(!ref)return;
  const p=ecPending(code);if(Object.keys(p).length)ecSend(ref,code,p);
- ref.once('value').then(()=>{const done=()=>{if(ref!==onlineBlocksRef)return;if(onlineEditQueue.size){setTimeout(done,100);return}for(const k of meshes.keys())queueChunkRebuild(ckA(k),ckB(k));ecWrite();toast('✅ مباني العالم اتحملت')};done()}).catch(e=>console.warn('world load failed',e))};
+ ref.once('value').then(()=>{const done=()=>{if(ref!==onlineBlocksRef)return;if(onlineEditQueue.size){setTimeout(done,100);return}window.__ecInitialSyncDone=true;ecWrite();toast('✅ مباني العالم اتحملت')};done()}).catch(e=>{window.__ecInitialSyncDone=true;console.warn('world load failed',e)})};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&ecTimer)ecWrite()});
 const houseLoopOriginal=loop;
 
