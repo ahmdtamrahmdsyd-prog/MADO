@@ -8771,7 +8771,7 @@ function ecNagCheck(){try{
   document.body.appendChild(o);
   o.querySelector('#ecExitNo').addEventListener('click',function(){o.remove()});
   o.addEventListener('click',function(e){if(e.target===o)o.remove()});
-  o.querySelector('#ecExitYes').addEventListener('click',function(){armed=false;o.remove();try{history.go(-2)}catch(e){}setTimeout(function(){try{window.close()}catch(e){}},350)});
+  o.querySelector('#ecExitYes').addEventListener('click',function(){armed=false;o.remove();try{history.back()}catch(e){}setTimeout(function(){if(document.visibilityState!=='hidden'){try{history.back()}catch(e){}}setTimeout(function(){try{window.close()}catch(e){}},300)},250)});
  }
 })();
 
