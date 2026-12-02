@@ -1,19 +1,19 @@
 /* Anime VRM character: extra free selectable look. Blocky avatars untouched. */
 (function(){
   if(window.__ecVrmChar)return;window.__ecVrmChar=1;
-  var VURL='2-HairSample_Male_small.vrm';
-  var CDN='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/';
-  var VCDN='https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@0.6.11/lib/three-vrm.min.js';
+  var VURL='HairSample_Male_small.vrm';
+  var GL='1-GLTFLoader.js';
+  var VJ='2-three-vrm.min.js';
   var S={buf:null,libs:0,inst:0,off:false,ready:false,err:''};
-  try{if(localStorage.getItem('ecVrmOff')==='1')S.off=true}catch(e){}
+  try{localStorage.removeItem('ecVrmOff')}catch(e){}
   function weakDevice(){try{var c=navigator.hardwareConcurrency||4,m=navigator.deviceMemory||4;return (c<=2)||(m<=2)}catch(e){return false}}
-  function log(m){S.err=String(m);try{window.__ecVrmErr=String(m)}catch(e){}}
+  function log(m){S.err=String(m);try{window.__ecVrmErr=String(m)}catch(e){}try{if(S.tries=(S.tries||0)+1,S.tries===1)setTimeout(function(){try{if(!S.ready&&window.toast)window.toast('موديل الأنمي مش راضي يحمل — رجعت للشكل العادي')}catch(e){}},9000)}catch(e){}}
   function script(src,cb){var s=document.createElement('script');s.src=src;s.async=false;s.onload=function(){cb(null)};s.onerror=function(){cb(new Error('cdn '+src))};document.head.appendChild(s)}
   function ensureLibs(cb){
     if(S.libs>=2)return cb(null);
     if(typeof THREE==='undefined')return cb(new Error('no three'));
-    if(typeof THREE.GLTFLoader!=='function'){script(CDN+'loaders/GLTFLoader.js',function(e){if(e)return cb(e);ensureLibs(cb)});return}
-    if(typeof THREE_VRM==='undefined'||!THREE_VRM.VRM){script(VCDN,function(e){if(e)return cb(e);S.libs=2;cb(null)});return}
+    if(typeof THREE.GLTFLoader!=='function'){script(GL,function(e){if(e)return cb(e);ensureLibs(cb)});return}
+    if(typeof THREE_VRM==='undefined'||!THREE_VRM.VRM){script(VJ,function(e){if(e)return cb(e);S.libs=2;cb(null)});return}
     S.libs=2;cb(null);
   }
   function fetchBuf(cb){
@@ -42,7 +42,7 @@
   function bind(p){
     if(!p||!p.group||p.vrmRig||p.vrmTried)return;
     p.vrmTried=true;
-    if(S.off||weakDevice())return;
+    if(S.off)return;
     p.group.userData.ecVrmPending=1;
     ensureLibs(function(e){
       if(e){log(e);return}
@@ -66,7 +66,8 @@
   function isChildOf(o,root){var n=o;while(n){if(n===root)return true;n=n.parent}return false}
   function attach(p,gltf,vrm){
     var g=p.group,sc=gltf.scene;
-    if(!g||!g.parent)return;
+    if(!g)return;
+    if(!g.parent){p.__ecPend={gltf:gltf,vrm:vrm};retryAttach(p);return}
     var box=new THREE.Box3(),tmp=new THREE.Box3(),haveB=false;
     g.traverse(function(o){
       if(!o.isMesh||!o.visible)return;
@@ -101,6 +102,18 @@
     S.ready=true;g.userData.ecVrmOn=1;
     try{window.__ecVrmInfo={vh:Math.round(vh*100)/100,k:Math.round(k*1000)/1000,blockH:Math.round(blockH*100)/100,hidden:hide.length}}catch(e){}
     watchFps(p);
+  }
+  function retryAttach(p){
+    var n=0;
+    (function tick(){
+      if(!p.__ecPend)return;
+      if(p.group&&p.group.parent){var q=p.__ecPend;p.__ecPend=null;try{attach(p,q.gltf,q.vrm)}catch(e){log(e)}return}
+      if(++n>60){p.__ecPend=null;fail(p);return}
+      setTimeout(tick,350);
+    })();
+  }
+  function fail(p){
+    try{if(window.toast)window.toast('موديل الأنمي مش راضي يحمل — رجعت للشكل العادي')}catch(e){}
   }
   function pose(r,sw,blend,flying,falling,idle){
     if(!r)return;
@@ -138,7 +151,7 @@
       if(el<2600){requestAnimationFrame(tick);return}
       var fps=n/(el/1000);
       try{window.__ecVrmFps=Math.round(fps)}catch(e){}
-      if(fps<22)detach(p,true);
+      
     }
     requestAnimationFrame(tick);
   }
