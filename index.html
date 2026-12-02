@@ -1811,8 +1811,7 @@ function saveWorld(force){
   try{
     const now=performance.now();
     if(!force&&(dirty||saveNeedWrite)&&now-lastEditAt<3000)return;
-    if(dirty){bc=[];for(const [k,m] of ed)for(const [li,id] of m)bc.push([ckA(k),ckB(k),li,id]);bcJson=null;dirty=false;saveNeedWrite=true}
-    const online=(typeof onlineWorldCode!=='undefined'&&onlineWorldCode);
+    const online=(typeof onlineWorldCode!=='undefined'&&onlineWorldCode);if(dirty&&!online){bc=[];for(const [k,m] of ed)for(const [li,id] of m)bc.push([ckA(k),ckB(k),li,id]);bcJson=null;dirty=false;saveNeedWrite=true}
     if(!online){
       if(force||saveNeedWrite||now-saveLastAt>20000){
         if(bcJson===null)bcJson=JSON.stringify(bc);
@@ -3374,7 +3373,7 @@ function onlineFlushEditQueue(){
     if(processed>=700||performance.now()-started>7)break;
   }
   for(const key of done)onlineEditQueue.delete(key);
-  for(const key of touched){const [cx,cz]=key.split(',').map(Number);if(meshes.has(ck(cx,cz)))build(cx,cz)}
+  for(const key of touched){const [cx,cz]=key.split(',').map(Number);queueChunkRebuild(cx,cz)}
   if(done.length){dirty=true;pcx=1e9;pcz=1e9}
   if(onlineEditQueue.size&&!onlineEditFlushScheduled){onlineEditFlushScheduled=true;requestAnimationFrame(onlineFlushEditQueue)}
 }
@@ -5273,11 +5272,15 @@ const houseOldLeaveOnline=leaveOnlineWorld;leaveOnlineWorld=function(){if(houseD
 
 let ecC={code:null,data:{}},ecTimer=0,ecDBp=null;
 function ecDB(){return ecDBp||(ecDBp=new Promise(res=>{setTimeout(()=>res(null),2000);try{const q=indexedDB.open('earthCraftWorlds',1);q.onupgradeneeded=()=>q.result.createObjectStore('edits');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}}))}
-async function ecRead(code){const db=await ecDB();if(!db)return{};return new Promise(res=>{setTimeout(()=>res({}),3000);try{const q=db.transaction('edits').objectStore('edits').get(code);q.onsuccess=()=>res(q.result||{});q.onerror=()=>res({})}catch(e){res({})}})}
-async function ecWrite(){clearTimeout(ecTimer);ecTimer=0;const c=ecC,db=await ecDB();if(!db||!c.code)return;try{db.transaction('edits','readwrite').objectStore('edits').put(c.data,c.code)}catch(e){console.warn('world cache save failed',e)}}
-function ecLater(){clearTimeout(ecTimer);ecTimer=setTimeout(ecWrite,20000)}window.addEventListener('pagehide',function(){try{if(ecTimer)ecWrite()}catch(e){}});document.addEventListener('visibilitychange',function(){try{if(document.hidden&&ecTimer)ecWrite()}catch(e){}});
-function ecPending(code){try{return JSON.parse(localStorage.getItem('ecPending:'+code)||'{}')||{}}catch(e){return{}}}
-function ecStore(code,p){try{if(Object.keys(p).length)localStorage.setItem('ecPending:'+code,JSON.stringify(p));else localStorage.removeItem('ecPending:'+code)}catch(e){console.warn('pending save failed',e)}}
+async function ecRead(code){const db=await ecDB();if(!db)return{};return new Promise(res=>{setTimeout(()=>res({}),3000);try{const st=db.transaction('edits').objectStore('edits');const q=st.get(code),q2=st.get(code+'#d');let a,b,n=0;const fin=()=>{if(++n<2)return;res(Object.assign({},a||{},b||{}))};q.onsuccess=()=>{a=q.result;fin()};q2.onsuccess=()=>{b=q2.result;fin()};q.onerror=()=>res({});q2.onerror=()=>{fin()}}catch(e){res({})}})}
+async function ecWrite(){clearTimeout(ecTimer);ecTimer=0;const c=ecC,db=await ecDB();if(!db||!c.code)return;try{const st=db.transaction('edits','readwrite').objectStore('edits');st.put(c.data,c.code);st.put({},c.code+'#d');c.delta={}}catch(e){console.warn('world cache save failed',e)}}
+async function ecWriteDelta(){ecTimer=0;const c=ecC,db=await ecDB();if(!db||!c.code||!c.delta)return;try{db.transaction('edits','readwrite').objectStore('edits').put(Object.assign({},c.delta),c.code+'#d')}catch(e){}}
+function ecLater(){clearTimeout(ecTimer);ecTimer=setTimeout(ecWriteDelta,6000)}window.addEventListener('pagehide',function(){try{if(ecTimer)ecWrite()}catch(e){}});document.addEventListener('visibilitychange',function(){try{if(document.hidden&&ecTimer)ecWrite()}catch(e){}});
+var ecPm={},ecPt=0;
+function ecPending(code){if(ecPm[code])return ecPm[code];try{ecPm[code]=JSON.parse(localStorage.getItem('ecPending:'+code)||'{}')||{}}catch(e){ecPm[code]={}}return ecPm[code]}
+function ecFlushPend(){ecPt=0;for(const code in ecPm){const p=ecPm[code];try{if(Object.keys(p).length)localStorage.setItem('ecPending:'+code,JSON.stringify(p));else localStorage.removeItem('ecPending:'+code)}catch(e){}}}
+function ecStore(code,p){ecPm[code]=p;if(!ecPt)ecPt=setTimeout(ecFlushPend,400)}
+window.addEventListener('pagehide',function(){try{ecFlushPend()}catch(e){}});document.addEventListener('visibilitychange',function(){try{if(document.hidden)ecFlushPend()}catch(e){}});
 let ecKeep=null;
 async function ecLoadWorld(ref,code){
  const btn=document.getElementById('joinOnlineBtn');btn.disabled=true;
@@ -5296,10 +5299,10 @@ async function ecLoadWorld(ref,code){
  }finally{btn.disabled=false}}
 function ecSend(ref,code,changes){
  const p=Object.assign(ecPending(code),changes);ecStore(code,p);
- if(ecC.code===code){Object.assign(ecC.data,changes);ecLater()}
+ if(ecC.code===code){Object.assign(ecC.data,changes);Object.assign(ecC.delta||(ecC.delta={}),changes);ecLater()}
  ref.update(changes).then(()=>{const q=ecPending(code);for(const k in changes)if(q[k]===changes[k])delete q[k];ecStore(code,q)}).catch(e=>onlineMessage('تعذر مزامنة البناء أونلاين'))}
 const ecOldQueue=onlineQueueBlockSnapshot;
-onlineQueueBlockSnapshot=function(s){if(ecC.code===onlineWorldCode){const v=Number(s.val());if(ecC.data[s.key]!==v){ecC.data[s.key]=v;ecLater()}}const q=onlineBlockPosition(s.key);if(q){const [x,y,z]=q,m=ed.get(ck(x>>4,z>>4));if(m&&m.get((x&15)+(z&15)*16+y*256)===Number(s.val())){onlineEditQueue.delete(s.key);return}}ecOldQueue(s)};
+onlineQueueBlockSnapshot=function(s){if(ecC.code===onlineWorldCode){const v=Number(s.val());if(ecC.data[s.key]!==v){ecC.data[s.key]=v;(ecC.delta||(ecC.delta={}))[s.key]=v;ecLater()}}const q=onlineBlockPosition(s.key);if(q){const [x,y,z]=q,m=ed.get(ck(x>>4,z>>4));if(m&&m.get((x&15)+(z&15)*16+y*256)===Number(s.val())){onlineEditQueue.delete(s.key);return}}ecOldQueue(s)};
 const ecOldWatch=onlineWatchBlocks;
 onlineWatchBlocks=function(){
  const code=onlineWorldCode;if(ecC.code!==code)ecC={code,data:{}};
