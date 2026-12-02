@@ -8629,6 +8629,7 @@ function pkeyFromAcc(acc){return Promise.resolve(acc&&acc._pk||'')}
 var st,ov,gated=false,blk=function(e){if(gated){var t=e.target;if(ov&&t&&ov.contains(t))return;e.stopImmediatePropagation();e.preventDefault&&e.preventDefault()}};
 var ecKicked=false;function ecKick(){if(ecKicked)return;ecKicked=true;try{stopSync()}catch(e){}try{clearSes()}catch(e){}try{localStorage.setItem('ecDelMsg','1')}catch(e){}location.reload()}
 function ecDelCheck(){try{var a=ses();if(!a||ecKicked)return;ukey(a.u).then(function(k){return api('accounts/'+k+'/del')}).then(function(v){if(v)ecKick()}).catch(function(){})}catch(e){}}
+setInterval(ecDelCheck,8000);try{document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')ecDelCheck()})}catch(e){}
 function dismissGate(){gated=false;setTimeout(ecNagCheck,3500);if(ov){ov.style.opacity='0';setTimeout(function(){if(ov&&ov.parentNode)ov.parentNode.removeChild(ov);ov=null},600)}mountCircle();startSync()}
 function enterAccount(acc,uk,isNew){
  setSes(acc.u);
@@ -8784,7 +8785,7 @@ function ecNagCheck(){try{
 /* ---------- boot ---------- */
 window.__ecAcct={user:function(){var a=ses();return a?a.u:null},pushSave:function(){return pushSave(true)},logout:function(){stopSync();clearSes();location.reload()}};
 window.__ecGoogleUser=function(){return null};
-if(ses()){mountCircle();startSync();ecDelCheck();setInterval(ecDelCheck,8000);try{var pa=ses();ukey(pa.u).then(function(k){return getAcc(k)}).then(function(acc){if(acc)localStorage.setItem('ecEm:'+pa.u,JSON.stringify({v:acc.emv?1:0,m:acc.emm||''}))}).catch(function(){})}catch(e){}setTimeout(ecNagCheck,4000)}else{buildGate()}
+if(ses()){mountCircle();startSync();try{var pa=ses();ukey(pa.u).then(function(k){return getAcc(k)}).then(function(acc){if(acc)localStorage.setItem('ecEm:'+pa.u,JSON.stringify({v:acc.emv?1:0,m:acc.emm||''}))}).catch(function(){})}catch(e){}setTimeout(ecNagCheck,4000)}else{buildGate()}
 })();
 </script>
 <script>
