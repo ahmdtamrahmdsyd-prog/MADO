@@ -8779,7 +8779,7 @@ function ecNagCheck(){try{
   document.body.appendChild(o);
   o.querySelector('#ecExitNo').addEventListener('click',function(){o.remove()});
   o.addEventListener('click',function(e){if(e.target===o)o.remove()});
-  o.querySelector('#ecExitYes').addEventListener('click',function(){armed=false;exiting=true;o.remove();var k=n;try{if(k>0)history.go(-k)}catch(e){}setTimeout(function(){try{history.back()}catch(e){}setTimeout(function(){try{if(navigator.app&&navigator.app.exitApp)navigator.app.exitApp()}catch(e){}try{window.close()}catch(e){}setTimeout(function(){exiting=false;armed=n>0},400)},350)},350)});
+  o.querySelector('#ecExitYes').addEventListener('click',function(){armed=false;exiting=true;o.remove();var k=n;try{if(k>0)history.go(-k)}catch(e){}setTimeout(function(){try{if(navigator.app&&navigator.app.exitApp)navigator.app.exitApp()}catch(e){}var t=document.createElement('div');t.id='ecExitHint';t.textContent='اضغط رجوع مرة تانية للخروج';t.style.cssText='position:fixed;left:50%;bottom:9%;transform:translateX(-50%);z-index:2147483000;padding:11px 18px;border-radius:14px;background:rgba(7,21,31,.95);border:1px solid rgba(229,247,255,.25);color:#fff;font:700 15px system-ui,Tahoma,sans-serif;direction:rtl;pointer-events:none';document.body.appendChild(t);setTimeout(function(){try{t.remove()}catch(e){}exiting=false;armed=n>0},4000)},400)});
  }
 })();
 
