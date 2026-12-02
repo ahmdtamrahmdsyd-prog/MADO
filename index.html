@@ -8761,10 +8761,18 @@ function ecNagCheck(){try{
    if(vis(pp)){var r=document.getElementById('resumeBtn');if(r){r.click();return}}
    if(typeof locked!=='undefined'&&locked&&typeof pauseGame==='function'){pauseGame();return}
   }catch(e){}
-  var n=Date.now();
-  if(n-last<2500){armed=false;history.go(-2);return}
-  last=n;try{toast('اضغط رجوع تاني للخروج')}catch(e){}
+  askExit();
  });
+ function askExit(){
+  var o=document.getElementById('ecExitAsk');if(o){o.remove();return}
+  o=document.createElement('div');o.id='ecExitAsk';
+  o.style.cssText='position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(2,8,16,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);font-family:system-ui,Tahoma,sans-serif;direction:rtl';
+  o.innerHTML='<div style="width:min(340px,86vw);padding:24px 20px 18px;border-radius:22px;background:linear-gradient(145deg,#07152b,#10152b);border:1px solid #a8eaff88;box-shadow:0 18px 55px #000b,0 0 28px #00cfff44;text-align:center;color:#fff"><div style="font-size:18px;font-weight:750;line-height:1.7;margin-bottom:18px">هل تريد الخروج من اللعبة 😔</div><div style="display:flex;gap:10px"><button id="ecExitNo" type="button" style="flex:1;min-height:46px;border-radius:12px;border:1px solid #ffffff55;background:#ffffff14;color:#fff;font-size:16px;font-weight:700;cursor:pointer">إلغاء</button><button id="ecExitYes" type="button" style="flex:1;min-height:46px;border-radius:12px;border:0;background:#e5484d;color:#fff;font-size:16px;font-weight:700;cursor:pointer">نعم</button></div></div>';
+  document.body.appendChild(o);
+  o.querySelector('#ecExitNo').addEventListener('click',function(){o.remove()});
+  o.addEventListener('click',function(e){if(e.target===o)o.remove()});
+  o.querySelector('#ecExitYes').addEventListener('click',function(){armed=false;o.remove();try{history.go(-2)}catch(e){}setTimeout(function(){try{window.close()}catch(e){}},350)});
+ }
 })();
 
 /* ---------- boot ---------- */
