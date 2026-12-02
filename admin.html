@@ -191,7 +191,7 @@ document.getElementById('lockBtn').addEventListener('click',()=>{adminCard.class
 (function(){
   var links=[].slice.call(document.querySelectorAll('.nav a'));
   if(!links.length) return;
-  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))}).filter(Boolean);
+  var secs=[document.getElementById('sec-new')].concat(links.map(function(a){return document.querySelector(a.getAttribute('href'))})).filter(Boolean);
   var lock=false;
   function setActive(id,scroll){
     links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+id)});
