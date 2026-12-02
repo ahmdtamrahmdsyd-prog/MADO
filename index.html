@@ -8628,7 +8628,7 @@ function pkeyFromAcc(acc){return Promise.resolve(acc&&acc._pk||'')}
 /* ---------- gate (signup / login) ---------- */
 var st,ov,gated=false,blk=function(e){if(gated){var t=e.target;if(ov&&t&&ov.contains(t))return;e.stopImmediatePropagation();e.preventDefault&&e.preventDefault()}};
 var ecKicked=false;function ecKick(){if(ecKicked)return;ecKicked=true;try{stopSync()}catch(e){}try{clearSes()}catch(e){}try{localStorage.setItem('ecDelMsg','1')}catch(e){}location.reload()}
-function ecDelCheck(){try{window.__ecDC=(window.__ecDC||0)+1;var a=ses();if(!a||ecKicked)return;ukey(a.u).then(function(k){return api('accounts/'+k+'/del',{cache:'no-store'})}).then(function(v){window.__ecDV=String(v);if(v===true||v==='true'||v===1)ecKick()}).catch(function(e){window.__ecDE=String(e)})}catch(e){window.__ecDE=String(e)}}
+function ecDelCheck(){try{window.__ecDC=(window.__ecDC||0)+1;var a=ses();window.__ecS=a?'s:'+typeof ecKicked+':'+ecKicked:'nosess';if(!a||ecKicked)return;ukey(a.u).then(function(k){window.__ecK=k;return api('accounts/'+k+'/del',{cache:'no-store'})}).then(function(v){window.__ecDV=String(v);if(v===true||v==='true'||v===1)ecKick()}).catch(function(e){window.__ecDE=String(e)})}catch(e){window.__ecDE=String(e)}}
 setInterval(ecDelCheck,8000);try{document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')ecDelCheck()})}catch(e){}
 function dismissGate(){gated=false;setTimeout(ecNagCheck,3500);if(ov){ov.style.opacity='0';setTimeout(function(){if(ov&&ov.parentNode)ov.parentNode.removeChild(ov);ov=null},600)}mountCircle();startSync()}
 function enterAccount(acc,uk,isNew){
