@@ -9655,4 +9655,202 @@ html body #onlinePanel.ecOnPro #onlineBackBtn:hover{background:#14304a!important
 }
 
 </style>
+<style id="ecProUI3">
+/* ===== ecProUI3: fully responsive settings/characters/online on any screen ===== */
+/* ---- characters: wrap-grid at every size, vertical scroll only ---- */
+html body #characterPanel.ecCharPro #characterGrid{
+  display:grid!important;grid-auto-flow:row!important;overflow-x:hidden!important;overflow-y:auto!important;
+  grid-template-columns:repeat(auto-fill,minmax(120px,1fr))!important;grid-auto-rows:minmax(148px,auto)!important;
+}
+@media (max-width:860px){
+  html body #characterPanel.ecCharPro #characterGrid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))!important;grid-auto-rows:minmax(126px,auto)!important}
+  html body #characterPanel.ecCharPro .character-card{min-height:0!important}
+  html body #characterPanel.ecCharPro .character-card canvas{width:56px!important;height:66px!important;max-height:68px!important}
+}
+/* ---- short landscape: compact everything ---- */
+@media (max-height:600px){
+  /* characters */
+  html body #characterPanel.ecCharPro{width:calc(100vw - 16px)!important;height:calc(100dvh - 12px)!important;max-height:calc(100dvh - 12px)!important}
+  html body #characterPanel.ecCharPro .character-head{padding:8px 14px!important;gap:10px}
+  html body #characterPanel.ecCharPro .character-head small{margin-bottom:2px!important;font-size:9px!important}
+  html body #characterPanel.ecCharPro .character-head h2{font-size:18px!important}
+  html body #characterPanel.ecCharPro .character-head p{display:none!important}
+  html body #characterPanel.ecCharPro #charactersClose{width:32px!important;height:32px!important}
+  html body #characterPanel.ecCharPro .selection-view{padding:8px 12px!important}
+  html body #characterPanel.ecCharPro #characterGrid{grid-template-columns:repeat(auto-fill,minmax(86px,1fr))!important;grid-auto-rows:minmax(92px,auto)!important;gap:7px!important}
+  html body #characterPanel.ecCharPro .character-card{min-height:0!important;padding:6px 4px!important;gap:3px!important;border-radius:12px!important}
+  html body #characterPanel.ecCharPro .character-card canvas{width:44px!important;height:52px!important;max-height:54px!important}
+  html body #characterPanel.ecCharPro .character-card b{font-size:11px!important}
+  html body #characterPanel.ecCharPro .character-foot{padding:7px 14px!important;gap:8px}
+  html body #characterPanel.ecCharPro .character-foot #characterChosen{padding:6px 10px!important;font-size:11px!important}
+  html body #characterPanel.ecCharPro .character-foot .menu-btn{min-height:36px!important;padding:8px 16px!important;font-size:12px!important}
+  /* settings header/footer compact */
+  html body #settingsPanel.ecPro .ecSetHead{padding:8px 14px!important;gap:10px}
+  html body #settingsPanel.ecPro .ecSetHead small{margin-bottom:2px;font-size:9px}
+  html body #settingsPanel.ecPro .ecSetHead .settings-title{font-size:19px!important}
+  html body #settingsPanel.ecPro .ecSetHead p{display:none}
+  html body #settingsPanel.ecPro #settingsClose{width:32px!important;height:32px!important}
+  html body #settingsPanel.ecPro .set-foot{display:flex!important;flex-direction:row!important;padding:7px 14px!important;box-sizing:border-box;width:100%}
+  html body #settingsPanel.ecPro .ecSetHead,html body #onlinePanel.ecOnPro .ecSetHead{box-sizing:border-box!important;width:100%}
+  html body #onlinePanel.ecOnPro .ecOnFoot,html body #onlinePanel.ecOnPro .ecOnBody{box-sizing:border-box}
+  html body #settingsPanel.ecPro .set-body{box-sizing:border-box}
+  html body #settingsPanel.ecPro .set-foot #backBtn{min-height:36px!important;padding:8px 16px!important;font-size:13px!important}
+  html body #settingsPanel.ecPro .set-foot .menu-note{display:none!important}
+  /* online panel compact: cards side by side */
+  html body #onlinePanel.ecOnPro{width:min(680px,calc(100vw - 16px))!important;max-height:calc(100dvh - 12px)!important;border-radius:18px!important}
+  html body #onlinePanel.ecOnPro .ecSetHead{padding:8px 14px!important;gap:10px}
+  html body #onlinePanel.ecOnPro .ecSetHead small{margin-bottom:2px;font-size:9px}
+  html body #onlinePanel.ecOnPro .ecSetHead .settings-title{font-size:18px!important}
+  html body #onlinePanel.ecOnPro .ecSetHead p{display:none}
+  html body #onlinePanel.ecOnPro #onlinePanelClose{width:32px!important;height:32px!important;flex-basis:32px!important}
+  html body #onlinePanel.ecOnPro .ecOnBody{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important;padding:10px 14px!important;overflow-y:auto}
+  html body #onlinePanel.ecOnPro .ecOnCard{padding:10px 11px!important;gap:6px;border-radius:14px}
+  html body #onlinePanel.ecOnPro .ecOnCardT{font-size:13px}
+  html body #onlinePanel.ecOnPro .ecOnCardD{font-size:10px;line-height:1.4}
+  html body #onlinePanel.ecOnPro #createOnlineBtn{min-height:40px!important;font-size:13px!important;padding:8px 12px!important}
+  html body #onlinePanel.ecOnPro .online-input{height:40px;font-size:16px!important;letter-spacing:4px!important}
+  html body #onlinePanel.ecOnPro #joinOnlineBtn{height:40px;min-height:40px!important;font-size:12px!important;min-width:88px;padding:0 10px!important}
+  html body #onlinePanel.ecOnPro .online-code{grid-column:1/-1;padding:8px 10px!important;font-size:18px!important;letter-spacing:6px!important}
+  html body #onlinePanel.ecOnPro .online-status{grid-column:1/-1;font-size:10px!important}
+  html body #onlinePanel.ecOnPro .ecOnFoot{padding:7px 14px!important}
+  html body #onlinePanel.ecOnPro #onlineBackBtn{min-height:36px!important;font-size:12px!important;padding:7px 12px!important}
+}
+@media (max-height:480px){
+  html body #characterPanel.ecCharPro .character-card small{display:none!important}
+  html body #characterPanel.ecCharPro #characterGrid{grid-auto-rows:minmax(78px,auto)!important}
+  html body #onlinePanel.ecOnPro .ecOnCardD{display:none}
+  html body #onlinePanel.ecOnPro .ecOnCard{padding:8px 10px!important;gap:5px}
+  html body #onlinePanel.ecOnPro .online-code{padding:6px 10px!important;font-size:16px!important}
+  html body #onlinePanel.ecOnPro .ecOnBody{padding:8px 12px!important;gap:7px!important}
+  html body #onlinePanel.ecOnPro .ecOnFoot{padding:5px 12px!important}
+  html body #onlinePanel.ecOnPro .ecSetHead{padding:6px 12px!important}
+  html body #settingsPanel.ecPro .set-tabs{flex-basis:100px;gap:4px}
+  html body #settingsPanel.ecPro .set-tab{min-height:30px;font-size:11px;padding:5px 4px}
+  html body #settingsPanel.ecPro .set-foot{display:flex!important;flex-direction:row!important}
+  html body #settingsPanel.ecPro .set-group.set-active{padding:9px 11px!important;gap:6px!important}
+  html body #settingsPanel.ecPro .set-group .set-title{font-size:12px!important}
+  html body #settingsPanel.ecPro .set-title .ecIco{width:22px!important;height:22px;font-size:12px}
+  html body #settingsPanel.ecPro .setting-label{font-size:10px!important;line-height:1.35!important}
+  html body #settingsPanel.ecPro .fps-options{gap:6px!important}
+  html body #settingsPanel.ecPro .fps-options .fps-btn{height:33px;font-size:11px!important}
+  html body #settingsPanel.ecPro .set-group .menu-btn,html body #settingsPanel.ecPro .set-group .ecTgBtn{min-height:34px!important;font-size:12px!important}
+  html body #settingsPanel.ecPro .size-btn{width:34px!important;height:34px!important}
+  html body #settingsPanel.ecPro .size-box{padding:5px;gap:7px}
+  html body #settingsPanel.ecPro .size-read b{font-size:15px}
+  html body #settingsPanel.ecPro .ecSetHead{padding:6px 12px!important}
+  html body #settingsPanel.ecPro .set-foot{padding:5px 12px!important}
+}
+/* headers: never wider than the panel at any size */
+html body #settingsPanel.ecPro .ecSetHead,html body #onlinePanel.ecOnPro .ecSetHead{box-sizing:border-box!important;width:100%}
+html body #settingsPanel.ecPro .set-foot,html body #onlinePanel.ecOnPro .ecOnFoot{box-sizing:border-box!important}
+/* ---- settings tabs: hidden on wide desktop grid ---- */
+html body #settingsPanel.ecPro .set-tabs{display:none}
+/* ---- compact settings (short landscape OR narrow portrait): tabs + one category ---- */
+@media (max-height:600px), (max-width:860px){
+  html body #settingsPanel.ecPro .set-body{
+    display:flex!important;flex-direction:row!important;gap:10px!important;padding:10px 12px!important;
+    grid-template-columns:none!important;grid-auto-rows:auto!important;grid-auto-flow:row!important;row-gap:normal!important;
+    overflow:hidden!important;align-items:stretch!important;
+  }
+  html body #settingsPanel.ecPro .set-col{display:contents}
+  html body #settingsPanel.ecPro .set-tabs{
+    display:flex;flex:0 0 108px;flex-direction:column;gap:6px;min-height:0;
+    overflow-y:auto;overflow-x:hidden;padding:2px;overscroll-behavior:contain;
+  }
+  html body #settingsPanel.ecPro .set-tab{
+    flex:none;display:flex;align-items:center;justify-content:center;width:100%;min-height:38px;padding:8px 6px;
+    border:1px solid #1e3d58;border-radius:11px;background:#0a1a29;color:#b9d2e4;
+    font:700 12px/1.2 system-ui,sans-serif;cursor:pointer;text-align:center;white-space:nowrap;
+    transition:background .15s,border-color .15s;touch-action:manipulation;
+  }
+  html body #settingsPanel.ecPro .set-tab:hover{border-color:#2f6f8f;background:#0d2233}
+  html body #settingsPanel.ecPro .set-tab.active{
+    background:linear-gradient(180deg,#2ee6a0,#12a06b);border-color:#57f0b6;color:#04231a;font-weight:900;
+    box-shadow:0 6px 16px #12a06b55;
+  }
+  html body #settingsPanel.ecPro .set-group{display:none!important}
+  html body #settingsPanel.ecPro .set-group.set-active{
+    display:flex!important;flex:1 1 auto;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+    align-self:stretch;padding:11px 13px!important;gap:8px!important;
+  }
+  html body #settingsPanel.ecPro .set-group .set-title{font-size:13px!important}
+  html body #settingsPanel.ecPro .set-title .ecIco{width:26px!important;height:26px;font-size:14px}
+  html body #settingsPanel.ecPro .setting-label{font-size:11px!important}
+  html body #settingsPanel.ecPro .fps-options .fps-btn{height:36px;min-width:56px;font-size:12px!important}
+  html body #settingsPanel.ecPro .quality-options .fps-btn{flex:1 1 calc(33.33% - 8px);min-width:84px}
+  html body #settingsPanel.ecPro .set-group .menu-btn,html body #settingsPanel.ecPro .set-group .ecTgBtn{min-height:38px!important;font-size:13px!important}
+  html body #settingsPanel.ecPro .size-btn{width:38px!important;height:38px!important;font-size:15px}
+  html body #settingsPanel.ecPro .size-read b{font-size:18px}
+  html body #settingsPanel.ecPro .size-read span{font-size:10px}
+}
+/* portrait phones/tablets: tabs become a top row */
+@media (max-width:860px) and (min-height:601px){
+  html body #settingsPanel.ecPro .ecSetHead{padding:10px 14px!important}
+  html body #settingsPanel.ecPro .ecSetHead small{margin-bottom:2px}
+  html body #settingsPanel.ecPro .ecSetHead .settings-title{font-size:20px!important}
+  html body #settingsPanel.ecPro .set-body{flex-direction:column!important;padding:10px 12px 12px!important}
+  html body #settingsPanel.ecPro .set-tabs{
+    flex:0 0 auto;flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:2px 2px 4px;
+    scrollbar-width:thin;
+  }
+  html body #settingsPanel.ecPro .set-tab{width:auto;min-width:84px;min-height:36px;padding:8px 14px}
+  html body #settingsPanel.ecPro .set-foot{display:flex!important;flex-direction:row!important;padding:9px 12px!important}
+}
+
+/* ---- very short landscape: final overrides (must stay last) ---- */
+@media (max-height:480px){
+  html body #settingsPanel.ecPro .set-tabs{flex-basis:100px;gap:4px}
+  html body #settingsPanel.ecPro .set-tab{min-height:30px;font-size:11px;padding:5px 4px}
+  html body #settingsPanel.ecPro .set-group.set-active{padding:9px 11px!important;gap:6px!important}
+  html body #settingsPanel.ecPro .set-group .set-title{font-size:12px!important}
+  html body #settingsPanel.ecPro .set-title .ecIco{width:22px!important;height:22px;font-size:12px}
+  html body #settingsPanel.ecPro .setting-label{font-size:10px!important;line-height:1.35!important}
+  html body #settingsPanel.ecPro .fps-options{gap:6px!important}
+  html body #settingsPanel.ecPro .fps-options .fps-btn{height:33px;font-size:11px!important}
+  html body #settingsPanel.ecPro .set-group .menu-btn,html body #settingsPanel.ecPro .set-group .ecTgBtn{min-height:34px!important;font-size:12px!important}
+  html body #settingsPanel.ecPro .size-btn{width:34px!important;height:34px!important}
+  html body #settingsPanel.ecPro .size-box{padding:5px;gap:7px}
+  html body #settingsPanel.ecPro .size-read b{font-size:15px}
+}
+
+/* narrow portrait: join row fits */
+@media (max-width:480px){
+  html body #onlinePanel.ecOnPro #joinOnlineBtn{min-width:74px;font-size:11px!important;padding:0 8px!important}
+  html body #onlinePanel.ecOnPro .online-input{letter-spacing:3px!important;font-size:15px!important}
+}
+
+</style>
+<script id="ecProUI3JS">
+(function(){
+try{
+  var panel=document.getElementById('settingsPanel');
+  var body=panel&&panel.querySelector('.set-body');
+  if(!body){return}
+  if(!body.querySelector('.set-tabs')){
+    var labels=['الشكاوى','التقييم','التواصل','الأداء','العالم','الحجم','الصوت'];
+    var groups=[].slice.call(body.querySelectorAll('.set-group'));
+    var nav=document.createElement('nav');
+    nav.className='set-tabs';
+    nav.setAttribute('aria-label','أقسام الإعدادات');
+    function activate(cat){
+      groups.forEach(function(g){g.classList.toggle('set-active',g.getAttribute('data-setcat')===cat)});
+      [].forEach.call(nav.children,function(b){b.classList.toggle('active',b.getAttribute('data-setcat')===cat)});
+    }
+    groups.forEach(function(g,i){
+      var cat='c'+i;
+      g.setAttribute('data-setcat',cat);
+      var b=document.createElement('button');
+      b.type='button';b.className='set-tab';b.textContent=labels[i]||('قسم '+(i+1));
+      b.setAttribute('data-setcat',cat);
+      b.addEventListener('click',function(){activate(cat)});
+      nav.appendChild(b);
+    });
+    body.insertBefore(nav,body.firstChild);
+    activate('c3');
+  }
+  window.__ecProUI3=true;
+}catch(e){window.__ecProUI3Err=String(e)}
+})();
+
+</script>
 </body></html>
