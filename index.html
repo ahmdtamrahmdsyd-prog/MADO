@@ -2109,7 +2109,7 @@ signModal.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'
 document.getElementById('signOk').addEventListener('click',()=>closeSign(true));document.getElementById('signCancel').addEventListener('click',()=>closeSign(false));
 
 const ELEV_STYLES=[{name:'اسانسير بانورامي زجاجي',wall:'glass',glow:0x4fe8ff,strip:'cyan'},{name:'اسانسير كلاسيكي معدني',wall:'steel',glow:0xfff0c8,strip:'warm'},{name:'اسانسير بضاعة صناعي',wall:'mesh',glow:0xffb347,strip:'amber'}],ELEV_IDS=[443,444,445],elevList=[];
-ELEV_IDS.forEach((id,i)=>DECOR_META[id]=ELEV_STYLES[i].name);DECOR_META[447]='جهاز حماية البيت';
+ELEV_IDS.forEach((id,i)=>DECOR_META[id]=ELEV_STYLES[i].name);delete DECOR_META[447];
 const EM={};
 
 function elevTex(w,h,fn,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');fn(x,w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;if(rx)t.repeat.set(rx,ry||rx);t.anisotropy=4;return t}
