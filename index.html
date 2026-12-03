@@ -10600,7 +10600,7 @@ var geoBSeat=new THREE.BoxGeometry(.62,.16,1.9),geoBBack=new THREE.BoxGeometry(.
 var geoSFrame=new THREE.BoxGeometry(2.1,2.5,.3),geoSFace=new THREE.PlaneGeometry(1.8,2.15);
 var spots=[];
 function clr3(x,z){return x>=-16&&x<=16&&z>=-27&&z<=15}
-function P2(geo,mt,x,y,z){if(!clr3(x,z))spots.push({g:geo,m:mt,x:x,y:y,z:z})}
+function P2(geo,mt,x,y,z){if(!clr3(x,z))spots.push({g:geo,m:mt,x:x,y:y+1,z:z})}
 for(var ci3=-13;ci3<=2;ci3++)for(var cj3=0;cj3<=7;cj3++){
 var cx0=ci3*20,cz0=cj3*20-80,park=hash(ci3*7+1,cj3*13+5)<.26;
 if(DECOR3.lamps){var lc=[[0,0],[0,12],[12,0]];for(var li=0;li<3;li++){var wx=cx0+lc[li][0]+.5,wz=cz0+lc[li][1]+.5;
