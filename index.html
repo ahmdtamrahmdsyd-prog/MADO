@@ -1022,7 +1022,9 @@ body.house-placement #houseBuilderLabel{display:none}
 #worldLoadingScreen .entry-progress{height:10px;margin-top:15px;border:1px solid rgba(90,240,255,.3);border-radius:2px;
   background:repeating-linear-gradient(90deg,rgba(90,240,255,.08) 0 10px,transparent 10px 13px);box-shadow:inset 0 0 12px rgba(0,0,0,.8);overflow:hidden}
 #worldLoadingScreen .entry-progress i{border-radius:1px;background:linear-gradient(90deg,#00e7ff,#2ff3d6 62%,#b6ff5c);
-  box-shadow:0 0 18px rgba(47,243,214,.85);transition:width .18s ease}
+  box-shadow:0 0 18px rgba(47,243,214,.85);transition:none;transform-origin:left center;will-change:transform}
+@keyframes ecEntryFill{from{transform:scaleX(0)}to{transform:scaleX(.99)}}
+#worldLoadingScreen .entry-progress i.ecFill{animation:ecEntryFill 3s linear forwards}
 #worldLoadingScreen .entry-footer{margin-top:10px;color:#5f8b9b;font-size:10.5px;letter-spacing:1.6px}
 #worldLoadingScreen .entry-footer b{color:#2ff3d6;font-size:13px;letter-spacing:1px}
 #worldLoadingScreen .entry-orbit{width:6px;height:6px;background:#2ff3d6;box-shadow:0 0 10px #2ff3d6}
@@ -4007,22 +4009,22 @@ function beginWorldEntry(ms,waitSync){
   if(worldEntryBusy)return;worldEntryBusy=true;
   const screen=document.getElementById('worldLoadingScreen'),fill=document.getElementById('entryProgressFill'),label=document.getElementById('entryProgressText'),message=document.getElementById('entryMessage'),progress=document.getElementById('entryProgress');
   start();screen.classList.remove('fade-out');screen.classList.add('active');screen.setAttribute('aria-hidden','false');
-  fill.style.width='0%';label.textContent='0%';progress.setAttribute('aria-valuenow','0');
+  fill.classList.remove('ecFill');fill.style.width='0%';fill.style.transform='scaleX(0)';label.textContent='0%';progress.setAttribute('aria-valuenow','0');
   const phases=['جارٍ تجهيز نقطة البداية...','جارٍ بناء تضاريس العالم...','تحميل تفاصيل البيئة والشخصية...','تجهيز العالم للدخول...','أوشكنا على البدء...'];
-  const started=performance.now(),duration=ms||2550,maxWait=waitSync?20000:0;
+  const started=performance.now(),duration=ms||3000,maxWait=waitSync?20000:0;fill.style.width='100%';void fill.offsetWidth;fill.classList.add('ecFill');
   let finished=false;
-  const finish=()=>{if(finished)return;finished=true;message.textContent='أهلًا بك في عالمك!';screen.classList.add('fade-out');setTimeout(()=>{screen.classList.remove('active','fade-out');screen.setAttribute('aria-hidden','true');worldEntryBusy=false},520)};
+  const finish=()=>{if(finished)return;finished=true;try{fill.classList.remove('ecFill');fill.style.transform='scaleX(1)';label.textContent='100%'}catch(e){}message.textContent='أهلًا بك في عالمك!';screen.classList.add('fade-out');setTimeout(()=>{screen.classList.remove('active','fade-out');screen.setAttribute('aria-hidden','true');worldEntryBusy=false},520)};
   const syncBusy=()=>{try{return waitSync&&!window.__ecInitialSyncDone||waitSync&&(onlineEditQueue.size>0||pendingChunkRebuilds.size>0||priorityChunkRebuilds.size>0)}catch(e){return false}};
   setTimeout(()=>{try{if(screen.classList.contains('active'))finish()}catch(e){}},Math.max(duration+400,maxWait));
   function update(now){
     if(finished||!screen.classList.contains('active'))return;
     const elapsed=now-started,p=Math.max(0,Math.min(1,elapsed/duration));
     if(p>=1){
-      if(syncBusy()&&elapsed<maxWait){fill.style.width='99%';label.textContent='99%';progress.setAttribute('aria-valuenow','99');message.textContent='تجهيز مباني اللاعبين...';requestAnimationFrame(update);return}
+      if(syncBusy()&&elapsed<maxWait){fill.classList.remove('ecFill');fill.style.transform='scaleX(.99)';label.textContent='99%';progress.setAttribute('aria-valuenow','99');message.textContent='تجهيز مباني اللاعبين...';requestAnimationFrame(update);return}
       finish();return;
     }
-    const pct=Math.round(p*100),phase=Math.min(phases.length-1,Math.floor(p*phases.length));
-    fill.style.width=pct+'%';label.textContent=pct+'%';progress.setAttribute('aria-valuenow',String(pct));message.textContent=phases[phase];
+    const pct=Math.min(99,Math.round(p*100)),phase=Math.min(phases.length-1,Math.floor(p*phases.length));
+    label.textContent=pct+'%';progress.setAttribute('aria-valuenow',String(pct));message.textContent=phases[phase];
     requestAnimationFrame(update);
   }
   requestAnimationFrame(update);
