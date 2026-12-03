@@ -10584,7 +10584,9 @@ var mn1=new THREE.Mesh(new THREE.BoxGeometry(28.6,0.6,0.4),matNeon);mn1.position
 var mn2=mn1.clone();mn2.position.y=-8.5;
 mg.add(mfr);mg.add(mpl);mg.add(mn1);mg.add(mn2);
 mg.position.set(2.5,Y0+10.5,-14);mg.visible=false;
-scene.add(mg);menuScr=mg;window.__menuScreen=mg;
+menuScr=mg;window.__menuScreen=mg;
+var attachScr=function(){if(typeof menuBeachGroup!=='undefined'&&menuBeachGroup){if(mg.parent!==menuBeachGroup)menuBeachGroup.add(mg)}else setTimeout(attachScr,300)};
+attachScr();
 }catch(e){window.__menuScrErr=String(e&&e.message||e)}
 function tick(){requestAnimationFrame(tick);try{
 var t=performance.now()/1000;
