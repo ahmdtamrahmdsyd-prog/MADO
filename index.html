@@ -2897,6 +2897,7 @@ function updateMining(dt,h){
     if(progress>=1){brk=false;clearMiningProgress();houseDeletePrompt(protectedHouse)}
     return;
   }
+  if(Math.abs(h.z)<HALF){brk=false;clearMiningProgress();try{if(!window.__cityBlockWarn){window.__cityBlockWarn=1;toast('المدينة محمية — مينفعش تكسر فيها');setTimeout(function(){window.__cityBlockWarn=0},4000)}}catch(e){}return}
   const id=get(h.x,h.y,h.z);if(!id){clearMiningProgress();return}
   const key=`${h.x},${h.y},${h.z}`;if(key!==miningTarget||id!==miningBlockId){miningTarget=key;miningBlockId=id;miningElapsed=0}
   miningElapsed+=dt;const duration=.5,progress=Math.min(1,miningElapsed/duration);
@@ -10478,11 +10479,11 @@ const n1=new THREE.Mesh(new THREE.BoxGeometry(w+2.4,.55,.4),neonMat);n1.position
 const n2=n1.clone();n2.position.y=-hh/2-1.2;grp.add(n2);
 const gh=Math.max(2,y-Y0);const py=new THREE.Mesh(new THREE.BoxGeometry(1.1,gh,1.1),frameMat);py.position.y=-(hh/2+2+gh/2);grp.add(py);
 g.add(grp);return grp}
-screen(2.5,Y0+19,-30,28,16,0);
-if(lvl>=2){screen(2.5,Y0+21,34,24,14,Math.PI);screen(-26,Y0+20,2.5,22,12.5,Math.PI/2)}
-if(lvl>=3){screen(28,Y0+22,-30,18,10,-Math.PI/4)}
+screen(2.5,Y0+19,-52,28,16,0);
+if(lvl>=2){screen(2.5,Y0+20,56,24,14,Math.PI)}
+if(lvl>=3){screen(-54,Y0+21,2.5,22,12.5,Math.PI/2);screen(58,Y0+22,2.5,22,12.5,-Math.PI/2)}
 scene.add(g);window.__cityScreens=g;
-var SKYC=0x87ceeb,COLDC=0x63c6ef;setInterval(function(){try{if(!pl||!scene)return;if(Math.abs(pl.z)<80){if(scene.background&&scene.background.getHex&&scene.background.getHex()===SKYC){scene.background.set(COLDC);if(scene.fog&&scene.fog.color)scene.fog.color.set(COLDC)}}else{if(scene.background&&scene.background.getHex&&scene.background.getHex()===COLDC){scene.background.set(SKYC);if(scene.fog&&scene.fog.color)scene.fog.color.set(SKYC)}}}catch(e){}},700);
+var SKYC=0x87ceeb,COLDC=0x63c6ef;setInterval(function(){try{if(!pl||!scene)return;var _sk=scene.background&&scene.background.getHex?scene.background.getHex():-1;var _cold=Math.abs(_sk-COLDC)<6;if(Math.abs(pl.z)<80){if(scene.background&&scene.background.getHex&&Math.abs(_sk-SKYC)<6){scene.background.set(COLDC);if(scene.fog&&scene.fog.color)scene.fog.color.set(COLDC)}}else{if(scene.background&&scene.background.getHex&&_cold){scene.background.set(SKYC);if(scene.fog&&scene.fog.color)scene.fog.color.set(SKYC)}}}catch(e){}},700);
 }catch(e){window.__cityScreenErr=String(e&&e.message||e)}
 })();
 </script></body></html>
