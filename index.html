@@ -8578,7 +8578,7 @@ async function send(){
     const w=db.ref('gameRatings').push({stars:rating,name,createdAt:firebase.database.ServerValue.TIMESTAMP});
     await Promise.race([w,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),10000))]);
     say('شكرا لتقييمك 😊❤️');nameI.value='';rating=0;paint();
-    setTimeout(()=>{if(msg.textContent.indexOf('شكرا')===0)ov.style.display='none'},1600)
+    setTimeout(()=>{if(msg.textContent.indexOf('شكرا')===0||/^\s*thank/i.test(msg.textContent))ov.style.display='none'},1600)
   }catch(e){console.warn('rating send failed',e);say('تعذر الإرسال دلوقتي، اتأكد من النت وجرب تاني')}
   finally{sending=false;sendB.disabled=false}
 }
@@ -8632,7 +8632,7 @@ function mountCircle(){if(circle||!ses())return;var st=document.createElement('s
 function closeWin(){if(win&&win.parentNode)win.parentNode.removeChild(win);win=null}
 function openWin(){if(win||!ses())return;var a=ses();
  win=document.createElement('div');win.id='ecAcctWin';win.dir='rtl';
- win.innerHTML='<div class="card"><button class="b" id="ecWClose"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg> رجوع</button><div class="ttl">إعدادات الحساب</div><div class="side"><div class="avw"><div class="av" id="ecWAv"></div><button class="b cam" id="ecWPhoto" aria-label="تغيير الصورة"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg></button></div><div class="un" id="ecWUn"></div><div class="since" id="ecWSince"></div></div><div class="list"><div class="grp" id="ecGrpA">بيانات الحساب</div><button class="b row" id="ecWUser"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span><span class="tx">تغيير اليوزر</span><span class="ch"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span></button><button class="b row" id="ecWPass"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="tx">تغيير كلمة المرور</span><span class="ch"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span></button><button class="b row" id="ecWMail"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6"/></svg></span><span class="tx" id="ecWMailTx">ربط البريد الإلكتروني</span><span class="ch"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span></button><div id="ecWForm"></div><div class="grp" id="ecGrpB">إجراءات</div><button class="b row danger" id="ecWOut"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5"/><path d="M14 8l4 4-4 4"/><path d="M18 12H9"/></svg></span><span class="tx">تسجيل خروج</span><span class="ch"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span><button class="b row danger" id="ecWDel"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l1 12.5h9L17.5 7"/><path d="M10.5 10.5v6"/><path d="M13.5 10.5v6"/></svg></span><span class="tx">حذف الحساب</span><span class="ch"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span></button><button class="b row" id="ecWLoc"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.66 3.13 3 7 3s7-1.34 7-3V6"/><path d="M5 12v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6"/></svg></span><span class="tx">مسح بيانات العالم المحلي</span><span class="ch"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span></button><div class="msg" id="ecWMsg"></div></div></div>';
+ win.innerHTML='<div class="card"><button class="b" id="ecWClose"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg> رجوع</button><div class="ttl">إعدادات الحساب</div><div class="side"><div class="avw"><div class="av" id="ecWAv"></div><button class="b cam" id="ecWPhoto" aria-label="تغيير الصورة"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg></button></div><div class="un" id="ecWUn"></div><div class="since" id="ecWSince"></div></div><div class="list"><div class="grp" id="ecGrpA">بيانات الحساب</div><button class="b row" id="ecWUser"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span><span class="tx">تغيير اليوزر</span><span class="ch"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span></button><button class="b row" id="ecWPass"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="tx">تغيير كلمة المرور</span><span class="ch"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span></button><button class="b row" id="ecWMail"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6"/></svg></span><span class="tx" id="ecWMailTx">ربط البريد الإلكتروني</span><span class="ch"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span></button><div id="ecWForm"></div><div class="grp" id="ecGrpB">إجراءات</div><button class="b row danger" id="ecWOut"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5"/><path d="M14 8l4 4-4 4"/><path d="M18 12H9"/></svg></span><span class="tx">تسجيل خروج</span><span class="ch"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span><button class="b row danger" id="ecWDel"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l1 12.5h9L17.5 7"/><path d="M10.5 10.5v6"/><path d="M13.5 10.5v6"/></svg></span><span class="tx">حذف الحساب</span><span class="ch"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span></button><button class="b row" id="ecWLoc"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.66 3.13 3 7 3s7-1.34 7-3V6"/><path d="M5 12v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6"/></svg></span><span class="tx">مسح بيانات العالم المحلي</span><span class="ch"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span></button><button class="b row" id="ecWLang"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.2 12h17.6"/><path d="M12 3c2.4 2.6 3.6 5.6 3.6 9s-1.2 6.4-3.6 9c-2.4-2.6-3.6-5.6-3.6-9S9.6 5.6 12 3z"/></svg></span><span class="tx">اللغة</span><span class="ecLgPill" id="ecLgPill" data-ecnotr="1">🇪🇬 العربية</span></button><div class="msg" id="ecWMsg"></div></div></div>';
  
  document.body.appendChild(win);
  var av=win.querySelector('#ecWAv'),un=win.querySelector('#ecWUn'),msg=win.querySelector('#ecWMsg'),form=win.querySelector('#ecWForm');
@@ -10245,4 +10245,195 @@ html body #ecAcctWin button.b.row .ic{width:30px!important;height:30px!important
 html body #ecAcctWin button.b.row .ic svg{width:14px!important;height:14px!important}
 html body #ecAcctWin button.b.row .ch svg{width:15px!important;height:15px!important}
 html body #ecAcctWin#ecAcctWin #ecWMail,html body #ecAcctWin#ecAcctWin #ecWMail2{height:44px!important;min-height:44px!important;padding:0 13px!important}
-}</style></body></html>
+}
+html.ec-en{direction:ltr}
+html.ec-en [dir="rtl"]{direction:ltr!important}
+html.ec-en .setting-label,html.ec-en body .map-info b,html.ec-en body #mainPanel h1,html.ec-en body #mainPanel .menu-btn,html.ec-en body #mainPanel .menu-note,html.ec-en body .character-head,html.ec-en body .character-foot,html.ec-en body .pet-section-head,html.ec-en body .panel-heading .settings-title,html.ec-en body #settingsPanel .set-title,html.ec-en body .invtab-h,html.ec-en body .invsec,html.ec-en body #gameAnnouncementCard,html.ec-en body #ecCmpCard,html.ec-en body #ecTpList button,html.ec-en body #teslaPhone .tp-action,html.ec-en body #ecAcctWin .list,html.ec-en body #ecAcctWin button.b.row,html.ec-en body #ecGate .ecgc.ecn,html.ec-en body #ecGate .ecn .ecgs,html.ec-en body #settingsPanel.ecPro .ecSetHeadTxt,html.ec-en body #characterPanel.ecCharPro .character-head,html.ec-en body #onlinePanel.ecOnPro .ecSetHeadTxt,html.ec-en body #ecAcctWin .card,html.ec-en body #ecAcctWin#ecAcctWin .list,html.ec-en body #ecAcctWin .cfm{text-align:left!important}
+html.ec-en #ecAcctWin .ch svg,html.ec-en #ecWClose svg{transform:scaleX(-1)}
+html.ec-en body #ecAcctWin .grp:after{background:linear-gradient(270deg,rgba(143,216,255,.3),transparent)!important}
+html body #ecAcctWin #ecWLang .ecLgPill{font:700 11px/1 system-ui,Tahoma,sans-serif;color:#04140f;background:linear-gradient(180deg,#7ef0c0,#2ee6a0);border-radius:999px;padding:6px 10px;white-space:nowrap;letter-spacing:.02em;box-shadow:0 2px 8px rgba(46,230,160,.22);direction:inherit}
+html body #ecAcctWin #ecWLang .ic{color:#2ee6a0}
+html body #ecAcctWin #ecWLang:active{transform:scale(.98)}
+@media (max-height:460px){html body #ecAcctWin#ecAcctWin #ecWLang{grid-column:2!important;grid-row:5!important;margin-top:0!important}}
+</style>
+<script>(function(){
+"use strict";
+if(window.__ecLang)return;window.__ecLang=1;
+var KEY='earthCraftLang',VER='1',SRC='./lang-en.json?v='+VER;
+var AR=/[\u0600-\u06FF]/;
+var MAP=null,FRAG=[],ready=false,loading=false,waiters=[],CACHE=new Map();
+var oT=new WeakMap(),oA=new WeakMap();
+var ROOT=document.documentElement;
+var baseDir=ROOT.getAttribute('dir'),baseLang=ROOT.getAttribute('lang');
+var ATTRS=['placeholder','title','aria-label','alt'];
+
+function get(){try{return localStorage.getItem(KEY)==='en'?'en':'ar'}catch(e){return 'ar'}}
+function put(v){try{localStorage.setItem(KEY,v)}catch(e){}}
+
+function pad(o,t){return (o.match(/^\s*/)||[''])[0]+t+(o.match(/\s*$/)||[''])[0]}
+
+function trStr(s){
+  if(!MAP||!s)return null;
+  var t=String(s).trim();
+  if(!t||!AR.test(t))return null;
+  if(CACHE.has(t))return CACHE.get(t);
+  var out=null,i,k;
+  if(MAP[t]!==undefined){out=MAP[t]}
+  else{
+    var cur=t;
+    for(i=0;i<FRAG.length;i++){k=FRAG[i];if(cur.indexOf(k)>-1){cur=cur.split(k).join(MAP[k]);if(!AR.test(cur))break}}
+    if(AR.test(cur)){
+      cur=cur.replace(/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+/g,function(w){
+        if(MAP[w]!==undefined)return MAP[w];
+        var w2=w.replace(/^[^\u0621-\u064A]+|[^\u0621-\u064A]+$/g,'');
+        if(w2&&MAP[w2]!==undefined)return w.replace(w2,MAP[w2]);
+        return w;
+      });
+    }
+    if(!AR.test(cur))out=cur;
+  }
+  if(CACHE.size>3000)CACHE.clear();
+  CACHE.set(t,out);
+  return out;
+}
+
+function skip(n){
+  var p=n.parentNode;if(!p)return true;
+  var nm=p.nodeName;
+  if(nm==='SCRIPT'||nm==='STYLE'||nm==='NOSCRIPT'||nm==='TEXTAREA'||nm==='CANVAS'||nm==='CODE'||nm==='PRE')return true;
+  if(p.closest&&p.closest('[data-ecnotr]'))return true;
+  return false;
+}
+function trNode(n){
+  if(!n||n.nodeType!==3)return;
+  var cur=n.nodeValue;
+  if(!cur||!AR.test(cur))return;
+  if(skip(n))return;
+  var m=trStr(cur);if(m==null)return;
+  oT.set(n,cur);
+  n.nodeValue=pad(cur,m);
+}
+function trAttr(el,a){
+  if(!el||el.nodeType!==1||!el.getAttribute)return;
+  var v=el.getAttribute(a);
+  if(!v||!AR.test(v))return;
+  var m=trStr(v);if(m==null)return;
+  var o=oA.get(el);if(!o){o={};oA.set(el,o)}
+  o[a]=v;
+  el.setAttribute(a,m);
+}
+function nodes(root){
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null,false),n,out=[];
+  while((n=w.nextNode()))out.push(n);
+  return out;
+}
+function walk(root){
+  var list=nodes(root),i;
+  for(i=0;i<list.length;i++)trNode(list[i]);
+  var els=root.querySelectorAll?root.querySelectorAll('[placeholder],[title],[aria-label],[alt]'):[];
+  for(i=0;i<els.length;i++){for(var j=0;j<ATTRS.length;j++)trAttr(els[i],ATTRS[j])}
+}
+function trEl(el){
+  if(!el||el.nodeType!==1)return;
+  var nm=el.nodeName;
+  if(nm==='SCRIPT'||nm==='STYLE'||nm==='NOSCRIPT')return;
+  if(el.closest&&el.closest('[data-ecnotr]'))return;
+  walk(el);
+  for(var j=0;j<ATTRS.length;j++)trAttr(el,ATTRS[j]);
+}
+function restore(root){
+  var list=nodes(root||document.body),i,o;
+  for(i=0;i<list.length;i++){o=oT.get(list[i]);if(o!==undefined){list[i].nodeValue=o;oT.delete(list[i])}}
+  var els=(root||document.body).querySelectorAll('[placeholder],[title],[aria-label],[alt]');
+  for(i=0;i<els.length;i++){var oo=oA.get(els[i]);if(!oo)continue;for(var a in oo){els[i].setAttribute(a,oo[a])}oA.delete(els[i])}
+}
+
+function pill(){
+  var p=document.getElementById('ecLgPill');
+  if(!p)return;
+  var en=get()==='en';
+  p.textContent=en?'\uD83C\uDDEC\uD83C\uDDE7 English':'\uD83C\uDDEA\uD83C\uDDE6 \u0627\u0644\u0639\u0631\u0628\u064a\u0629';
+}
+function apply(mode){
+  if(mode==='en'){
+    ROOT.classList.add('ec-en');
+    ROOT.setAttribute('dir','ltr');
+    ROOT.setAttribute('lang','en');
+    if(MAP)walk(document.body);
+  }else{
+    ROOT.classList.remove('ec-en');
+    if(baseDir!==null)ROOT.setAttribute('dir',baseDir);else ROOT.removeAttribute('dir');
+    if(baseLang!==null)ROOT.setAttribute('lang',baseLang);else ROOT.removeAttribute('lang');
+    restore(document.body);
+  }
+  pill();
+}
+function load(cb){
+  if(cb)waiters.push(cb);
+  if(MAP){var w=waiters;waiters=[];for(var i=0;i<w.length;i++){try{w[i]()}catch(e){}}return}
+  if(loading)return;
+  loading=true;
+  fetch(SRC,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+    var m={},k;
+    for(k in j){m[k]=j[k]}
+    MAP=m;
+    FRAG=Object.keys(m).filter(function(s){return s.length>=6}).sort(function(a,b){return b.length-a.length});
+    ready=true;loading=false;
+    var w=waiters;waiters=[];
+    for(var i=0;i<w.length;i++){try{w[i]()}catch(e){}}
+  }).catch(function(){loading=false;waiters=[]});
+}
+function toggle(){
+  var next=get()==='en'?'ar':'en';
+  put(next);
+  if(next==='en'){
+    if(MAP){apply('en')}
+    else{apply('en');load(function(){apply('en')})}
+  }else{apply('ar')}
+}
+
+document.addEventListener('click',function(e){
+  var t=e.target;
+  while(t&&t!==document){
+    if(t.id==='ecWLang'){e.preventDefault();e.stopPropagation();toggle();return}
+    t=t.parentNode;
+  }
+},true);
+
+var mo=new MutationObserver(function(ms){
+  if(get()!=='en'||!MAP)return;
+  for(var i=0;i<ms.length;i++){
+    var m=ms[i];
+    if(m.type==='characterData'){trNode(m.target)}
+    else if(m.type==='attributes'){trAttr(m.target,m.attributeName)}
+    else{var an=m.addedNodes;for(var j=0;j<an.length;j++){var nd=an[j];if(nd.nodeType===3)trNode(nd);else if(nd.nodeType===1)trEl(nd)}}
+  }
+});
+try{mo.observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS})}catch(e){}
+
+setInterval(function(){
+  if(get()!=='en')return;
+  if(document.hidden)return;
+  if(MAP)walk(document.body);
+  pill();
+},1500);
+
+try{
+  var F=CanvasRenderingContext2D.prototype.fillText;
+  CanvasRenderingContext2D.prototype.fillText=function(t,x,y,mw){
+    if(get()==='en'&&typeof t==='string'&&AR.test(t)){var m=trStr(t);if(m!=null)t=m}
+    return mw===undefined?F.call(this,t,x,y):F.call(this,t,x,y,mw);
+  };
+}catch(e){}
+
+window.ecLang={toggle:toggle,apply:apply,get:get,map:function(){return MAP}};
+
+if(get()==='en'){
+  if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){load(function(){apply('en')})})}
+  else{load(function(){apply('en')})}
+}else{
+  var idle=window.requestIdleCallback||function(f){setTimeout(f,3000)};
+  try{idle(function(){load()})}catch(e){}
+}
+})();
+</script></body></html>
