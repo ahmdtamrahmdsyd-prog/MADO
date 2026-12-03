@@ -10524,7 +10524,7 @@ for(var i=0;i<4;i++){var a=i*Math.PI/2+Math.PI/4;var ax=Math.cos(a)*0.68,az=Math
 var arm=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.08,0.1),matDark);arm.position.set(ax*0.5,0,az*0.5);arm.rotation.y=-a;g.add(arm);
 var mot=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.1,0.16,8),matSteel);mot.position.set(ax,0.06,az);g.add(mot);
 var rot=new THREE.Mesh(new THREE.CylinderGeometry(0.36,0.36,0.03,12),matNeon);rot.position.set(ax,0.15,az);g.add(rot);
-anim.push(function(rt){return function(t){rt.rotation.y=t*18}})(rot);
+(function(rt){anim.push(function(t){rt.rotation.y=t*18})})(rot);
 var lg=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.06,0.1),matRed);lg.position.set(ax,0.02,az);g.add(lg)}
 return g}
 function mkCar(){
