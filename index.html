@@ -10467,12 +10467,12 @@ const g=new THREE.Group();g.visible=false;
 const tex=new THREE.TextureLoader().load('./loading-screen.png');
 if('colorSpace' in tex)tex.colorSpace=THREE.SRGBColorSpace;
 tex.anisotropy=lvl<=1?1:4;
-const frameMat=new THREE.MeshStandardMaterial({color:0x1b2432,metalness:.85,roughness:.35});
+const frameMat=new THREE.MeshBasicMaterial({color:0x2a3a50});
 const neonMat=new THREE.MeshBasicMaterial({color:0x5ef0ff});
 const screenMat=new THREE.MeshBasicMaterial({map:tex});
 function screen(x,y,z,w,hh,rot){
 const grp=new THREE.Group();grp.position.set(x,y,z);grp.rotation.y=rot;
-const back=new THREE.Mesh(new THREE.BoxGeometry(w+2.4,hh+2.4,1.2),frameMat);grp.add(back);
+const back=new THREE.Mesh(new THREE.BoxGeometry(w+2.4,hh+2.4,1.2),frameMat);grp.add(back);const rim=new THREE.Mesh(new THREE.BoxGeometry(w+2.4,hh+2.4,.25),new THREE.MeshBasicMaterial({color:0x0b1220}));rim.position.z=-.62;grp.add(rim);
 const pl=new THREE.Mesh(new THREE.PlaneGeometry(w,hh),screenMat);pl.position.z=.72;grp.add(pl);
 const n1=new THREE.Mesh(new THREE.BoxGeometry(w+2.4,.55,.4),neonMat);n1.position.set(0,hh/2+1.2,.78);grp.add(n1);
 const n2=n1.clone();n2.position.y=-hh/2-1.2;grp.add(n2);
