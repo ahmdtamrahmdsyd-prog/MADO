@@ -10476,7 +10476,7 @@ const pl=new THREE.Mesh(new THREE.PlaneGeometry(w,hh),screenMat);pl.position.z=.
 const n1=new THREE.Mesh(new THREE.BoxGeometry(w+2.4,.55,.4),neonMat);n1.position.set(0,hh/2+1.2,.78);grp.add(n1);
 const n2=n1.clone();n2.position.y=-hh/2-1.2;grp.add(n2);
 const gh=Math.max(2,y-Y0);const py=new THREE.Mesh(new THREE.BoxGeometry(1.1,gh,1.1),frameMat);py.position.y=-(hh/2+2+gh/2);grp.add(py);
-{var SS=window.__cityScreenSolids=window.__cityScreenSolids||[];SS.push({x:x,z:z,r:.95,y0:Y0,y1:y-hh/2-2});var _by=y-hh/2-1.4,_ty=y+hh/2+1.4,_n=Math.max(2,Math.round(w/3));for(var _i=0;_i<=_n;_i++){var _t=-w/2+w*_i/_n;SS.push({x:x+_t*Math.cos(rot),z:z-_t*Math.sin(rot),r:1.05,y0:_by,y1:_ty})}}
+{var SS=window.__cityScreenSolids=window.__cityScreenSolids||[];SS.push({x:x,z:z,r:.95,y0:Y0,y1:y-hh/2-2});var _by=y-hh/2-1.4,_ty=y+hh/2+1.5,_n=Math.max(2,Math.ceil(w/2));for(var _i=0;_i<=_n;_i++){var _t=-w/2+w*_i/_n;SS.push({x:x+_t*Math.cos(rot),z:z-_t*Math.sin(rot),r:1.05,y0:_by,y1:_ty})}}
 g.add(grp);return grp}
 screen(2.5,Y0+19,-52,28,16,0);
 if(lvl>=2){screen(2.5,Y0+20,56,24,14,Math.PI)}
