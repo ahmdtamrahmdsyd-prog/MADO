@@ -10486,6 +10486,7 @@ scene.add(g);window.__cityScreens=g;try{var _rr=R.render.bind(R);R.render=functi
 var SKYC=0x87ceeb,COLDC=0x63c6ef;setInterval(function(){try{if(!pl||!scene)return;var _sk=scene.background&&scene.background.getHex?scene.background.getHex():-1;var _cold=Math.abs(_sk-COLDC)<6;if(Math.abs(pl.z)<80){if(scene.background&&scene.background.getHex&&Math.abs(_sk-SKYC)<6){scene.background.set(COLDC);if(scene.fog&&scene.fog.color)scene.fog.color.set(COLDC)}}else{if(scene.background&&scene.background.getHex&&_cold){scene.background.set(SKYC);if(scene.fog&&scene.fog.color)scene.fog.color.set(SKYC)}}}catch(e){}},700);
 }catch(e){window.__cityScreenErr=String(e&&e.message||e)}
 })();
+</script>
 <script>
 (function(){
 try{
