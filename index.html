@@ -1746,21 +1746,24 @@ function cityCol(x,z,p){
     if((lv==6||lv==9)&&lu%4==2)p(Y0,17);
   }else if(r<.55){
     if(lu>=3&&lu<=12&&lv>=3&&lv<=12){
-      const eu=lu==3||lu==12,ev=lv==3||lv==12,wall=R(3)<.5?20:6;p(Y0,6);
+      const eu=lu==3||lu==12,ev=lv==3||lv==12,wall=R(3)<.6?6:20;p(Y0,6);
       for(let y=1;y<=4;y++){
-        if(eu||ev){const door=lv==3&&(lu==7||lu==8)&&y<=2,win=!(eu&&ev)&&y==2&&(eu?lv%3==0:lu%3==0);p(Y0+y,door?0:win?17:wall)}
+        if(eu&&ev)p(Y0+y,21);
+        else if(eu||ev){const door=lv==3&&(lu==7||lu==8)&&y<=2,win=y==2&&(eu?lv%3==0:lu%3==0);p(Y0+y,door?0:win?17:wall)}
         else if(lu==7&&lv==7&&y==4)p(Y0+y,21)}
-      p(Y0+5,8);if(lu>=4&&lu<=11&&lv>=4&&lv<=11)p(Y0+6,8);if(lu>=5&&lu<=10&&lv>=5&&lv<=10)p(Y0+7,8);
+      p(Y0+5,8);if(lu==3||lu==12||lv==3||lv==12)p(Y0+5,21);
+      if(lu>=4&&lu<=11&&lv>=4&&lv<=11)p(Y0+6,8);if(lu>=5&&lu<=10&&lv>=5&&lv<=10)p(Y0+7,8);
     }
   }else if(r<.72){
     if(lu>=2&&lu<=13&&lv>=2&&lv<=13){
-      const eu=lu==2||lu==13,ev=lv==2||lv==13,nf=4+Math.floor(R(4)*(cj>=2&&cj<=5?11:6)),Ht=4*nf,wall=R(5)<.5?24:20;p(Y0,24);
+      const eu=lu==2||lu==13,ev=lv==2||lv==13,nf=4+Math.floor(R(4)*(cj>=2&&cj<=5?11:6)),Ht=4*nf,wall=R(5)<.55?6:20;p(Y0,24);
       for(let y=1;y<=Ht;y++){
-        if(eu||ev){const door=lv==2&&(lu==7||lu==8)&&y<=3,win=!(eu&&ev)&&y%4!=0&&(eu?lv%2==0:lu%2==0);p(Y0+y,door?0:win?17:wall)}
-        else if(y%4==0||y==Ht)p(Y0+y,6);
+        if(eu&&ev)p(Y0+y,21);
+        else if(eu||ev){const door=lv==2&&(lu==7||lu==8)&&y<=3,win=y%4!=0&&(eu?lv%2==0:lu%2==0);p(Y0+y,door?0:y%4==0?21:win?17:wall)}
+        else if(y%4==0||y==Ht)p(Y0+y,8);
         else if(lu==7&&lv==7&&y%4==3)p(Y0+y,21)}
-      if(eu||ev)p(Y0+Ht+1,24);
-      if(lu==7&&lv==7){for(let y=1;y<=5;y++)p(Y0+Ht+y,24);p(Y0+Ht+6,21)}
+      if(eu||ev)p(Y0+Ht+1,21);
+      if(lu==7&&lv==7){for(let y=1;y<=5;y++)p(Y0+Ht+y,20);p(Y0+Ht+6,17)}
     }
   }else{
     p(Y0,8);
