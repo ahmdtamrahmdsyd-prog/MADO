@@ -10619,8 +10619,11 @@ var cx0=ci3*20,cz0=cj3*20-80,park=hash(ci3*7+1,cj3*13+5)<.26;
 if(DECOR3.lamps){var lc=[[1,1],[1,14],[14,1],[14,14]];
 var hL=Math.floor(hash(ci3*11+3,cj3*17+7)*4);lc=[lc[hL],lc[(hL+2)%4]];
 for(var li=0;li<2;li++){var wx=cx0+lc[li][0]+.5,wz=cz0+lc[li][1]+.5;
-P2(geoLBase,matSteel,wx,Y0+.17,wz);P2(geoLampPole,matDark,wx,Y0+1.85,wz);P2(geoLampArm,matDark,wx+.4,Y0+3.62,wz);P2(geoLampHead,matNeon,wx+.75,Y0+3.5,wz);P2(geoLBulb,matNeon,wx+.75,Y0+3.32,wz);
-if(!clr3(wx,wz))sol(wx,wz,.4,Y0+.9,Y0+4.7)}}
+var dy=0;while(dy<3&&get(Math.floor(wx),Y0+1+dy,Math.floor(wz)))dy++;
+if(dy>=3)continue;
+var YY=Y0+dy;
+P2(geoLBase,matSteel,wx,YY+.17,wz);P2(geoLampPole,matDark,wx,YY+1.85,wz);P2(geoLampArm,matDark,wx+.4,YY+3.62,wz);P2(geoLampHead,matNeon,wx+.75,YY+3.5,wz);P2(geoLBulb,matNeon,wx+.75,YY+3.32,wz);
+if(!clr3(wx,wz))sol(wx,wz,.4,YY+.9,YY+4.7)}}
 if(!park)continue;
 var bx=cx0+4,bz=cz0+4;
 if(DECOR3.fountain){var fx=bx+8,fz=bz+8;P2(geoFBase,matDark,fx,Y0+.11,fz);P2(geoFBasin,matSteel,fx,Y0+.4,fz);P2(geoFRim,matNeon,fx,Y0+.82,fz);P2(geoFWater,matWater,fx,Y0+.75,fz);P2(geoFCol,matSteel,fx,Y0+1.4,fz);P2(geoFJet,matWater,fx,Y0+2.1,fz);P2(geoFGlow,matNeon,fx,Y0+2.95,fz);sol(fx,fz,2.35,Y0+.9,Y0+3.8)}
