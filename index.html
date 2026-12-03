@@ -10338,7 +10338,7 @@ function trEl(el){
   var nm=el.nodeName;
   if(nm==='SCRIPT'||nm==='STYLE'||nm==='NOSCRIPT')return;
   if(el.closest&&el.closest('[data-ecnotr]'))return;
-  walk(el);fixDir(el);
+  walk(el);fixDir(el);if(el.querySelector&&el.querySelector('#ecLgPill'))pill();
   for(var j=0;j<ATTRS.length;j++)trAttr(el,ATTRS[j]);
 }
 function restore(root){
@@ -10353,7 +10353,7 @@ function pill(){
   var p=document.getElementById('ecLgPill');
   if(!p)return;
   var en=get()==='en';
-  p.textContent=en?'\uD83C\uDDEC\uD83C\uDDE7 English':'\uD83C\uDDEA\uD83C\uDDEC \u0627\u0644\u0639\u0631\u0628\u064a\u0629';
+  var _t=en?'\uD83C\uDDEC\uD83C\uDDE7 English':'\uD83C\uDDEA\uD83C\uDDEC \u0627\u0644\u0639\u0631\u0628\u064a\u0629';if(p.textContent!==_t)p.textContent=_t;
 }
 function apply(mode){
   if(mode==='en'){
