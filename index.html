@@ -10516,6 +10516,7 @@ var beam=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,70,8),new THREE.MeshB
 beam.position.y=110;tower.add(beam);
 if(lvl>=2){for(var p=0;p<3;p++){var an=p*Math.PI*2/3;var pn=new THREE.Mesh(new THREE.PlaneGeometry(9,5),matPink);pn.position.set(Math.cos(an)*11,11,Math.sin(an)*11);pn.lookAt(new THREE.Vector3(TX,Y0+11,TZ));tower.add(pn);(function(pn,an){anim.push(function(t){pn.position.set(Math.cos(an+t*0.35)*11,11+Math.sin(t*1.4+an)*0.5,Math.sin(an+t*0.35)*11);pn.lookAt(new THREE.Vector3(TX,Y0+11,TZ))})})(pn,an)}}
 G.add(tower);
+window.__cityExtraSolids=(window.__cityExtraSolids||[]).concat([{x:TX,z:TZ,r:12.2,y0:Y0,y1:Y0+4.2},{x:TX,z:TZ,r:5.9,y0:Y0+4.2,y1:Y0+56},{x:TX,z:TZ,r:4.7,y0:Y0+56,y1:Y0+61},{x:TX,z:TZ,r:2.0,y0:Y0+61,y1:Y0+77}]);
 function mkDrone(){
 var g=new THREE.Group();
 var b=new THREE.Mesh(new THREE.BoxGeometry(0.95,0.3,0.95),matBody);g.add(b);
@@ -10573,6 +10574,8 @@ var trk2=new THREE.Mesh(new THREE.TorusGeometry(64,0.16,4,72),matSteel);trk2.rot
 var cn=lvl>=3?4:2;var clen=6.4;var cars2=[];
 for(var c=0;c<cn;c++){var carr=mkCarriage(clen,c===0);G.add(carr);cars2.push(carr)}
 anim.push(function(t){var ang=t*0.15;for(var q=0;q<cars2.length;q++){var a2=ang-q*(clen+0.9)/64;var m=cars2[q];m.position.set(Math.cos(a2)*64,Y0+18.4,Math.sin(a2)*64);m.rotation.y=-a2-Math.PI/2}});
+window.__cityExtraSolids=window.__cityExtraSolids||[];
+for(var mi=0;mi<184;mi++){var ma=mi*Math.PI*2/184;window.__cityExtraSolids.push({x:Math.cos(ma)*64,z:Math.sin(ma)*64,r:.95,y0:Y0+16.9,y1:Y0+18.6})}
 }
 if(lvl>=3){
 var fly=[];
@@ -10654,6 +10657,7 @@ for(var pj=0;pj<e2.l.length;pj++){var q2=e2.l[pj];d4.position.set(q2.x,q2.y,q2.z
 im.instanceMatrix.needsUpdate=true;G.add(im)}
 window.__cityDecorCount=spots.length;
 if(window.__cityScreenSolids)for(var ssi=0;ssi<window.__cityScreenSolids.length;ssi++)CSOL.push(window.__cityScreenSolids[ssi]);
+if(window.__cityExtraSolids)for(var esi=0;esi<window.__cityExtraSolids.length;esi++)CSOL.push(window.__cityExtraSolids[esi]);
 var SB={};for(var si2=0;si2<CSOL.length;si2++){var so=CSOL[si2],bk=(Math.floor(so.x/40)+500)*2000+(Math.floor(so.z/40)+500);(SB[bk]=SB[bk]||[]).push(so)}
 window.__citySolidHit=function(px,py,pz){var bx2=Math.floor(px/40)+500,bz2=Math.floor(pz/40)+500;
 for(var dx=-1;dx<=1;dx++)for(var dz=-1;dz<=1;dz++){var a=SB[(bx2+dx)*2000+bz2+dz];if(!a)continue;
