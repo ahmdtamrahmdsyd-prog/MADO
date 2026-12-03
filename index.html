@@ -10259,7 +10259,7 @@ html body #ecAcctWin #ecWLang:active{transform:scale(.98)}
 <script>(function(){
 "use strict";
 if(window.__ecLang)return;window.__ecLang=1;
-var KEY='earthCraftLang',VER='1',SRC='./lang-en.json?v='+VER;
+var KEY='earthCraftLang',VER='2',SRC='./lang-en.json?v='+VER;
 var AR=/[\u0600-\u06FF]/;
 var MAP=null,FRAG=[],ready=false,loading=false,waiters=[],CACHE=new Map();
 var oT=new WeakMap(),oA=new WeakMap();
@@ -10352,7 +10352,7 @@ function pill(){
   var p=document.getElementById('ecLgPill');
   if(!p)return;
   var en=get()==='en';
-  p.textContent=en?'\uD83C\uDDEC\uD83C\uDDE7 English':'\uD83C\uDDEA\uD83C\uDDE6 \u0627\u0644\u0639\u0631\u0628\u064a\u0629';
+  p.textContent=en?'\uD83C\uDDEC\uD83C\uDDE7 English':'\uD83C\uDDEA\uD83C\uDDEC \u0627\u0644\u0639\u0631\u0628\u064a\u0629';
 }
 function apply(mode){
   if(mode==='en'){
@@ -10377,7 +10377,7 @@ function load(cb){
     var m={},k;
     for(k in j){m[k]=j[k]}
     MAP=m;
-    FRAG=Object.keys(m).filter(function(s){return s.length>=6}).sort(function(a,b){return b.length-a.length});
+    FRAG=Object.keys(m).filter(function(s){return s.length>=6||(s.length>=4&&s.charAt(s.length-1)===':')}).sort(function(a,b){return b.length-a.length});
     ready=true;loading=false;
     var w=waiters;waiters=[];
     for(var i=0;i<w.length;i++){try{w[i]()}catch(e){}}
