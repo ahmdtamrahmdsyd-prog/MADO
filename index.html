@@ -10526,6 +10526,10 @@ var mot=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.1,0.16,8),matSteel);mot.
 var rot=new THREE.Mesh(new THREE.CylinderGeometry(0.36,0.36,0.03,12),matNeon);rot.position.set(ax,0.15,az);g.add(rot);
 (function(rt){anim.push(function(t){rt.rotation.y=t*18})})(rot);
 var lg=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.06,0.1),matRed);lg.position.set(ax,0.02,az);g.add(lg)}
+var sk1=new THREE.Mesh(new THREE.BoxGeometry(0.75,0.06,0.08),matSteel);sk1.position.set(0,-0.3,0.25);g.add(sk1);
+var sk2=sk1.clone();sk2.position.z=-0.25;g.add(sk2);
+var ant=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,0.42,4),matDark);ant.position.set(-0.2,0.4,0);g.add(ant);
+var atp=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.07,0.07),matRed);atp.position.set(-0.2,0.63,0);g.add(atp);
 return g}
 function mkCar(){
 var g=new THREE.Group();
@@ -10540,29 +10544,41 @@ var h1=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.16,0.45),matNeon);h1.position
 var h2=h1.clone();h2.position.z=-0.4;g.add(h2);
 var b1=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.16,0.45),matRed);b1.position.set(-2.05,0,0.4);g.add(b1);
 var b2=b1.clone();b2.position.z=-0.4;g.add(b2);
+var spl=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.08,1.5),matSteel);spl.position.set(-1.95,0.6,0);g.add(spl);
+var sp1=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.28,0.12),matDark);sp1.position.set(-1.85,0.42,0.5);g.add(sp1);
+var sp2=sp1.clone();sp2.position.z=-0.5;g.add(sp2);
+var ugl=new THREE.Mesh(new THREE.BoxGeometry(2.6,0.06,1.2),matNeon);ugl.position.set(0,-0.33,0);g.add(ugl);
+var intk=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.18,0.34),matDark);intk.position.set(0.9,0.38,0);g.add(intk);
 return g}
-function mkCarriage(len){
+function mkCarriage(len,head){
 var g=new THREE.Group();
 var body=new THREE.Mesh(new THREE.BoxGeometry(len,1.5,2.2),matBody);body.position.y=0.95;g.add(body);
 var roof=new THREE.Mesh(new THREE.BoxGeometry(len-0.4,0.2,2.0),matSteel);roof.position.y=1.78;g.add(roof);
+var ac=new THREE.Mesh(new THREE.BoxGeometry(1.4,0.22,1.2),matDark);ac.position.set(-len*0.15,1.95,0);g.add(ac);
 var win=new THREE.Mesh(new THREE.BoxGeometry(len-1.1,0.5,2.26),matCab);win.position.y=1.25;g.add(win);
 var stripe=new THREE.Mesh(new THREE.BoxGeometry(len-0.2,0.16,2.28),matNeon);stripe.position.y=0.62;g.add(stripe);
 var skirt=new THREE.Mesh(new THREE.BoxGeometry(len,0.32,1.8),matDark);skirt.position.y=0.18;g.add(skirt);
 for(var w=0;w<2;w++){var px=w?len*0.3:-len*0.3;for(var s=-1;s<=1;s+=2){var wh=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.34,0.24,10),matDark);wh.rotation.x=Math.PI/2;wh.position.set(px,0.34,s*0.98);g.add(wh)}}
+if(head){
+var nose=new THREE.Mesh(new THREE.CylinderGeometry(0.72,1.06,1.7,4),matBody);nose.rotation.z=-Math.PI/2;nose.rotation.x=Math.PI/4;nose.position.set(len/2+0.75,0.95,0);g.add(nose);
+var ws=new THREE.Mesh(new THREE.BoxGeometry(0.55,0.55,1.75),matCab);ws.position.set(len/2-0.2,1.32,0);g.add(ws);
+var hl=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.18,0.42),matNeon);hl.position.set(len/2+1.5,0.75,0.55);g.add(hl);
+var hl2=hl.clone();hl2.position.z=-0.55;g.add(hl2)}
+var tl=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.6,1.8),matRed);tl.position.set(-len/2-0.03,1.0,0);g.add(tl);
 return g}
 if(lvl>=2){
 var trk=new THREE.Mesh(new THREE.TorusGeometry(64,0.45,4,72),matNeon);trk.rotation.x=Math.PI/2;trk.position.y=Y0+18;G.add(trk);
-var train=new THREE.Group();var cn=lvl>=3?4:2;var clen=6.4;
-for(var c=0;c<cn;c++){var carr=mkCarriage(clen);carr.position.x=c*clen;train.add(carr)}
-train.position.y=Y0+18.4;G.add(train);
-anim.push(function(t){var ang=t*0.15;train.position.set(Math.cos(ang)*64,Y0+18.4,Math.sin(ang)*64);train.rotation.y=-ang});
+var trk2=new THREE.Mesh(new THREE.TorusGeometry(64,0.16,4,72),matSteel);trk2.rotation.x=Math.PI/2;trk2.position.y=Y0+17.6;G.add(trk2);
+var cn=lvl>=3?4:2;var clen=6.4;var cars2=[];
+for(var c=0;c<cn;c++){var carr=mkCarriage(clen,c===0);G.add(carr);cars2.push(carr)}
+anim.push(function(t){var ang=t*0.15;for(var q=0;q<cars2.length;q++){var a2=ang-q*(clen+0.9)/64;var m=cars2[q];m.position.set(Math.cos(a2)*64,Y0+18.4,Math.sin(a2)*64);m.rotation.y=-a2-Math.PI/2}});
 }
 if(lvl>=3){
 var fly=[];
 for(var k=0;k<6;k++){var isCar=k<3;var mm=isCar?mkCar():mkDrone();if(isCar)mm.scale.setScalar(0.9);
 var rr=38+((k*17)%44);var hh=Y0+30+((k*13)%16);var ss=(k%2?1:-1)*(0.2+(k%3)*0.06);var ph=k*1.9;
 mm.position.set(Math.cos(ph)*rr,hh,Math.sin(ph)*rr);G.add(mm);fly.push({m:mm,r:rr,h:hh,s:ss,p:ph})}
-anim.push(function(t){for(var q=0;q<fly.length;q++){var f=fly[q];var aa=f.p+t*f.s;f.m.position.set(Math.cos(aa)*f.r,f.h+Math.sin(t*1.3+f.p)*1.6,Math.sin(aa)*f.r);f.m.rotation.y=-aa+Math.PI/2}});
+anim.push(function(t){for(var q=0;q<fly.length;q++){var f=fly[q];var aa=f.p+t*f.s;f.m.position.set(Math.cos(aa)*f.r,f.h+Math.sin(t*1.3+f.p)*1.6,Math.sin(aa)*f.r);f.m.rotation.y=-aa-Math.sign(f.s)*Math.PI/2}});
 }
 var FX=TX-18,FZ=TZ;
 var pool=new THREE.Mesh(new THREE.CylinderGeometry(7,7,1.4,20),matDark);pool.position.set(FX,Y0+0.7,FZ);G.add(pool);
@@ -10578,12 +10594,12 @@ try{
 var mtex=new THREE.TextureLoader().load('./loading-screen.png');
 if('colorSpace' in mtex)mtex.colorSpace=THREE.SRGBColorSpace;
 var mg=new THREE.Group();
-var mpl=new THREE.Mesh(new THREE.PlaneGeometry(26,15),new THREE.MeshBasicMaterial({map:mtex}));
-var mfr=new THREE.Mesh(new THREE.BoxGeometry(28.6,17.6,1.1),new THREE.MeshBasicMaterial({color:0x24344a}));mfr.position.z=-0.7;
-var mn1=new THREE.Mesh(new THREE.BoxGeometry(28.6,0.6,0.4),matNeon);mn1.position.set(0,8.5,0.1);
-var mn2=mn1.clone();mn2.position.y=-8.5;
+var mpl=new THREE.Mesh(new THREE.PlaneGeometry(15.5,9),new THREE.MeshBasicMaterial({map:mtex}));
+var mfr=new THREE.Mesh(new THREE.BoxGeometry(17.3,10.6,1.1),new THREE.MeshBasicMaterial({color:0x24344a}));mfr.position.z=-0.7;
+var mn1=new THREE.Mesh(new THREE.BoxGeometry(17.3,0.45,0.4),matNeon);mn1.position.set(0,5.05,0.1);
+var mn2=mn1.clone();mn2.position.y=-5.05;
 mg.add(mfr);mg.add(mpl);mg.add(mn1);mg.add(mn2);
-mg.position.set(2.5,Y0+10.5,-14);mg.visible=false;
+mg.position.set(2.5,Y0+8.6,-23);mg.visible=false;
 menuScr=mg;window.__menuScreen=mg;
 var attachScr=function(){if(typeof menuBeachGroup!=='undefined'&&menuBeachGroup){if(mg.parent!==menuBeachGroup)menuBeachGroup.add(mg)}else setTimeout(attachScr,300)};
 attachScr();
