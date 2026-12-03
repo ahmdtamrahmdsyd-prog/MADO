@@ -8640,7 +8640,7 @@ function openWin(){if(win||!ses())return;var a=ses();
  function say(t,err){msg.textContent=t;msg.className='msg'+(err?' err':'')}
  function refreshAv(photo){av.textContent='';if(photo){var im=document.createElement('img');im.src=photo;av.appendChild(im)}else{av.textContent=firstLetter(ses().u)}paintCircle(photo,ses().u)}
  refreshAv(phGet(a.u));
- ukey(a.u).then(getAcc).then(function(acc){if(acc&&acc.photo){phSet(a.u,acc.photo);refreshAv(acc.photo)}if(acc&&acc.created){try{var sn=win.querySelector('#ecWSince');if(sn)sn.textContent='عضو منذ '+new Date(acc.created).toLocaleDateString((window.ecLang&&window.ecLang.get()==='en')?'en-GB':'ar-EG',{year:'numeric',month:'long',day:'numeric'})}catch(e){}}}).catch(function(){});
+ ukey(a.u).then(getAcc).then(function(acc){if(acc&&acc.photo){phSet(a.u,acc.photo);refreshAv(acc.photo)}if(acc&&acc.created){try{var sn=win.querySelector('#ecWSince');if(sn)var _ecSince=function(){var _l=(window.ecLang&&window.ecLang.get()==='en')?'en-GB':'ar-EG';return 'عضو منذ '+new Date(acc.created).toLocaleDateString(_l,{year:'numeric',month:'long',day:'numeric'})};sn.textContent=_ecSince();window.__ecSinceFmt=_ecSince}catch(e){}}}).catch(function(){});
  win.querySelector('#ecWClose').addEventListener('click',closeWin);
  win.querySelector('#ecWOut').addEventListener('click',function(){stopSync();clearSes();location.reload()});
  win.querySelector('#ecWLoc').addEventListener('click',function(){
@@ -10364,13 +10364,13 @@ function apply(mode){
   if(mode==='en'){
     ROOT.classList.add('ec-en');
     ROOT.setAttribute('dir','ltr');
-    ROOT.setAttribute('lang','en');fixDir(document.body);
+    ROOT.setAttribute('lang','en');fixDir(document.body);try{if(window.__ecSinceFmt)window.__ecSinceFmt()}catch(e){}
     if(MAP)walk(document.body);
   }else{
     ROOT.classList.remove('ec-en');
     if(baseDir!==null)ROOT.setAttribute('dir',baseDir);else ROOT.removeAttribute('dir');
     if(baseLang!==null)ROOT.setAttribute('lang',baseLang);else ROOT.removeAttribute('lang');
-    restore(document.body);restoreDir(document.body);
+    restore(document.body);restoreDir(document.body);try{if(window.__ecSinceFmt)window.__ecSinceFmt()}catch(e){}
   }
   pill();
 }
