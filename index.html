@@ -8632,6 +8632,7 @@ function openWin(){if(win||!ses())return;var a=ses();
  win.querySelector('#ecWOut').addEventListener('click',function(){stopSync();clearSes();location.reload()});
  win.querySelector('#ecWLoc').addEventListener('click',function(){
   form.innerHTML='<div class="cfm">هيتمسح عالمك المحفوظ على الجهاز فقط (بلوكات، ديكور، مكانك، نقاطك المحلية). عالم الأونلاين مش هيتلمس خالص.</div><div class="row2"><button id="ecLocOk" class="dng">تأكيد المسح</button><button id="ecLocNo">إلغاء</button></div>';
+  try{form.scrollIntoView({block:'nearest'})}catch(e){}
   form.querySelector('#ecLocNo').addEventListener('click',function(){form.innerHTML='';say('')});
   form.querySelector('#ecLocOk').addEventListener('click',function(){
    try{['earthCraftWorld_v3','earthCraftDecorations_v1','earthCraftPlacedHouses_v1','earthCraftLocalPos','earthCraftWaypoint','earthCraftSpaceMission_v1','earthCraftWild_v1','earthCraftCars_v1','earthCraftWorldTimeMode','earthCraftHotbar','earthCraftCharacter','earthCraftCharacterSize','shAuth'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}})}catch(e){}
@@ -8640,8 +8641,8 @@ function openWin(){if(win||!ses())return;var a=ses();
  });
  win.querySelector('#ecWDel').addEventListener('click',function(){
   var cu=ses()?ses().u:'';
-  form.innerHTML='<div class="cfm">حذف الحساب نهائيًا: الحساب هيتقفل على السيرفر ومش هتقدر تدخل بيه تاني، وبيانات عالمه المحفوظة على السيرفر هتتمسح. مفيش رجوع.</div><div class="row2"><input id="ecDelIn" dir="ltr" placeholder="اكتب '+cu+' للتأكيد"><button id="ecDelOk" class="dng">حذف</button></div><div class="row2"><button id="ecDelNo">إلغاء</button></div>';
-  var inp=form.querySelector('#ecDelIn');inp.focus();
+  form.innerHTML='<div class="cfm">حذف الحساب نهائيًا: هيتقفل على السيرفر ومش هتقدر تدخل بيه تاني، وبيانات عالمه المحفوظة على السيرفر هتتمسح. مفيش رجوع.</div><div class="row2"><input id="ecDelIn" dir="ltr" placeholder="اكتب '+cu+' للتأكيد"><button id="ecDelOk" class="dng">حذف</button><button id="ecDelNo">إلغاء</button></div>';
+  var inp=form.querySelector('#ecDelIn');try{form.scrollIntoView({block:'nearest'})}catch(e){}inp.focus();
   form.querySelector('#ecDelNo').addEventListener('click',function(){form.innerHTML='';say('')});
   form.querySelector('#ecDelOk').addEventListener('click',function(){
    if(String(inp.value).trim().toLowerCase()!==String(cu).trim().toLowerCase()){say('اكتب اليوزر بالظبط للتأكيد.',1);return}
