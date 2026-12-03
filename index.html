@@ -10602,6 +10602,12 @@ var geoHPad=new THREE.CylinderGeometry(.95,1.05,.22,10),geoHEm=new THREE.BoxGeom
 var geoEVPad=new THREE.BoxGeometry(2.4,.14,1.6),geoEVPost=new THREE.BoxGeometry(.5,1.5,.42),geoEVStrip=new THREE.BoxGeometry(.52,.2,.44);
 var geoBSeat=new THREE.BoxGeometry(.62,.16,1.9),geoBBack=new THREE.BoxGeometry(.14,.55,1.9),geoBLeg=new THREE.BoxGeometry(.5,.5,.16),geoBPost=new THREE.BoxGeometry(.12,2.2,.12),geoBCan=new THREE.BoxGeometry(1.35,.08,2.2);
 var geoSFrame=new THREE.BoxGeometry(2.1,2.5,.3),geoSFace=new THREE.PlaneGeometry(1.8,2.15);
+var geoFJet=new THREE.ConeGeometry(.3,1.5,8),geoFRim=new THREE.TorusGeometry(1.72,.13,6,16),geoFBase=new THREE.CylinderGeometry(2.15,2.3,.22,14);
+var geoLBase=new THREE.CylinderGeometry(.3,.38,.34,8),geoLBulb=new THREE.SphereGeometry(.16,8,8);
+geoFRim.rotateX(Math.PI/2);geoHRing.rotateX(Math.PI/3);
+var geoSLeg=new THREE.BoxGeometry(.18,1.1,.18);
+var geoHRing=new THREE.TorusGeometry(.95,.07,6,20);
+var geoEVBox=new THREE.BoxGeometry(.34,.5,.2),geoEVCord=new THREE.BoxGeometry(.06,.9,.06);
 var spots=[];
 var CSOL=[];
 sol(FX,FZ,7.3,Y0,Y0+2.6);
@@ -10610,25 +10616,25 @@ function clr3(x,z){return x>=-16&&x<=16&&z>=-27&&z<=15}
 function P2(geo,mt,x,y,z){if(!clr3(x,z))spots.push({g:geo,m:mt,x:x,y:y+1,z:z})}
 for(var ci3=-13;ci3<=2;ci3++)for(var cj3=0;cj3<=7;cj3++){
 var cx0=ci3*20,cz0=cj3*20-80,park=hash(ci3*7+1,cj3*13+5)<.26;
-if(DECOR3.lamps){var lc=[[0,0],[0,12],[12,0],[12,12]];
+if(DECOR3.lamps){var lc=[[1,1],[1,14],[14,1],[14,14]];
 var hL=Math.floor(hash(ci3*11+3,cj3*17+7)*4);lc=[lc[hL],lc[(hL+2)%4]];
 for(var li=0;li<2;li++){var wx=cx0+lc[li][0]+.5,wz=cz0+lc[li][1]+.5;
-P2(geoLampPole,matDark,wx,Y0+1.85,wz);P2(geoLampArm,matDark,wx+.4,Y0+3.62,wz);P2(geoLampHead,matNeon,wx+.75,Y0+3.5,wz);
+P2(geoLBase,matSteel,wx,Y0+.17,wz);P2(geoLampPole,matDark,wx,Y0+1.85,wz);P2(geoLampArm,matDark,wx+.4,Y0+3.62,wz);P2(geoLampHead,matNeon,wx+.75,Y0+3.5,wz);P2(geoLBulb,matNeon,wx+.75,Y0+3.32,wz);
 if(!clr3(wx,wz))sol(wx,wz,.4,Y0+.9,Y0+4.7)}}
 if(!park)continue;
 var bx=cx0+4,bz=cz0+4;
-if(DECOR3.fountain){var fx=bx+8,fz=bz+8;P2(geoFBasin,matSteel,fx,Y0+.4,fz);P2(geoFWater,matWater,fx,Y0+.75,fz);P2(geoFCol,matSteel,fx,Y0+1.4,fz);P2(geoFGlow,matNeon,fx,Y0+2.35,fz);sol(fx,fz,2.1,Y0+.9,Y0+3.8)}
-if(DECOR3.holo){var hx=bx+3.5,hz=bz+3.5;P2(geoHPad,matDark,hx,Y0+.11,hz);P2(geoHEm,matNeon,hx,Y0+.5,hz);P2(geoHCube,matHolo,hx,Y0+1.95,hz);sol(hx,hz,1.1,Y0+.9,Y0+3.7)}
-if(DECOR3.charge){var ex=bx+12.5,ez=bz+12.5;P2(geoEVPad,matDark,ex,Y0+.07,ez);P2(geoEVPost,matSteel,ex,Y0+.82,ez-.6);P2(geoEVStrip,matNeon,ex,Y0+1.35,ez-.6);P2(geoEVPost,matSteel,ex,Y0+.82,ez+.6);P2(geoEVStrip,matNeon,ex,Y0+1.35,ez+.6);sol(ex,ez-.6,.65,Y0+.9,Y0+2.6);sol(ex,ez+.6,.65,Y0+.9,Y0+2.6)}
+if(DECOR3.fountain){var fx=bx+8,fz=bz+8;P2(geoFBase,matDark,fx,Y0+.11,fz);P2(geoFBasin,matSteel,fx,Y0+.4,fz);P2(geoFRim,matNeon,fx,Y0+.82,fz);P2(geoFWater,matWater,fx,Y0+.75,fz);P2(geoFCol,matSteel,fx,Y0+1.4,fz);P2(geoFJet,matWater,fx,Y0+2.1,fz);P2(geoFGlow,matNeon,fx,Y0+2.95,fz);sol(fx,fz,2.35,Y0+.9,Y0+3.8)}
+if(DECOR3.holo){var hx=bx+3.5,hz=bz+3.5;P2(geoHPad,matDark,hx,Y0+.11,hz);P2(geoHEm,matNeon,hx,Y0+.5,hz);P2(geoHCube,matHolo,hx,Y0+1.95,hz);P2(geoHRing,matNeon,hx,Y0+1.95,hz);sol(hx,hz,1.1,Y0+.9,Y0+3.7)}
+if(DECOR3.charge){var ex=bx+12.5,ez=bz+12.5;P2(geoEVPad,matDark,ex,Y0+.07,ez);P2(geoEVPost,matSteel,ex,Y0+.82,ez-.6);P2(geoEVStrip,matNeon,ex,Y0+1.35,ez-.6);P2(geoEVBox,matDark,ex+.28,Y0+1.0,ez-.6);P2(geoEVCord,matDark,ex+.34,Y0+.55,ez-.6);P2(geoEVPost,matSteel,ex,Y0+.82,ez+.6);P2(geoEVStrip,matNeon,ex,Y0+1.35,ez+.6);P2(geoEVBox,matDark,ex+.28,Y0+1.0,ez+.6);P2(geoEVCord,matDark,ex+.34,Y0+.55,ez+.6);sol(ex,ez-.6,.65,Y0+.9,Y0+2.6);sol(ex,ez+.6,.65,Y0+.9,Y0+2.6)}
 if(DECOR3.benches){var bl=[[3,12],[12,3]];for(var bi=0;bi<2;bi++){var mx=bx+bl[bi][0]+.5,mz=bz+bl[bi][1]+.5;
 P2(geoBSeat,matSteel,mx,Y0+.55,mz);P2(geoBBack,matSteel,mx-.32,Y0+.85,mz);
 P2(geoBLeg,matDark,mx,Y0+.25,mz-.7);P2(geoBLeg,matDark,mx,Y0+.25,mz+.7);
 P2(geoBPost,matDark,mx-.5,Y0+1.1,mz-.85);P2(geoBPost,matDark,mx-.5,Y0+1.1,mz+.85);
 P2(geoBCan,matCan,mx,Y0+2.25,mz);sol(mx,mz,1.15,Y0+.9,Y0+2.5)}}
-if(DECOR3.screens){var cand=[[10,2],[4,13],[13,6],[2,8],[8,13],[12,11],[2,4],[6,6]];
-var h1=Math.floor(hash(ci3*3+7,cj3*5+11)*cand.length),h2=(h1+3)%cand.length;
+if(DECOR3.screens){var cand=[[13,6],[2,8],[8,13],[8,2]];
+var h1=Math.floor(hash(ci3*3+7,cj3*5+11)*cand.length),h2=(h1+2)%cand.length;
 var sl=[cand[h1],cand[h2]];for(var si=0;si<2;si++){var sx=bx+sl[si][0]+1,sz=bz+sl[si][1]+.5;
-P2(geoSFrame,matDark,sx,Y0+1.35,sz);P2(geoSFace,matAd,sx,Y0+1.4,sz+.17);sol(sx,sz,1.25,Y0+.9,Y0+3.8)}}
+P2(geoSLeg,matSteel,sx-.7,Y0+.55,sz);P2(geoSLeg,matSteel,sx+.7,Y0+.55,sz);P2(geoSFrame,matDark,sx,Y0+1.6,sz);P2(geoSFace,matAd,sx,Y0+1.65,sz+.17);sol(sx,sz,1.25,Y0+.9,Y0+3.8)}}
 }
 var dgroups={},d4=new THREE.Object3D();
 for(var pi=0;pi<spots.length;pi++){var sp2=spots[pi];var gk=sp2.g.uuid+'_'+sp2.m.uuid;(dgroups[gk]=dgroups[gk]||{g:sp2.g,m:sp2.m,l:[]}).l.push(sp2)}
