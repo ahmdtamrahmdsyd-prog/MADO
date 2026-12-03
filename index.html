@@ -1718,8 +1718,23 @@ let ELEV_ICON_COLS;ELEV_ICON_COLS=[[70,170,210],[165,170,175],[215,165,30]];
 const chunks=new Map(),ed=new Map(),ck=(a,b)=>(a+1048576)*2097152+(b+1048576),ckA=k=>Math.floor(k/2097152)-1048576,ckB=k=>k%2097152-1048576;
 function treeAt(x,z,h){if(Math.abs(z)<92||h<=SEA+1||h>=44||temp(x,z)>.72||plotAt(x,z))return 0;
 return hash(x*3+1,z*7+2)>(vn(x/55+3,z/55+8)>.5?.982:.993)?4+(hash(z,x)*2|0):0}
+/* ===== 2030 futuristic city blocks (ids 470-477) ===== */
+(function(){
+const CY=[92,238,255],CY2=[46,168,214],DK=[18,26,38],MT=[46,58,74],WH=[214,244,255];
+const mk=(id,f)=>{const t=nTile(f,0);B[id]=[t,t,t]};
+mk(470,(x,y)=>{if(x%8===0||y%8===0)return n(CY,6);if((x+y)%9===0)return n(CY2,8);return n([14,32,50],10)});
+mk(471,(x,y)=>{const c=(x===7||x===8||y===7||y===8);return c?n(WH,4):n(CY,10)});
+mk(472,(x,y)=>{const e=x===0||y===0||x===15||y===15;if(e)return n([30,40,54],8);if(x%5===0&&y%5===0)return n(MT,8);return n(DK,12)});
+mk(473,(x,y)=>{const e=x===0||y===0||x===15||y===15;if(e)return n([26,40,56],8);if((x+y)%11===0)return n([170,250,255],6);return n([96,226,255],10)});
+mk(474,(x,y)=>{if(y===7||y===8)return (x%6<3)?n([110,240,255],6):n([22,30,42],8);return n([26,32,44],12)});
+mk(475,(x,y)=>{const e=x%8===0||y%8===0;return e?n([150,168,186],8):n([104,118,136],10)});
+mk(476,(x,y)=>{if(x%4===2&&y%4===2)return n([120,246,255],6);return n([34,44,60],10)});
+mk(477,(x,y)=>{const e=x%8===0||y%8===0;return e?n([80,200,236],8):n([52,70,92],10)});
+if(typeof BLK_NAMES!=='undefined'){const nm={470:'مدينة 2030 · واجهة زجاج',471:'مدينة 2030 · شريط نيون',472:'مدينة 2030 · معدن داكن',473:'مدينة 2030 · نافذة مضيئة',474:'مدينة 2030 · طريق ذكي',475:'مدينة 2030 · رصيف',476:'مدينة 2030 · سطح تقني',477:'مدينة 2030 · أرضية مضيئة'};for(const k in nm)BLK_NAMES.push([+k,nm[k]])}
+})();
 function cityCol(x,z,p){
   const u=((x%CELL)+CELL)%CELL,ci=Math.floor(x/CELL),zz=z+HALF,cj=Math.floor(zz/CELL),v=zz-cj*CELL,R=a=>hash(ci*7+a,cj*13+5*a);
+  const PMAP={1:477,6:470,8:476,17:473,20:472,21:471,23:474,24:475};const _p=p;p=(x,y,id)=>_p(x,y,PMAP[id]||id);
   if(u<4||v<4){
     p(Y0,(u==1||u==2||v==1||v==2)?23:24);
     if((u==0&&(v==0||v==12))||(v==0&&u==12)){for(let y=1;y<=4;y++)p(Y0+y,24);p(Y0+5,21)}
@@ -5034,7 +5049,7 @@ setTimeout(()=>{
   const prepareSpace=()=>{if(menuMode&&!spaceGroup){createSpaceWorld();createSpaceStation();createAsteroids()}};
   if('requestIdleCallback' in window)requestIdleCallback(prepareSpace,{timeout:1800});else setTimeout(prepareSpace,900);
 },0);
-function setWorldObjectsVisible(v){for(const list of meshes.values())for(const m of list)m.visible=v;for(const c of cloudFields.values())c.root.visible=v;for(const list of critterAreas.values())for(const e of list)e.root.visible=v;sun.visible=v;moon.visible=v;sel.visible=false;}
+function setWorldObjectsVisible(v){try{if(window.__cityScreens)window.__cityScreens.visible=v}catch(e){}for(const list of meshes.values())for(const m of list)m.visible=v;for(const c of cloudFields.values())c.root.visible=v;for(const list of critterAreas.values())for(const e of list)e.root.visible=v;sun.visible=v;moon.visible=v;sel.visible=false;}
 let menuBeachGroup=null,menuPreviewAvatar=null,menuTerrainKeys=new Set(),menuOriginalMaterials=new Map(),menuTerrainMaterials=null;
 let menuAvatarIntroStart=0,menuAvatarIntroDone=false,menuTerrainBuildTimer=0,menuAvatarRotationY=0,menuAvatarDrag=null;
 const MENU_AVATAR_WAIT=0,MENU_AVATAR_REVEAL=1;
@@ -10441,5 +10456,32 @@ if(get()==='en'){
   var idle=window.requestIdleCallback||function(f){setTimeout(f,3000)};
   try{idle(function(){load()})}catch(e){}
 }
+})();
+</script>
+<script>
+(function(){
+try{
+if(typeof THREE==='undefined'||typeof scene==='undefined')return;
+const lvl=(typeof ecProfile!=='undefined')?ecProfile.i:2;
+const g=new THREE.Group();g.visible=false;
+const tex=new THREE.TextureLoader().load('./loading-screen.png');
+if('colorSpace' in tex)tex.colorSpace=THREE.SRGBColorSpace;
+tex.anisotropy=lvl<=1?1:4;
+const frameMat=new THREE.MeshStandardMaterial({color:0x1b2432,metalness:.85,roughness:.35});
+const neonMat=new THREE.MeshBasicMaterial({color:0x5ef0ff});
+const screenMat=new THREE.MeshBasicMaterial({map:tex});
+function screen(x,y,z,w,hh,rot){
+const grp=new THREE.Group();grp.position.set(x,y,z);grp.rotation.y=rot;
+const back=new THREE.Mesh(new THREE.BoxGeometry(w+2.4,hh+2.4,1.2),frameMat);grp.add(back);
+const pl=new THREE.Mesh(new THREE.PlaneGeometry(w,hh),screenMat);pl.position.z=.72;grp.add(pl);
+const n1=new THREE.Mesh(new THREE.BoxGeometry(w+2.4,.55,.4),neonMat);n1.position.set(0,hh/2+1.2,.78);grp.add(n1);
+const n2=n1.clone();n2.position.y=-hh/2-1.2;grp.add(n2);
+const gh=Math.max(2,y-Y0);const py=new THREE.Mesh(new THREE.BoxGeometry(1.1,gh,1.1),frameMat);py.position.y=-(hh/2+2+gh/2);grp.add(py);
+g.add(grp);return grp}
+screen(2.5,Y0+16,-16,26,15,0);
+if(lvl>=2){screen(2.5,Y0+22,26,24,14,Math.PI);screen(-20,Y0+18,2.5,22,12.5,Math.PI/2)}
+if(lvl>=3){screen(24,Y0+20,-24,18,10,-Math.PI/4)}
+scene.add(g);window.__cityScreens=g;
+}catch(e){window.__cityScreenErr=String(e&&e.message||e)}
 })();
 </script></body></html>
