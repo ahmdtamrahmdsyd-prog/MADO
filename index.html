@@ -10472,16 +10472,17 @@ const neonMat=new THREE.MeshBasicMaterial({color:0x5ef0ff});
 const screenMat=new THREE.MeshBasicMaterial({map:tex});
 function screen(x,y,z,w,hh,rot){
 const grp=new THREE.Group();grp.position.set(x,y,z);grp.rotation.y=rot;
-const back=new THREE.Mesh(new THREE.BoxGeometry(w+2.4,hh+2.4,1.2),frameMat);grp.add(back);const rim=new THREE.Mesh(new THREE.BoxGeometry(w+2.4,hh+2.4,.25),new THREE.MeshBasicMaterial({color:0x0b1220}));rim.position.z=-.62;grp.add(rim);
+const back=new THREE.Mesh(new THREE.BoxGeometry(w+2.4,hh+2.4,1.2),frameMat);grp.add(back);const rim=new THREE.Mesh(new THREE.BoxGeometry(w+2.4,hh+2.4,.25),new THREE.MeshBasicMaterial({color:0x0b1220}));rim.position.z=-.62;grp.add(rim);const b1=new THREE.Mesh(new THREE.BoxGeometry(w+2.4,.5,.3),neonMat);b1.position.set(0,hh/2+1.2,-.78);grp.add(b1);const b2=b1.clone();b2.position.y=-hh/2-1.2;grp.add(b2);
 const pl=new THREE.Mesh(new THREE.PlaneGeometry(w,hh),screenMat);pl.position.z=.72;grp.add(pl);
 const n1=new THREE.Mesh(new THREE.BoxGeometry(w+2.4,.55,.4),neonMat);n1.position.set(0,hh/2+1.2,.78);grp.add(n1);
 const n2=n1.clone();n2.position.y=-hh/2-1.2;grp.add(n2);
 const gh=Math.max(2,y-Y0);const py=new THREE.Mesh(new THREE.BoxGeometry(1.1,gh,1.1),frameMat);py.position.y=-(hh/2+2+gh/2);grp.add(py);
 g.add(grp);return grp}
-screen(2.5,Y0+16,-16,26,15,0);
-if(lvl>=2){screen(2.5,Y0+22,26,24,14,Math.PI);screen(-20,Y0+18,2.5,22,12.5,Math.PI/2)}
-if(lvl>=3){screen(24,Y0+20,-24,18,10,-Math.PI/4)}
+screen(2.5,Y0+19,-30,28,16,0);
+if(lvl>=2){screen(2.5,Y0+21,34,24,14,Math.PI);screen(-26,Y0+20,2.5,22,12.5,Math.PI/2)}
+if(lvl>=3){screen(28,Y0+22,-30,18,10,-Math.PI/4)}
 scene.add(g);window.__cityScreens=g;
+var SKYC=0x87ceeb,COLDC=0x63c6ef;setInterval(function(){try{if(!pl||!scene)return;if(Math.abs(pl.z)<80){if(scene.background&&scene.background.getHex&&scene.background.getHex()===SKYC){scene.background.set(COLDC);if(scene.fog&&scene.fog.color)scene.fog.color.set(COLDC)}}else{if(scene.background&&scene.background.getHex&&scene.background.getHex()===COLDC){scene.background.set(SKYC);if(scene.fog&&scene.fog.color)scene.fog.color.set(SKYC)}}}catch(e){}},700);
 }catch(e){window.__cityScreenErr=String(e&&e.message||e)}
 })();
 </script></body></html>
