@@ -10262,7 +10262,7 @@ if(window.__ecLang)return;window.__ecLang=1;
 var KEY='earthCraftLang',VER='3',SRC='./lang-en.json?v='+VER;
 var AR=/[\u0600-\u06FF]/;
 var MAP=null,FRAG=[],ready=false,loading=false,waiters=[],CACHE=new Map();
-var oT=new WeakMap(),oA=new WeakMap();
+var oT=new WeakMap(),oA=new WeakMap(),oD=new WeakMap();
 var ROOT=document.documentElement;
 var baseDir=ROOT.getAttribute('dir'),baseLang=ROOT.getAttribute('lang');
 var ATTRS=['placeholder','title','aria-label','alt'];
@@ -10338,7 +10338,7 @@ function trEl(el){
   var nm=el.nodeName;
   if(nm==='SCRIPT'||nm==='STYLE'||nm==='NOSCRIPT')return;
   if(el.closest&&el.closest('[data-ecnotr]'))return;
-  walk(el);
+  walk(el);fixDir(el);
   for(var j=0;j<ATTRS.length;j++)trAttr(el,ATTRS[j]);
 }
 function restore(root){
@@ -10348,6 +10348,7 @@ function restore(root){
   for(i=0;i<els.length;i++){var oo=oA.get(els[i]);if(!oo)continue;for(var a in oo){els[i].setAttribute(a,oo[a])}oA.delete(els[i])}
 }
 
+function markDir(el){if(!oD.has(el))oD.set(el,el.style.getPropertyValue('direction'));if(el.style.getPropertyValue('direction')!=='ltr')el.style.setProperty('direction','ltr','important')}function fixDir(root){if(!root||root.nodeType!==1)return;try{if(getComputedStyle(root).direction==='rtl')markDir(root);var els=root.querySelectorAll('*');for(var i=0;i<els.length;i++){if(getComputedStyle(els[i]).direction==='rtl')markDir(els[i])}}catch(e){}}function restoreDir(root){if(!root||root.nodeType!==1)return;try{var all=[root].concat([].slice.call(root.querySelectorAll('*')));for(var i=0;i<all.length;i++){var el=all[i];if(oD.has(el)){var o=oD.get(el);if(o)el.style.setProperty('direction',o);else el.style.removeProperty('direction');oD['delete'](el)}}}catch(e){}}
 function pill(){
   var p=document.getElementById('ecLgPill');
   if(!p)return;
@@ -10358,13 +10359,13 @@ function apply(mode){
   if(mode==='en'){
     ROOT.classList.add('ec-en');
     ROOT.setAttribute('dir','ltr');
-    ROOT.setAttribute('lang','en');
+    ROOT.setAttribute('lang','en');fixDir(document.body);
     if(MAP)walk(document.body);
   }else{
     ROOT.classList.remove('ec-en');
     if(baseDir!==null)ROOT.setAttribute('dir',baseDir);else ROOT.removeAttribute('dir');
     if(baseLang!==null)ROOT.setAttribute('lang',baseLang);else ROOT.removeAttribute('lang');
-    restore(document.body);
+    restore(document.body);restoreDir(document.body);
   }
   pill();
 }
