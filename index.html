@@ -5203,7 +5203,7 @@ if(coll(pl.x,pl.y,pl.z)||(window.__ecCarSolid&&window.__ecCarSolid(pl,was))||(wi
 updateLocalThirdPerson(dt);updateGameplayCamera(dt);if(housePlacement){houseUpdatePreview();houseApplyCamera()}else if(locked){houseUpdateNearPrompt()}houseUpdateSpawnFx(t);if(houseCinematic){const hc=houseCinematic,elapsed=t-hc.start,progress=Math.min(1,elapsed/hc.duration),angle=progress*Math.PI*2.15,r=hc.radius*(1-.22*progress),height=3.8+Math.sin(progress*Math.PI)*2.2;cam.position.set(hc.center.x+Math.cos(angle)*r,hc.center.y+height,hc.center.z+Math.sin(angle)*r);cam.lookAt(hc.center);if(progress>=1)houseCinematic=null;}
 updateChunks(locked?ecProfile.bud:40);syncBedDecor();syncDoorDecor();animateDoorDecor(t);updateDoorPrompt();updateStovePrompt();updateDecor3Prompts();updateSleepPrompt();
 worldClock=worldTimeMode==='night'?.75:.25;dayLight=worldTimeMode==='night'?.18:1;updateTorchLights(t);const tt=worldClock,sa=tt*6.2832;const kd=worldTimeMode==='night'?.26:1,br=worldTimeMode==='night'?.70:1;
-	mat.color.setScalar(br);wmat.color.setScalar(br);pmat.color.setScalar(br);worldKeyLight.position.set(cam.position.x+Math.cos(sa)*80,cam.position.y+Math.sin(sa)*100+35,cam.position.z+45);worldKeyLight.intensity=highGraphics?Math.max(.12,1.0*kd):Math.max(.10,1.02*kd);scene.background.setRGB(.03+.5*kd,.05+.76*kd,.16+.76*kd);scene.fog.color.copy(scene.background);
+	mat.color.setScalar(br);wmat.color.setScalar(br);pmat.color.setScalar(br);worldKeyLight.position.set(cam.position.x+Math.cos(sa)*80,cam.position.y+Math.sin(sa)*100+35,cam.position.z+45);worldKeyLight.intensity=highGraphics?Math.max(.12,1.0*kd):Math.max(.10,1.02*kd);scene.background.setRGB(.03+.5*kd,.05+.76*kd,.16+.76*kd);scene.fog.color.copy(scene.background);if(window.__cityFogTint)scene.fog.color.lerp(window.__cityFogTint,.55);
 sun.position.set(cam.position.x+Math.cos(sa)*150,cam.position.y+Math.sin(sa)*150,cam.position.z+30);moon.position.set(cam.position.x-Math.cos(sa)*150,cam.position.y-Math.sin(sa)*150,cam.position.z-30);sun.lookAt(cam.position);moon.lookAt(cam.position);
 const cloudShade=(weather==='cloudy'||weather==='rain') ? .78 : 1;cloudMaterial.color.setRGB((.62+.38*kd)*cloudShade,(.66+.34*kd)*cloudShade,(.76+.24*kd)*cloudShade);updateClouds(t/1000);refreshMapUI();updateWeather(dt);updateFloodVisualFX(dt);
 const h=ray();sel.visible=!!h;if(h)sel.position.set(h.x+.5,h.y+.5,h.z+.5);updateMining(dt,h);
@@ -5211,7 +5211,7 @@ const gc=get(Math.floor(cam.position.x),Math.floor(cam.position.y),Math.floor(ca
 uwEl.style.background=isLavaBlock(gc)?'rgba(220,70,10,.55)':'linear-gradient(180deg,rgba(58,157,183,.13),rgba(13,51,116,.40))';
 uwEl.style.display=uw?'block':'none';
 if(uw){if(isLavaBlock(gc))scene.background.setRGB(.7*br,.2*br,.05*br);else scene.background.setRGB(.08*br,.25*br,.65*br);scene.fog.color.copy(scene.background);scene.fog.near=1;scene.fog.far=34}
-	else{scene.fog.near=RD*CS*(highGraphics?.42:.5);scene.fog.far=RD*CS*(highGraphics?1.12:.92)}
+	else{var _fk=window.__cityFogK;scene.fog.near=RD*CS*(highGraphics?.42:.5)*(_fk?_fk.n:1);scene.fog.far=RD*CS*(highGraphics?1.12:.92)*(_fk?_fk.f:1)}
 leashHeldVisual.visible=HOT[slot]===LEASH_TOOL_ID;R.render(scene,cam);fr++;acc+=dt;if(acc>.5){const clockHour=Math.floor(worldClock*24+6)%24,direction=['شمال','غرب','جنوب','شرق'][((Math.round(pl.yaw/(Math.PI/2))%4)+4)%4],toolReadout=HOT[slot]===COMPASS_ID?`\n🧭 ${direction} · X ${Math.round(pl.x)} · Z ${Math.round(pl.z)}`:HOT[slot]===CLOCK_ID?`\nالوقت ${clockHour>=6&&clockHour<18?'نهار':'ليل'}`:'';hud.textContent=`FPS ${Math.round(fr/acc)}\nXYZ ${pl.x.toFixed(1)} ${pl.y.toFixed(1)} ${pl.z.toFixed(1)}\n🕒 ${String(clockHour).padStart(2,'0')}:00${toolReadout}${pl.fly?'\nVolando':''}${touch?'':'\nE = المخزون'}`;fr=0;acc=0}}
 
 const HOUSE_DEFS=[
@@ -10647,7 +10647,7 @@ return false};
 try{
 var _fog=scene.fog,_wA=(typeof worldAmbient!=='undefined')?worldAmbient:null,_wK=(typeof worldKeyLight!=='undefined')?worldKeyLight:null,_pl=(typeof pl!=='undefined')?pl:null;
 if(_fog){
-var _f0n=_fog.near,_f0f=_fog.far,_f0c=_fog.color.clone(),_a0=_wA?_wA.color.clone():null,_a0i=_wA?_wA.intensity:0,_k0=_wK?_wK.color.clone():null;
+var _a0=_wA?_wA.color.clone():null,_a0i=_wA?_wA.intensity:0,_k0=_wK?_wK.color.clone():null;
 var _cfD=new THREE.Color(0xa8ccf5),_cfN=new THREE.Color(0x39406e),_aN=new THREE.Color(0x93a9ff),_kN=new THREE.Color(0x7fd8ff);
 var _sm=0;
 anim.push(function(t){
@@ -10656,11 +10656,11 @@ var inCity=(_pl.z>=-80&&_pl.z<80&&_pl.x>=-270&&_pl.x<=50)?1:0;
 _sm+=(inCity-_sm)*.05;
 var night=1-((typeof dayLight!=='undefined')?dayLight:1);
 if(_sm>.01){
-_fog.near=_f0n*(1-_sm*.55);_fog.far=_f0f*(1-_sm*.35);
-_fog.color.copy(_f0c).lerp(night>.5?_cfN:_cfD,_sm*.7);
+window.__cityFogK={n:1-_sm*.5,f:1-_sm*.3};
+window.__cityFogTint=(night>.5?_cfN:_cfD);
 if(_wA){_wA.color.copy(_a0).lerp(_aN,_sm*night*.8);_wA.intensity=_a0i+_sm*night*.15}
 if(_wK)_wK.color.copy(_k0).lerp(_kN,_sm*night*.6);
-}else{_fog.near=_f0n;_fog.far=_f0f;_fog.color.copy(_f0c);if(_wA){_wA.color.copy(_a0);_wA.intensity=_a0i}if(_wK)_wK.color.copy(_k0)}
+}else{window.__cityFogK=null;window.__cityFogTint=null;if(_wA){_wA.color.copy(_a0);_wA.intensity=_a0i}if(_wK)_wK.color.copy(_k0)}
 })}
 }catch(e){}
 scene.add(G);window.__cityProps=G;
