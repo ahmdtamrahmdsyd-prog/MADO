@@ -1767,9 +1767,7 @@ function cityCol(x,z,p){
     }
   }else{
     p(Y0,8);
-    if(lu>=5&&lu<=10&&lv>=5&&lv<=10){
-      if(lu==5||lu==10||lv==5||lv==10)p(Y0+1,8);else p(Y0,9);
-      if((lu==7||lu==8)&&(lv==7||lv==8)){for(let y=1;y<=3;y++)p(Y0+y,24);p(Y0+4,21)}}
+    if(lu>=6&&lu<=9&&lv>=6&&lv<=9)p(Y0,9);
   }
 }
 function buildLandmarks(cx,cz,put){
@@ -10590,7 +10588,7 @@ var glow=new THREE.Group();var gn=lvl>=3?18:8;
 for(var gq=0;gq<gn;gq++){var gp=new THREE.Mesh(new THREE.PlaneGeometry(9,9),new THREE.MeshBasicMaterial({color:0x3fe0ff,transparent:true,opacity:0.16}));gp.rotation.x=-Math.PI/2;gp.position.set(-62+gq*7,Y0+0.07,2.5);glow.add(gp)}
 G.add(glow);
 // 3D city decor models (replaced voxel versions) - flip a flag to 0 to remove an item
-var DECOR3={fountain:1,lamps:1,screens:1,benches:1,holo:1,charge:1};
+var DECOR3={fountain:1,lamps:1,screens:1,benches:1,holo:1,charge:1,monument:1};
 try{
 var matWater=new THREE.MeshBasicMaterial({color:0x2fb9ff,transparent:true,opacity:.82});
 var matHolo=new THREE.MeshBasicMaterial({color:0x8ff6ff,transparent:true,opacity:.5,wireframe:true});
@@ -10608,6 +10606,8 @@ var geoLBase=new THREE.CylinderGeometry(.3,.38,.34,8),geoLBulb=new THREE.SphereG
 var geoSLeg=new THREE.BoxGeometry(.18,1.1,.18);
 var geoHRing=new THREE.TorusGeometry(.95,.07,6,20);
 geoFRim.rotateX(Math.PI/2);geoHRing.rotateX(Math.PI/3);
+var geoMBase=new THREE.CylinderGeometry(2.3,2.6,.3,16),geoMObelisk=new THREE.CylinderGeometry(.32,.8,5.2,4),geoMTip=new THREE.OctahedronGeometry(.5),geoMRing=new THREE.TorusGeometry(1.35,.08,6,24);
+geoMObelisk.rotateY(Math.PI/4);geoMRing.rotateX(Math.PI/2.4);
 var geoEVBox=new THREE.BoxGeometry(.34,.5,.2),geoEVCord=new THREE.BoxGeometry(.06,.9,.06);
 var spots=[];
 var CSOL=[];
@@ -10625,7 +10625,11 @@ if(dy>=3)continue;
 var YY=Y0+dy;
 P2(geoLBase,matSteel,wx,YY+.17,wz);P2(geoLampPole,matDark,wx,YY+1.85,wz);P2(geoLampArm,matDark,wx+.4,YY+3.62,wz);P2(geoLampHead,matNeon,wx+.75,YY+3.5,wz);P2(geoLBulb,matNeon,wx+.75,YY+3.32,wz);
 if(!clr3(wx,wz))sol(wx,wz,.4,YY+.9,YY+4.7)}}
-if(!park)continue;
+if(!park){if(DECOR3.monument&&hash(ci3*7+1,cj3*13+5)>=.72){var mx=cx0+11.5,mz=cz0+11.5;
+if(!(mx>=-16&&mx<=16&&mz>=-27&&mz<=15)){
+P2(geoMBase,matDark,mx,Y0+.15,mz);P2(geoMObelisk,matSteel,mx,Y0+2.9,mz);P2(geoMTip,matNeon,mx,Y0+5.8,mz);P2(geoMRing,matHolo,mx,Y0+3.6,mz);
+sol(mx,mz,2.5,Y0+.9,Y0+6.6)}}
+continue}
 var bx=cx0+4,bz=cz0+4;
 if(DECOR3.fountain){var fx=bx+8,fz=bz+8;P2(geoFBase,matDark,fx,Y0+.11,fz);P2(geoFBasin,matSteel,fx,Y0+.4,fz);P2(geoFRim,matNeon,fx,Y0+.82,fz);P2(geoFWater,matWater,fx,Y0+.75,fz);P2(geoFCol,matSteel,fx,Y0+1.4,fz);P2(geoFJet,matWater,fx,Y0+2.1,fz);P2(geoFGlow,matNeon,fx,Y0+2.95,fz);sol(fx,fz,2.35,Y0+.9,Y0+3.8)}
 if(DECOR3.holo){var hx=bx+3.5,hz=bz+3.5;P2(geoHPad,matDark,hx,Y0+.11,hz);P2(geoHEm,matNeon,hx,Y0+.5,hz);P2(geoHCube,matHolo,hx,Y0+1.95,hz);P2(geoHRing,matNeon,hx,Y0+1.95,hz);sol(hx,hz,1.1,Y0+.9,Y0+3.7)}
