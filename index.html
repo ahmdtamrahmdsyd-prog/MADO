@@ -1734,7 +1734,7 @@ if(typeof BLK_NAMES!=='undefined'){const nm={470:'مدينة 2030 · واجهة 
 })();
 function cityCol(x,z,p){
   const u=((x%CELL)+CELL)%CELL,ci=Math.floor(x/CELL),zz=z+HALF,cj=Math.floor(zz/CELL),v=zz-cj*CELL,R=a=>hash(ci*7+a,cj*13+5*a);
-  const PMAP={1:477,6:470,8:476,17:473,20:472,21:471,23:474,24:475};const _p=p;p=(x,y,id)=>_p(x,y,PMAP[id]||id);
+  const PMAP={1:477,6:470,8:476,17:473,20:472,21:471,23:474,24:475};const _p=p;p=(y,id)=>_p(y,PMAP[id]||id);
   if(u<4||v<4){
     p(Y0,(u==1||u==2||v==1||v==2)?23:24);
     if((u==0&&(v==0||v==12))||(v==0&&u==12)){for(let y=1;y<=4;y++)p(Y0+y,24);p(Y0+5,21)}
