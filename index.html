@@ -10658,6 +10658,104 @@ im.instanceMatrix.needsUpdate=true;G.add(im)}
 window.__cityDecorCount=spots.length;
 if(window.__cityScreenSolids)for(var ssi=0;ssi<window.__cityScreenSolids.length;ssi++)CSOL.push(window.__cityScreenSolids[ssi]);
 if(window.__cityExtraSolids)for(var esi=0;esi<window.__cityExtraSolids.length;esi++)CSOL.push(window.__cityExtraSolids[esi]);
+
+// city wall + 3 gates (solid, unbreakable, all tiers)
+try{
+var wMatA=new THREE.MeshBasicMaterial({color:0x1b2b4a});
+var wMatB=new THREE.MeshBasicMaterial({color:0x0d1730});
+var wMatN=new THREE.MeshBasicMaterial({color:0x5ef0ff});
+var wX0=-222,wX1=222,wZ0=-81,wZ1=81,wTop=Y0+12;
+var wGates=[{x:2.5,z:wZ0,ax:'x',out:-1},{x:2.5,z:wZ1,ax:'x',out:1},{x:wX1,z:2.5,ax:'z',out:1}];
+function wGateNear(x,z){for(var gi=0;gi<wGates.length;gi++){var gt=wGates[gi];if(gt.ax==='x'&&Math.abs(z-gt.z)<3&&Math.abs(x-gt.x)<7)return true;if(gt.ax==='z'&&Math.abs(x-gt.x)<3&&Math.abs(z-gt.z)<7)return true}return false}
+function wGround(x,z){if(z>=-80&&z<80)return Y0;var h=height(Math.floor(x),Math.floor(z));return Math.max(Y0-4,Math.min(Y0+3,h))}
+var wSegs=[];
+function wRun(x0,z0,x1,z1){
+var dx=x1-x0,dz=z1-z0,n=Math.round(Math.hypot(dx,dz)/4),ux=dx/n,uz=dz/n;
+for(var i=0;i<n;i++){
+var cx=x0+ux*(i+.5),cz=z0+uz*(i+.5);
+if(wGateNear(cx,cz))continue;
+wSegs.push({x:cx,z:cz,ux:ux,uz:uz,yaw:Math.atan2(-uz,ux),gy:wGround(cx,cz)});
+}}
+wRun(wX0,wZ0,wX1,wZ0);wRun(wX0,wZ1,wX1,wZ1);wRun(wX0,wZ0,wX0,wZ1);wRun(wX1,wZ0,wX1,wZ1);
+var wGeoBox=new THREE.BoxGeometry(1,1,1),wD4=new THREE.Object3D();
+var wWallIM=new THREE.InstancedMesh(wGeoBox,wMatA,wSegs.length);
+var wNeonIM=new THREE.InstancedMesh(wGeoBox,wMatN,wSegs.length);
+var wPilPos=[];
+for(var wi=0;wi<wSegs.length;wi++){
+var s=wSegs[wi],base=s.gy-2,h=wTop-base;
+wD4.position.set(s.x,base+h/2,s.z);wD4.rotation.set(0,s.yaw,0);wD4.scale.set(4.05,h,1.3);wD4.updateMatrix();wWallIM.setMatrixAt(wi,wD4.matrix);
+wD4.position.set(s.x,wTop+.25,s.z);wD4.scale.set(4.05,.5,1.5);wD4.updateMatrix();wNeonIM.setMatrixAt(wi,wD4.matrix);
+sol(s.x+s.ux,s.z+s.uz,1.0,base,wTop);sol(s.x-s.ux,s.z-s.uz,1.0,base,wTop);
+if(wi%5===0)wPilPos.push(s);
+}
+wWallIM.instanceMatrix.needsUpdate=true;wNeonIM.instanceMatrix.needsUpdate=true;
+G.add(wWallIM);G.add(wNeonIM);
+var wPilIM=new THREE.InstancedMesh(wGeoBox,wMatB,wPilPos.length);
+var wCapIM=new THREE.InstancedMesh(wGeoBox,wMatN,wPilPos.length);
+for(var wp=0;wp<wPilPos.length;wp++){
+var s2=wPilPos[wp],b2=s2.gy-2,h2=(wTop+2.6)-b2;
+wD4.position.set(s2.x,b2+h2/2,s2.z);wD4.rotation.set(0,s2.yaw,0);wD4.scale.set(2.5,h2,2.5);wD4.updateMatrix();wPilIM.setMatrixAt(wp,wD4.matrix);
+wD4.position.set(s2.x,wTop+2.85,s2.z);wD4.scale.set(2.8,.5,2.8);wD4.updateMatrix();wCapIM.setMatrixAt(wp,wD4.matrix);
+sol(s2.x,s2.z,1.7,b2,wTop+2.6);
+}
+wPilIM.instanceMatrix.needsUpdate=true;wCapIM.instanceMatrix.needsUpdate=true;
+G.add(wPilIM);G.add(wCapIM);
+window.__cityWallRings=[];
+for(var wg=0;wg<wGates.length;wg++){
+(function(gt){
+var px=gt.ax==='x'?1:0,pz=gt.ax==='x'?0:1;
+var gx=gt.x,gz=gt.z,gy=wGround(gx,gz);
+for(var side=-1;side<=1;side+=2){
+var qx=gx+px*side*4.6,qz=gz+pz*side*4.6;
+var pil=new THREE.Mesh(new THREE.BoxGeometry(px?2.4:3.0,13.5,pz?2.4:3.0),wMatA);
+pil.position.set(qx,gy+6.75,qz);G.add(pil);
+var trim=new THREE.Mesh(new THREE.BoxGeometry(px?.25:1.2,12.5,pz?.25:1.2),wMatN);
+trim.position.set(qx-px*side*1.25,gy+6.75,qz-pz*side*1.25);G.add(trim);
+var cap=new THREE.Mesh(new THREE.BoxGeometry(px?2.7:3.3,.6,pz?2.7:3.3),wMatN);
+cap.position.set(qx,gy+13.8,qz);G.add(cap);
+sol(qx,qz,1.75,gy,gy+13.5);
+var leaf=new THREE.Mesh(new THREE.BoxGeometry(px?.55:3.6,7.5,pz?.55:3.6),wMatB);
+leaf.position.set(qx+pz*gt.out*1.8,gy+3.75,qz+px*gt.out*1.8);G.add(leaf);
+var edge=new THREE.Mesh(new THREE.BoxGeometry(px?.65:.35,7.9,pz?.65:.35),wMatN);
+edge.position.set(qx+pz*gt.out*3.6,gy+3.95,qz+px*gt.out*3.6);G.add(edge);
+sol(qx+pz*gt.out*1.8,qz+px*gt.out*1.8,1.0,gy,gy+7.5);
+}
+var arch=new THREE.Mesh(new THREE.BoxGeometry(px?11.6:3.0,2.2,pz?11.6:3.0),wMatA);
+arch.position.set(gx,gy+12.8,gz);G.add(arch);
+var aneon=new THREE.Mesh(new THREE.BoxGeometry(px?6.8:2.2,.4,pz?6.8:2.2),wMatN);
+aneon.position.set(gx,gy+11.55,gz);G.add(aneon);
+sol(gx,gz,1.4,gy+11.5,gy+14);sol(gx+px*3.2,gz+pz*3.2,1.3,gy+11.5,gy+14);sol(gx-px*3.2,gz-pz*3.2,1.3,gy+11.5,gy+14);
+var ring=new THREE.Mesh(new THREE.TorusGeometry(1.7,.14,8,28),wMatN);
+ring.position.set(gx,gy+15.6,gz);G.add(ring);window.__cityWallRings.push(ring);
+})(wGates[wg]);
+}
+setInterval(function(){for(var ri=0;ri<window.__cityWallRings.length;ri++)window.__cityWallRings[ri].rotation.y+=.05},50);
+window.__cityWallSegs=wSegs.length;
+}catch(e){window.__cityWallErr=String(e&&e.message||e)}
+
+// tech holo beacons above major intersections (elevated, no ground footprint)
+try{
+if(lvl>=2){
+var bGeo1=new THREE.IcosahedronGeometry(1.35,0);
+var bGeo2=new THREE.OctahedronGeometry(.62,0);
+var bGeo3=new THREE.CylinderGeometry(.12,.12,12,6);
+var bMatW=new THREE.MeshBasicMaterial({color:0x8ff6ff,transparent:true,opacity:.5,wireframe:true});
+var bMatC=new THREE.MeshBasicMaterial({color:0x5ef0ff});
+var bMatB=new THREE.MeshBasicMaterial({color:0x63d8ff,transparent:true,opacity:.16});
+var bSpots=[[-197.5,22.5],[-117.5,-37.5],[-77.5,42.5],[-37.5,-17.5],[42.5,22.5],[82.5,-37.5],[122.5,42.5],[162.5,-17.5]];
+window.__cityBeacons=[];
+for(var bi=0;bi<bSpots.length;bi++){
+var bx2=bSpots[bi][0],bz2=bSpots[bi][1];
+var bg=new THREE.Group();bg.position.set(bx2,Y0+14,bz2);
+var bw=new THREE.Mesh(bGeo1,bMatW);bg.add(bw);
+var bc=new THREE.Mesh(bGeo2,bMatC);bg.add(bc);
+var bb=new THREE.Mesh(bGeo3,bMatB);bb.position.y=-7.5;bg.add(bb);
+G.add(bg);window.__cityBeacons.push({g:bg,w:bw,c:bc,p:bi*1.3});
+sol(bx2,bz2,1.2,Y0+12.4,Y0+15.6);
+}
+setInterval(function(){var t=performance.now()/1000;for(var q=0;q<window.__cityBeacons.length;q++){var b=window.__cityBeacons[q];b.w.rotation.y=t*.8+b.p;b.w.rotation.x=Math.sin(t*.6+b.p)*.4;b.c.rotation.y=-t*1.3+b.p;b.c.position.y=Math.sin(t*1.2+b.p)*.35}},50);
+}
+}catch(e){window.__cityBeaconErr=String(e&&e.message||e)}
 var SB={};for(var si2=0;si2<CSOL.length;si2++){var so=CSOL[si2],bk=(Math.floor(so.x/40)+500)*2000+(Math.floor(so.z/40)+500);(SB[bk]=SB[bk]||[]).push(so)}
 window.__citySolidHit=function(px,py,pz){var bx2=Math.floor(px/40)+500,bz2=Math.floor(pz/40)+500;
 for(var dx=-1;dx<=1;dx++)for(var dz=-1;dz<=1;dz++){var a=SB[(bx2+dx)*2000+bz2+dz];if(!a)continue;
