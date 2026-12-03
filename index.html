@@ -1722,7 +1722,7 @@ return hash(x*3+1,z*7+2)>(vn(x/55+3,z/55+8)>.5?.982:.993)?4+(hash(z,x)*2|0):0}
 (function(){
 const CY=[112,248,255],CY2=[72,198,238],DK=[34,48,68],MT=[72,94,122],WH=[230,250,255];
 const mk=(id,f)=>{const t=nTile(f,0);B[id]=[t,t,t]};
-mk(470,(x,y)=>{if(x%8===0||y%8===0)return n([16,28,44],6);if(x%8===4)return n([88,212,246],5);return n([32,82,130],7)});
+mk(470,(x,y)=>{const wx=x%8>=2&&x%8<=5,wy=y%8>=2&&y%8<=6;if(wx&&wy)return n([78,117,131],5);return n([24,35,46],5)});
 mk(471,(x,y)=>{const c=(x===7||x===8||y===7||y===8);return c?n(WH,4):n(CY,10)});
 mk(472,(x,y)=>{const e=x===0||y===0||x===15||y===15;if(e)return n([28,38,52],6);return n([46,60,82],7)});
 mk(473,(x,y)=>{const e=x===0||y===0||x===15||y===15;if(e)return n([24,38,54],6);if(y%4===3)return n([118,198,230],6);return n([150,224,248],7)});
@@ -1746,7 +1746,7 @@ function cityCol(x,z,p){
     if((lv==6||lv==9)&&lu%4==2)p(Y0,17);
   }else if(r<.55){
     if(lu>=3&&lu<=12&&lv>=3&&lv<=12){
-      const eu=lu==3||lu==12,ev=lv==3||lv==12,wall=R(3)<.6?6:20;p(Y0,6);
+      const eu=lu==3||lu==12,ev=lv==3||lv==12,wall=6;p(Y0,6);
       for(let y=1;y<=4;y++){
         if(eu&&ev)p(Y0+y,21);
         else if(eu||ev){const door=lv==3&&(lu==7||lu==8)&&y<=2,win=y==2&&(eu?lv%3==0:lu%3==0);p(Y0+y,door?0:win?17:wall)}
@@ -1756,7 +1756,7 @@ function cityCol(x,z,p){
     }
   }else if(r<.72){
     if(lu>=2&&lu<=13&&lv>=2&&lv<=13){
-      const eu=lu==2||lu==13,ev=lv==2||lv==13,nf=4+Math.floor(R(4)*(cj>=2&&cj<=5?11:6)),Ht=4*nf,wall=R(5)<.55?6:20;p(Y0,24);
+      const eu=lu==2||lu==13,ev=lv==2||lv==13,nf=4+Math.floor(R(4)*(cj>=2&&cj<=5?11:6)),Ht=4*nf,wall=6;p(Y0,24);
       for(let y=1;y<=Ht;y++){
         if(eu&&ev)p(Y0+y,21);
         else if(eu||ev){const door=lv==2&&(lu==7||lu==8)&&y<=3,win=y%4!=0&&(eu?lv%2==0:lu%2==0);p(Y0+y,door?0:y%4==0?21:win?17:wall)}
