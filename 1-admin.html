@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101b2b">
+<title>إدارة إعلانات اللعبة</title>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#050d16;--panel:#0b1c2c;--panel2:#08141f;--line:rgba(190,235,255,.16);--line2:rgba(190,235,255,.09);--txt:#eaf4fb;--muted:#8fa9c0;--head:#8fd8ff;--mint:#5fe3a8;--g1:#27b377;--g2:#12744f;--gold:#ffd46d;--red:#ff7b7b;--r:18px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:radial-gradient(900px 500px at 85% -10%,rgba(43,189,127,.14),transparent 60%),radial-gradient(800px 480px at 5% 0%,rgba(80,170,255,.12),transparent 60%),linear-gradient(180deg,#07121d,#050d16 70%);background-attachment:fixed;color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+*,*::before,*::after{box-sizing:border-box}
+.wrap{width:min(1120px,100%);margin:0 auto;padding:0 20px 48px}
+.top{position:sticky;top:0;z-index:20;margin:0 -20px 24px;padding:12px 20px;display:flex;align-items:center;gap:14px;background:rgba(5,13,22,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line2)}
+.logoMark{width:40px;height:40px;flex:none;filter:drop-shadow(0 4px 12px rgba(43,211,145,.45))}
+.tt{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.tt b{font:900 18px system-ui;letter-spacing:.22em;background:linear-gradient(180deg,#e8fbff,#7fd4ff 70%,#5fe3a8);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;direction:ltr;text-align:right}
+.tt span{font-size:12px;color:var(--muted);margin-top:3px}
+.nav{display:flex;gap:6px;margin-inline-start:auto;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{white-space:nowrap;color:var(--muted);text-decoration:none;font-size:13px;font-weight:700;padding:8px 12px;border-radius:10px;border:1px solid transparent;transition:.2s}
+.nav a:hover{color:var(--txt);background:rgba(255,255,255,.05);border-color:var(--line2)}
+.nav a.on{color:#eafaff;background:rgba(39,179,119,.16);border-color:rgba(95,227,168,.45)}
+.top #lockBtn{flex:none}
+.card{background:linear-gradient(165deg,rgba(13,40,60,.96),rgba(5,16,26,.985));border:1px solid var(--line);border-radius:24px;box-shadow:0 24px 70px rgba(0,10,20,.6),inset 0 1px 0 rgba(255,255,255,.08)}
+.locked{max-width:440px;margin:12vh auto 0;padding:34px 28px}
+.loginMark{display:flex;justify-content:center;margin-bottom:14px}
+.loginMark .logoMark{width:56px;height:56px}
+.brand{font-size:12px;letter-spacing:.2em;color:var(--muted);margin-bottom:12px;direction:ltr;text-align:right}
+h1{margin:0 0 8px;font-size:26px;font-weight:900;color:var(--head)}
+h2{margin:0;font-size:18px;font-weight:800;color:var(--head);display:flex;align-items:center;gap:8px}
+.sub{color:var(--muted);margin:4px 0 0;font-size:13.5px;line-height:1.8}
+.field{margin:16px 0}
+label{display:block;font-weight:700;font-size:13.5px;color:#dcebf7;margin-bottom:8px}
+input,textarea{width:100%;border:1px solid var(--line);border-radius:13px;background:rgba(2,10,17,.8);color:var(--txt);padding:12px 14px;font:inherit;font-size:15px;outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus{border-color:rgba(95,227,168,.85);box-shadow:0 0 0 3px rgba(95,227,168,.16)}
+textarea{min-height:120px;resize:vertical;line-height:1.8}
+button{font:inherit;font-weight:800;font-size:14px;border:0;border-radius:12px;min-height:42px;padding:0 18px;cursor:pointer;transition:transform .15s,filter .2s,box-shadow .2s;color:var(--txt)}
+button:hover{filter:brightness(1.1);transform:translateY(-1px)}
+button:active{transform:none}
+button:disabled{opacity:.55;cursor:wait;transform:none}
+.primary{color:#fff;background:linear-gradient(180deg,var(--g1),var(--g2));box-shadow:0 6px 18px rgba(18,140,92,.38),inset 0 1px 0 rgba(255,255,255,.28)}
+.secondary{background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.danger{color:#ffd9d9;background:rgba(255,90,90,.12);border:1px solid rgba(255,123,123,.4)}
+.galleryPick{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:48px;color:var(--head);background:rgba(143,216,255,.07);border:1px dashed rgba(143,216,255,.4);box-shadow:none}
+.galleryName{display:block;color:var(--mint);font-size:13px;margin-top:8px;min-height:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row button{flex:1;min-width:140px}
+.preview{display:none;margin-top:12px;padding:12px;border-radius:14px;background:rgba(2,10,17,.7);border:1px solid var(--line2)}
+.preview img{display:block;max-width:100%;max-height:300px;margin:10px auto 0;border-radius:10px;object-fit:contain}
+.preview-text{white-space:pre-wrap;line-height:1.8}
+.status{min-height:24px;margin:12px 0 0;color:var(--mint);font-weight:700;font-size:14px}
+.hint{color:var(--muted);font-size:12.5px;line-height:1.7;margin-top:10px}
+.hidden{display:none!important}
+.pageHead{display:flex;flex-direction:column;gap:2px;margin:6px 0 20px}
+.pageHead h1{font-size:28px;margin:0}
+.layout{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start}
+.col{display:grid;gap:20px;min-width:0}
+.panel{padding:22px;border-radius:22px;background:linear-gradient(165deg,rgba(13,40,60,.92),rgba(6,18,29,.98));border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,10,20,.45),inset 0 1px 0 rgba(255,255,255,.07);scroll-margin-top:84px;min-width:0}
+.panel>.ph{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line2)}
+.panel>.ph .sub{margin:2px 0 0}
+.cmp{margin:0}
+.cmpItem{margin:10px 0;padding:14px;border:1px solid var(--line2);border-radius:14px;background:rgba(2,10,17,.55)}
+.cmpMeta{color:var(--muted);font-size:12px;margin-bottom:6px;direction:ltr;text-align:right}
+.cmpText{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}
+.cmpReply{color:var(--mint);margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.cmpItem textarea{min-height:70px;margin-top:10px}
+.cmpItem .row{margin-top:8px}
+.cmpWho{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-weight:700;color:var(--mint);direction:ltr}
+.cmpWho .accAv{width:30px;height:30px;font-size:13px}
+.accItem{display:flex;align-items:center;gap:12px;margin:8px 0;padding:10px 12px;border:1px solid var(--line2);border-radius:14px;background:rgba(2,10,17,.55);transition:border-color .2s,background .2s}
+.accItem:hover{border-color:var(--line);background:rgba(10,30,46,.7)}
+.accAv{width:44px;height:44px;border-radius:50%;background:linear-gradient(160deg,#17405a,#0d2436);border:1px solid var(--line);display:grid;place-items:center;font-weight:800;color:var(--mint);overflow:hidden;flex:none}
+.accAv img{width:100%;height:100%;object-fit:cover}
+.accName{font-weight:700;direction:ltr;min-width:0;overflow-wrap:anywhere;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.accItem button{min-height:36px;font-size:13px;padding:0 14px}
+#accList .accName::after,#delList .accName::after{font-size:11px;font-weight:800;padding:2px 9px;border-radius:99px;direction:rtl}
+#accList .accName::after{content:"نشط";color:#8dffb4;background:rgba(61,214,130,.14);border:1px solid rgba(61,214,130,.35)}
+#delList .accName::after{content:"محذوف";color:#ffb0b0;background:rgba(255,100,100,.12);border:1px solid rgba(255,123,123,.35)}
+#delList .accItem{border-color:rgba(255,123,123,.18)}
+#accList,#delList,#annList,#cmpList,#rateList{max-height:520px;overflow-y:auto;padding-inline-end:2px;scrollbar-width:thin;scrollbar-color:rgba(143,216,255,.25) transparent}
+.dangerZone{margin-top:14px}
+@media (max-width:860px){.layout{grid-template-columns:1fr}.top{flex-wrap:wrap;row-gap:6px}.nav{order:3;width:100%;margin-inline-start:0;padding:0 0 2px}.nav a{flex:0 0 auto}.panel{scroll-margin-top:152px}.pageHead{margin-top:0}}
+@media (max-width:560px){.wrap{padding:0 12px 36px}.tt b{font-size:15px;letter-spacing:.13em}.tt span{font-size:10.5px}.logoMark{width:34px;height:34px}.top{margin:0 -12px 16px;padding:10px 12px}.panel{padding:16px;border-radius:18px}.pageHead h1{font-size:23px}.row button{min-width:100%}.locked{margin-top:6vh;padding:26px 20px}.accItem{flex-wrap:wrap}.accItem button{margin-inline-start:auto}#accList,#delList,#annList,#cmpList,#rateList{max-height:420px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<section id="loginCard" class="card locked">
+<div class="loginMark"><svg class="logoMark" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 41 13.5v21L24 44 7 34.5v-21z" fill="#1f8f63"/><path d="M24 4 41 13.5 24 23 7 13.5z" fill="#5fe3a8"/><path d="M24 23v21L7 34.5v-21z" fill="#14694a"/><path d="M24 23v21l17-9.5v-21z" fill="#0e4f39"/></svg></div>
+<div class="brand">EARTH CRAFT · ADMIN</div><h1>دخول الإدارة</h1><p class="sub">اكتب كلمة المرور لفتح لوحة نشر الإعلان.</p>
+<form id="loginForm"><div class="field"><label for="adminPassword">كلمة المرور</label><input id="adminPassword" type="password" autocomplete="current-password" required autofocus></div><button class="primary" type="submit" style="width:100%">فتح لوحة الإدارة</button></form>
+<p id="loginStatus" class="status" aria-live="polite"></p><p class="hint">لوحة خاصة للاستخدام المحلي. لا ترفع ملف الإدارة إلى مكان عام.</p>
+</section>
+<section id="adminCard" class="hidden">
+<header class="top"><svg class="logoMark" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 41 13.5v21L24 44 7 34.5v-21z" fill="#1f8f63"/><path d="M24 4 41 13.5 24 23 7 13.5z" fill="#5fe3a8"/><path d="M24 23v21L7 34.5v-21z" fill="#14694a"/><path d="M24 23v21l17-9.5v-21z" fill="#0e4f39"/></svg><div class="tt"><b>EARTH CRAFT</b><span>لوحة الإدارة</span></div>
+<nav class="nav"><a href="#sec-ann">الإعلانات</a><a href="#sec-cmp">الشكاوي</a><a href="#sec-rate">التقييمات</a><a href="#sec-acc">الحسابات</a><a href="#sec-del">المحذوفة</a></nav>
+<button id="lockBtn" class="secondary" type="button">قفل اللوحة</button></header>
+<div class="pageHead"><h1>إدارة اللعبة</h1><p class="sub">انشر إعلانًا، راجع الشكاوي والتقييمات، وأدر حسابات اللاعبين من مكان واحد.</p></div>
+<div class="layout">
+<div class="col">
+<div class="panel" id="sec-new"><div class="ph"><div><h2>إعلان جديد</h2><p class="sub">اكتب رسالة، أو أرفق صورة، أو اجمع بينهما. يظهر مباشرةً للاعبين المتصلين وعند فتح اللعبة.</p></div></div>
+<div class="field"><label for="announcementText">نص الإعلان</label><textarea id="announcementText" maxlength="3000" placeholder="اكتب الإعلان هنا..."></textarea></div>
+<div class="field"><label>صورة الإعلان (اختياري)</label><input id="announcementImage" class="hidden" type="file" accept="image/*" aria-label="اختيار صورة من المعرض"><button id="galleryBtn" class="galleryPick" type="button">اختيار صورة من المعرض</button><span id="galleryName" class="galleryName" aria-live="polite"></span><p class="hint">يفتح معرض الصور فقط، ثم تُصغّر الصورة تلقائيًا لتناسب اللعبة.</p></div>
+<div id="preview" class="preview"><div class="preview-text" id="previewText"></div><img id="previewImage" alt="معاينة صورة الإعلان"></div>
+<div class="row"><button id="publishBtn" class="primary" type="button">نشر الإعلان الآن</button><button id="clearBtn" class="danger" type="button">مسح كل الإعلانات</button></div>
+<p id="adminStatus" class="status" aria-live="polite"></p><p class="hint">الإعلان الحالي عام للقراءة داخل اللعبة. كلمة المرور تقفل واجهة هذا الملف فقط؛ من يملك الملف يستطيع فحص مصدره، لذلك لا تنشره علنًا.</p></div>
+<div class="panel cmp" id="sec-ann"><div class="ph"><div><h2>الإعلانات الشغالة</h2><p class="sub" id="annCount"></p></div></div><div id="annList"></div></div>
+<div class="panel cmp" id="sec-rate"><div class="ph"><div><h2>التقييمات</h2><p class="sub" id="rateCount">اضغط الزر لعرض تقييمات اللاعبين.</p></div></div><div class="row"><button id="rateBtn" class="secondary" type="button">عرض التقييمات</button></div><div id="rateList"></div></div>
+</div>
+<div class="col">
+<div class="panel cmp" id="sec-acc"><div class="ph"><div><h2>الحسابات</h2><p class="sub" id="accCount">جاري التحميل...</p></div></div><div id="accList"></div></div>
+<div class="panel cmp" id="sec-del"><div class="ph"><div><h2>الحسابات المحذوفة</h2><p class="sub" id="delCount">جاري التحميل...</p></div></div><div id="delList"></div></div>
+<div class="panel cmp" id="sec-cmp"><div class="ph"><div><h2>الشكاوي</h2><p class="sub" id="cmpCount">جارٍ التحميل...</p></div></div><div class="row" style="margin-bottom:12px"><button id="cmpClearReplied" class="danger" type="button">مسح الشكاوي المردود عليها</button></div><div id="cmpList"></div></div>
+</div>
+</div>
+</section>
+</main>
+<script>
+'use strict';
+// قفل واجهة محلي حسب طلب صاحب اللعبة. ليس بديلًا عن Firebase Authentication/Rules.
+const ADMIN_PASSWORD='456891';
+const firebaseConfig={apiKey:'AIzaSyA2k-wSnJ3UjSNSv1amcodfjSNJthu_P6Y',databaseURL:'https://mohmed-e9bc6-default-rtdb.firebaseio.com',projectId:'mohmed-e9bc6',storageBucket:'mohmed-e9bc6.firebasestorage.app'};
+const loginCard=document.getElementById('loginCard'),adminCard=document.getElementById('adminCard'),loginStatus=document.getElementById('loginStatus'),adminStatus=document.getElementById('adminStatus');
+let db=null,selectedImageData='',selectedImageMime='',adminEdited=false,currentLoaded=false;
+try{const app=firebase.initializeApp(firebaseConfig,'earth-craft-admin');db=firebase.database(app);db.goOnline()}catch(e){try{db=firebase.database(firebase.app('earth-craft-admin'));db.goOnline()}catch(err){loginStatus.textContent='تعذر الاتصال بخدمة Firebase؛ تحقق من الإنترنت.'}}
+function unlock(){loginCard.classList.add('hidden');adminCard.classList.remove('hidden');document.getElementById('adminPassword').value='';if(!currentLoaded){currentLoaded=true;loadCurrentAnnouncement();loadAccounts();loadAnnList();loadComplaints()}}
+document.getElementById('loginForm').addEventListener('submit',e=>{e.preventDefault();if(document.getElementById('adminPassword').value===ADMIN_PASSWORD){loginStatus.textContent='';unlock()}else{loginStatus.textContent='كلمة المرور غير صحيحة';document.getElementById('adminPassword').select()}});
+function loadCurrentAnnouncement(){if(!db)return;db.ref('gameAnnouncements/current').once('value').then(s=>{if(adminEdited)return;const a=s.val()||{};document.getElementById('announcementText').value=a.text||'';if(a.imageData){selectedImageData=a.imageData;selectedImageMime=a.imageMime||'image/jpeg';document.getElementById('galleryName').textContent='تم تحميل الصورة الحالية من الإعلان';showPreview(a.text||'',selectedImageData)}else{selectedImageData='';selectedImageMime='';document.getElementById('galleryName').textContent='';updatePreview()}}).catch(e=>adminStatus.textContent='تعذر تحميل الإعلان الحالي: '+e.message)}
+function showPreview(text,image){const box=document.getElementById('preview'),img=document.getElementById('previewImage');document.getElementById('previewText').textContent=text||'';if(image){img.src=image;img.classList.remove('hidden')}else{img.removeAttribute('src');img.classList.add('hidden')}box.style.display=(text||image)?'block':'none'}
+function updatePreview(){showPreview(document.getElementById('announcementText').value,selectedImageData)}
+document.getElementById('announcementText').addEventListener('input',()=>{adminEdited=true;updatePreview()});
+document.getElementById('galleryBtn').addEventListener('click',()=>document.getElementById('announcementImage').click());
+function loadResizedImage(file){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{try{const max=1400,scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);const data=canvas.toDataURL('image/jpeg',.82);URL.revokeObjectURL(url);if(data.length>1800000)reject(new Error('الصورة كبيرة جدًا بعد التصغير؛ اختر صورة أصغر'));else resolve(data)}catch(e){URL.revokeObjectURL(url);reject(e)}};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('تعذرت قراءة الصورة'))};img.src=url})}
+document.getElementById('announcementImage').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;adminEdited=true;if(!file.type.startsWith('image/')&&!/\.(png|jpe?g|webp|gif|bmp|avif|heic)$/i.test(file.name)){adminStatus.textContent='اختر صورة من المعرض فقط';return}adminStatus.textContent='جارٍ تجهيز الصورة...';try{selectedImageData=await loadResizedImage(file);selectedImageMime='image/jpeg';document.getElementById('galleryName').textContent='تم اختيار: '+file.name;adminStatus.textContent='تم تجهيز الصورة للمعاينة';updatePreview()}catch(err){selectedImageData='';selectedImageMime='';adminStatus.textContent=err.message;updatePreview()}});
+document.getElementById('publishBtn').addEventListener('click',async()=>{if(!db){adminStatus.textContent='Firebase غير متاح';return}const text=document.getElementById('announcementText').value.trim();if(!text&&!selectedImageData){adminStatus.textContent='أضف نصًا أو صورة قبل النشر';return}adminEdited=true;const btn=document.getElementById('publishBtn');btn.disabled=true;adminStatus.textContent='جارٍ نشر الإعلان...';try{const __o={id:Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8),text,imageData:selectedImageData||'',imageMime:selectedImageMime||'',updatedAt:firebase.database.ServerValue.TIMESTAMP};await db.ref('gameAnnouncements/list/'+__o.id).set(__o);await db.ref('gameAnnouncements/current').set(__o);document.getElementById('announcementText').value='';document.getElementById('announcementImage').value='';selectedImageData='';selectedImageMime='';document.getElementById('galleryName').textContent='';try{updatePreview()}catch(_e){}adminEdited=false;adminStatus.textContent='تم النشر؛ سيظهر الإعلان للاعبين المتصلين الآن.'}catch(e){adminStatus.textContent='فشل النشر: '+e.message}finally{btn.disabled=false}});
+document.getElementById('clearBtn').addEventListener('click',async()=>{if(!db)return;if(!confirm('مسح الإعلان من Firebase الآن؟ سيختفي فورًا من لعبة اللاعبين المتصلين.'))return;adminEdited=true;const btn=document.getElementById('clearBtn');btn.disabled=true;adminStatus.textContent='جارٍ إزالة الإعلان...';try{await db.ref('gameAnnouncements/list').remove();await db.ref('gameAnnouncements/current').remove();document.getElementById('announcementText').value='';document.getElementById('announcementImage').value='';document.getElementById('galleryName').textContent='';selectedImageData='';selectedImageMime='';updatePreview();adminStatus.textContent='تمت إزالة الإعلان من اللعبة.'}catch(e){adminStatus.textContent='تعذرت إزالة الإعلان: '+e.message}finally{btn.disabled=false}});
+
+function loadComplaints(){if(!db)return;db.ref('gameComplaints').on('value',s=>{const all=[],v=s.val()||{};Object.keys(v).forEach(pid=>{const o=v[pid]||{};Object.keys(o).forEach(cid=>{const c=o[cid];if(c&&typeof c.text==='string')all.push({pid,cid,text:c.text,reply:c.reply||'',createdAt:c.createdAt||0,repliedAt:c.repliedAt||0})})});all.sort((x,y)=>y.createdAt-x.createdAt);window.__lastCmp=all;renderComplaints(all)},e=>{document.getElementById('cmpCount').textContent='تعذر تحميل الشكاوي: '+e.message})}
+var accByPid={},lastComplaints=null;
+function accAv(a){const e=document.createElement('div');e.className='accAv';if(a.photo){const i=document.createElement('img');i.src=a.photo;i.alt='';e.appendChild(i)}else{e.textContent=(String(a.u||'?').replace(/^@/,'').charAt(0)||'?').toUpperCase()}return e}
+function loadAnnList(){if(!db)return;db.ref('gameAnnouncements/list').on('value',s=>{const v=s.val()||{},arr=Object.keys(v).map(k=>Object.assign({id:k},v[k])).filter(o=>o&&(o.text||o.imageData));arr.sort((x,y)=>(y.updatedAt||0)-(x.updatedAt||0));document.getElementById('annCount').textContent=arr.length?('عدد الإعلانات الشغالة: '+arr.length):'لا توجد إعلانات شغالة.';const box=document.getElementById('annList');box.textContent='';arr.forEach(o=>{const r=document.createElement('div');r.className='accItem';if(o.imageData){const i=document.createElement('img');i.src=o.imageData;i.alt='';i.style.cssText='width:46px;height:46px;border-radius:10px;object-fit:cover;flex:none';r.appendChild(i)}const t=document.createElement('div');t.style.cssText='flex:1;min-width:0;overflow-wrap:anywhere';t.textContent=o.text||'(صورة)';r.appendChild(t);const b=document.createElement('button');b.className='danger';b.type='button';b.textContent='حذف';b.onclick=async()=>{b.disabled=true;try{await db.ref('gameAnnouncements/list/'+o.id).remove();const l=(await db.ref('gameAnnouncements/list').once('value')).val();if(!l)await db.ref('gameAnnouncements/current').remove()}catch(e){adminStatus.textContent='فشل الحذف: '+e.message;b.disabled=false}};r.appendChild(b);box.appendChild(r)})},e=>{document.getElementById('annCount').textContent='تعذر تحميل الإعلانات'})}
+const VIP_NAMES=["الإمبراطور الذهبي","ملك الألماس","سيد الظلام","أسطورة اللهب","ملك الجليد","سلطان الصحراء","قائد النخبة","ملك النيون","الملك الأسود","نجم الفضاء","الملكة الذهبية","ملكة الألماس","أميرة النيون","ملكة الظلام","ملكة الجليد","الملكة الوردية","سلطانة الصحراء","قائدة النخبة","نجمة المجرّة","ملكة اللهب","ناروتو","غوكو","سبايدر مان"];
+function ecAgo(ms){var m=Math.round(ms/60000);if(m<1)return 'دلوقتي';if(m<60)return 'من '+m+' دقيقة';var h=Math.round(m/60);if(h<48)return 'من '+h+' ساعة';return 'من '+Math.round(h/24)+' يوم'}
+function ecPres(o,now){var s=o.seen,u=o.out;if(!s&&!u)return{k:'unk',c:'#7f8da0',t:'لسه ما ظهرش بعد التحديث (الحالة مجهولة)'};if(u&&u>=s)return{k:'out',c:'#ff8a65',t:'سجل خروج '+ecAgo(now-u)};if(now-s<240000)return{k:'on',c:'#2ee6a0',t:'داخل اللعبة دلوقتي'};var days=(now-s)/86400000;return{k:'idle',c:'#ffd166',t:'ما سجلش خروج، آخر ظهور '+ecAgo(now-s)+(days>=3?' (غالبا مسح اللعبة أو بطل يلعب)':'')}}
+/* ecBan1 admin: account review + ban. window.__ecBanProtect=['name'] blocks banning those usernames */
+window.__ecBanProtect=window.__ecBanProtect||[];
+var ecRevCss=document.createElement('style');ecRevCss.textContent='#ecRev{position:fixed;inset:0;z-index:9999;background:rgba(2,8,14,.82);display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box}#ecRev .rb{width:min(560px,100%);max-height:calc(100dvh - 28px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;box-sizing:border-box}#ecRev h3{margin:0 0 12px;font-size:19px;color:var(--head)}#ecRev .rw{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line2);font-size:14px}#ecRev .rw b{color:var(--muted);font-weight:600}#ecRev .rw span{font-weight:700;text-align:left;overflow-wrap:anywhere}#ecRev .na{color:var(--muted);font-weight:600}#ecRev .cl{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line2);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}#ecRev .ba{display:flex;gap:8px;margin-top:14px}#ecRev .ba button{flex:1;min-height:46px}#ecRev .bad{color:#ff7b7b}#ecRev .good{color:var(--mint)}#ecRev .btnBan{background:linear-gradient(180deg,#e5484d,#b5232b);color:#fff;border:0}#ecRev .btnUn{background:linear-gradient(180deg,var(--g1),var(--g2));color:#fff;border:0}';document.head.appendChild(ecRevCss);
+function ecRevFmt(t){t=Number(t);return t?new Date(t).toLocaleString('ar-EG'):null}
+function ecRevRow(label,val){var r=document.createElement('div');r.className='rw';var b=document.createElement('b');b.textContent=label;var s=document.createElement('span');if(val===null||val===undefined||val===''){s.className='na';s.textContent='غير متاح'}else s.textContent=val;r.appendChild(b);r.appendChild(s);return r}
+function ecRevClose(){var o=document.getElementById('ecRev');if(o&&o.parentNode)o.parentNode.removeChild(o)}
+async function ecRevOpen(k){
+ if(!db){adminStatus.textContent='Firebase غير متاح';return}
+ ecRevClose();var ov=document.createElement('div');ov.id='ecRev';var bx=document.createElement('div');bx.className='rb';ov.appendChild(bx);document.body.appendChild(ov);
+ ov.addEventListener('click',function(e){if(e.target===ov)ecRevClose()});
+ bx.textContent='جاري التحميل...';
+ var acc=null,cm=null,err='';
+ try{acc=(await db.ref('accounts/'+k).once('value')).val()}catch(e){err=e.message}
+ if(!acc){bx.textContent=err?('فشل: '+err):'الحساب غير موجود';return}
+ var pid=acc.pid||'',cl=[];
+ if(pid){try{var cv=(await db.ref('gameComplaints/'+pid).once('value')).val()||{};Object.keys(cv).forEach(function(c){var o=cv[c];if(o&&typeof o.text==='string')cl.push(o)});cl.sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0)})}catch(e){cm='تعذر تحميل الشكاوي'}}
+ bx.textContent='';var h=document.createElement('h3');h.textContent='مراجعة الحساب';bx.appendChild(h);
+ bx.appendChild(ecRevRow('اليوزر',acc.u));
+ bx.appendChild(ecRevRow('تاريخ إنشاء الحساب',ecRevFmt(acc.created)));
+ bx.appendChild(ecRevRow('آخر ظهور في اللعبة',ecRevFmt(acc.seen)));
+ bx.appendChild(ecRevRow('آخر تسجيل خروج',ecRevFmt(acc.out)));
+ bx.appendChild(ecRevRow('آخر دخول',null));
+ bx.appendChild(ecRevRow('عدد مرات الدخول',null));
+ bx.appendChild(ecRevRow('عدد الشكاوي',pid?String(cl.length):null));
+ var banned=!!acc.ban;
+ var st=ecRevRow('الحالة',banned?'محظور':'غير محظور');st.lastChild.className=banned?'bad':'good';bx.appendChild(st);
+ if(banned)bx.appendChild(ecRevRow('تاريخ الحظر',ecRevFmt(acc.banAt)));
+ if(cm){var m=document.createElement('div');m.className='cl';m.textContent=cm;bx.appendChild(m)}
+ cl.slice(0,20).forEach(function(c){var d=document.createElement('div');d.className='cl';d.textContent=(ecRevFmt(c.createdAt)?ecRevFmt(c.createdAt)+'\n':'')+c.text;bx.appendChild(d)});
+ var ba=document.createElement('div');ba.className='ba';
+ var PL=(window.__ecBanProtect||[]).map(function(x){return String(x).replace(/^@/,'').toLowerCase()});var prot=PL.indexOf(String(acc.u||'').trim().replace(/^@/,'').toLowerCase())>=0;
+ var bb=document.createElement('button');bb.type='button';bb.id='ecRevBan';
+ if(banned){bb.className='btnUn';bb.textContent='فك الحظر';bb.onclick=async function(){bb.disabled=true;try{await db.ref('accounts/'+k).update({ban:null,banAt:null});adminStatus.textContent='تم فك الحظر عن '+acc.u;ecRevOpen(k)}catch(e){adminStatus.textContent='فشل: '+e.message;bb.disabled=false}}}
+ else if(prot){bb.textContent='حساب محمي';bb.disabled=true}
+ else{bb.className='btnBan';bb.textContent='حظر المستخدم';bb.onclick=async function(){if(!confirm('حظر '+acc.u+'؟ هيتطرد من اللعبة فورًا.'))return;bb.disabled=true;try{await db.ref('accounts/'+k).update({ban:true,banAt:Date.now()});adminStatus.textContent='تم حظر '+acc.u;ecRevOpen(k)}catch(e){adminStatus.textContent='فشل: '+e.message;bb.disabled=false}}}
+ var cb=document.createElement('button');cb.type='button';cb.textContent='إغلاق';cb.onclick=ecRevClose;
+ ba.appendChild(bb);ba.appendChild(cb);bx.appendChild(ba);
+}
+function ecRevBtn(row,a){var b=document.createElement('button');b.type='button';b.textContent='مراجعة الحساب';b.onclick=function(){ecRevOpen(a.k)};row.appendChild(b)}
+(function(){try{var al=document.getElementById('accList');if(!al||document.getElementById('ecRevBar'))return;var bar=document.createElement('div');bar.id='ecRevBar';bar.style.cssText='display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap';var inp=document.createElement('input');inp.id='ecRevIn';inp.placeholder='اكتب اليوزر للمراجعة';inp.style.cssText='flex:1;min-width:160px';inp.setAttribute('dir','ltr');var bt=document.createElement('button');bt.type='button';bt.textContent='مراجعة الحساب';bt.onclick=function(){var q=inp.value.trim().replace(/^@/,'').toLowerCase();if(!q){adminStatus.textContent='اكتب اليوزر الأول';return}var l=window.__ecAccList||[];var f=l.filter(function(o){return String(o.u).replace(/^@/,'').toLowerCase()===q})[0];if(!f){adminStatus.textContent='اليوزر غير موجود';return}ecRevOpen(f.k)};bar.appendChild(inp);bar.appendChild(bt);al.parentNode.insertBefore(bar,al)}catch(e){}})();
+function loadAccounts(){if(!db)return;db.ref('accounts').on('value',s=>{const v=s.val()||{},list=[],delArr=[];accByPid={};Object.keys(v).forEach(k=>{const a=v[k];if(a&&a.u&&a.del){delArr.push({k:k,u:a.u,photo:a.photo||'',delAt:a.delAt||0});return}if(a&&a.u){const o={k:k,u:a.u,photo:a.photo||'',pid:a.pid||'',created:a.created||0,vip:a.vip||null,seen:Number(a.seen)||0,out:Number(a.out)||0};list.push(o);if(o.pid)accByPid[o.pid]=o}});list.sort((x,y)=>y.created-x.created);window.__ecAccList=list;var PN=Date.now(),cOn=0,cOut=0,cIdle=0,cUnk=0;list.forEach(function(o){var st=ecPres(o,PN);o.st=st;if(st.k==='on')cOn++;else if(st.k==='out')cOut++;else if(st.k==='idle')cIdle++;else cUnk++});document.getElementById('accCount').textContent=list.length?('عدد الحسابات: '+list.length+' | داخل الآن: '+cOn+' | سجلوا خروج: '+cOut+' | مسجلين دخول بس مش نشطين: '+cIdle+' | لسه ما ظهروش: '+cUnk):'لا توجد حسابات حتى الآن.';const box=document.getElementById('accList');box.textContent='';list.forEach(a=>{const r=document.createElement('div');r.className='accItem';r.appendChild(accAv(a));const n=document.createElement('div');n.className='accName';n.textContent=a.u;r.appendChild(n);var psb=document.createElement('div');psb.style.cssText='font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid '+a.st.c+';color:'+a.st.c;psb.textContent=a.st.t;r.appendChild(psb);r.style.flexWrap='wrap';const dxb=document.createElement('button');dxb.type='button';dxb.className='danger';dxb.textContent='حذف الحساب';dxb.style.marginInlineStart='auto';dxb.onclick=async function(){if(!confirm('حذف حساب '+a.u+'؟\nهيتشال من اللعبة فورًا وبياناته كلها محفوظة، وتقدر ترجّعه من الحسابات المحذوفة.'))return;dxb.disabled=true;try{await db.ref('accounts/'+a.k).update({del:true,delAt:Date.now()});adminStatus.textContent='تم حذف حساب '+a.u+' (محفوظ في الحسابات المحذوفة)'}catch(e){adminStatus.textContent='فشل: '+e.message;dxb.disabled=false}};r.appendChild(dxb);try{ecRevBtn(r,a)}catch(e){}
+const vb=document.createElement('div');vb.style.cssText='flex-basis:100%;margin-top:6px;padding-top:8px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px;align-items:stretch';
+const vip=a.vip||null,nowMs=Date.now(),vipExpired=!!(vip&&vip.until&&nowMs>Number(vip.until));
+const vipIds=vip&&vip.ids?(Array.isArray(vip.ids)?vip.ids:Object.keys(vip.ids).map(function(k){return vip.ids[k]})):[];
+const vipAll=!!(vip&&vip.all&&!vipExpired);
+const vst=document.createElement('div');vst.style.cssText='font-size:12px;color:#9fb3c8';
+let vtxt='VIP: غير مفعل';
+if(vipAll)vtxt='VIP: كل الشخصيات حتى '+new Date(Number(vip.until)).toLocaleDateString('ar-EG');
+else if(!vipExpired&&vipIds.length)vtxt='VIP: '+vipIds.map(function(m){return VIP_NAMES[m-1]||('#'+m)}).join('، ')+' — حتى '+new Date(Number(vip.until)).toLocaleDateString('ar-EG');
+else if(vipExpired)vtxt='VIP: منتهي';
+vst.textContent=vtxt;vb.appendChild(vst);
+const vrow=document.createElement('div');vrow.className='row';vrow.style.cssText='display:flex;gap:6px;flex-wrap:wrap';
+const tb=document.createElement('button');tb.type='button';tb.className=vipAll?'danger':'primary';tb.textContent=vipAll?'إلغاء VIP للشخصيات':'تفعيل VIP للشخصيات';
+tb.onclick=async function(){tb.disabled=true;try{if(vipAll){await db.ref('accounts/'+a.k+'/vip').remove();adminStatus.textContent='تم إلغاء VIP لـ '+a.u}else{await db.ref('accounts/'+a.k+'/vip').set({all:true,until:Date.now()+30*864e5});adminStatus.textContent='تم تفعيل كل شخصيات VIP لـ '+a.u+' لمدة شهر'}}catch(e){adminStatus.textContent='فشل: '+e.message;tb.disabled=false}};
+vrow.appendChild(tb);
+const cb=document.createElement('button');cb.type='button';cb.textContent='اختيار شخصية';vrow.appendChild(cb);
+vb.appendChild(vrow);
+const cho=document.createElement('div');cho.style.cssText='display:none;gap:6px;flex-wrap:wrap;align-items:center';
+const sel=document.createElement('select');sel.style.cssText='flex:1;min-width:160px;padding:8px;border-radius:10px;background:#071321;color:#e8f2ff;border:1px solid var(--line)';
+VIP_NAMES.forEach(function(nm,ix){if(ix>=10&&ix<=19)return;const op=document.createElement('option');op.value=String(ix+1);op.textContent=nm;sel.appendChild(op)});
+const ab=document.createElement('button');ab.type='button';ab.className='primary';ab.textContent='تفعيل';
+ab.onclick=async function(){ab.disabled=true;try{const nn=Number(sel.value);let cur=null;try{cur=(await db.ref('accounts/'+a.k+'/vip').once('value')).val()}catch(e2){}
+let base=cur&&cur.ids?(Array.isArray(cur.ids)?cur.ids.slice():Object.keys(cur.ids).map(function(k){return cur.ids[k]})):[];
+if(base.indexOf(nn)<0)base.push(nn);
+const obj={ids:base,until:Date.now()+30*864e5};if(cur&&cur.all)obj.all=true;
+await db.ref('accounts/'+a.k+'/vip').set(obj);adminStatus.textContent='تم تفعيل '+(VIP_NAMES[nn-1]||'')+' لـ '+a.u+' لمدة شهر'}catch(e){adminStatus.textContent='فشل: '+e.message}ab.disabled=false};
+cho.append(sel,ab);cb.onclick=function(){cho.style.display=cho.style.display==='none'?'flex':'none'};vb.appendChild(cho);
+if(vipIds.length){const chips=document.createElement('div');chips.style.cssText='display:flex;gap:4px;flex-wrap:wrap';
+vipIds.forEach(function(nn){const cp=document.createElement('span');cp.style.cssText='display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border:1px solid var(--line);border-radius:999px;font-size:11px;color:#dfe9f6';cp.textContent=VIP_NAMES[nn-1]||('#'+nn);
+const xb=document.createElement('button');xb.type='button';xb.className='danger';xb.style.cssText='padding:0 6px;font-size:11px';xb.textContent='X';
+xb.onclick=async function(){xb.disabled=true;try{const cur=(await db.ref('accounts/'+a.k+'/vip').once('value')).val()||{};
+let base=cur.ids?(Array.isArray(cur.ids)?cur.ids.slice():Object.keys(cur.ids).map(function(k){return cur.ids[k]})):[];
+base=base.filter(function(m){return m!==nn});
+if(cur.all||base.length){const obj={ids:base,until:cur.until||Date.now()};if(cur.all)obj.all=true;await db.ref('accounts/'+a.k+'/vip').set(obj)}else{await db.ref('accounts/'+a.k+'/vip').remove()}
+adminStatus.textContent='تم حذف الشخصية من VIP'}catch(e){adminStatus.textContent='فشل: '+e.message;xb.disabled=false}};
+cp.appendChild(xb);chips.appendChild(cp)});vb.appendChild(chips)}
+r.appendChild(vb);box.appendChild(r)});renderDeleted(delArr);if(typeof renderComplaints==='function'&&window.__lastCmp)renderComplaints(window.__lastCmp)},e=>{document.getElementById('accCount').textContent='تعذر تحميل الحسابات'})}
+function renderDeleted(arr){const box=document.getElementById('delList');if(!box)return;arr.sort((x,y)=>y.delAt-x.delAt);document.getElementById('delCount').textContent=arr.length?('عدد الحسابات المحذوفة: '+arr.length):'لا توجد حسابات محذوفة.';box.textContent='';arr.forEach(a=>{const r=document.createElement('div');r.className='accItem';r.appendChild(accAv(a));const n=document.createElement('div');n.className='accName';n.textContent=a.u+(a.delAt?(' · '+new Date(a.delAt).toLocaleDateString('ar-EG')):'');r.appendChild(n);const b=document.createElement('button');b.type='button';b.className='primary';b.textContent='رجوع الحساب';b.style.marginInlineStart='auto';b.onclick=async function(){if(!confirm('إرجاع حساب '+a.u+'؟'))return;b.disabled=true;try{await db.ref('accounts/'+a.k).update({del:null,delAt:null});adminStatus.textContent='تم إرجاع حساب '+a.u}catch(e){adminStatus.textContent='فشل: '+e.message;b.disabled=false}};r.appendChild(b);box.appendChild(r)})}
+function renderComplaints(all){const box=document.getElementById('cmpList');const typed={};box.querySelectorAll('textarea[data-k]').forEach(t=>{if(t.value)typed[t.dataset.k]=t.value});box.textContent='';document.getElementById('cmpCount').textContent=all.length?('عدد الشكاوي: '+all.length+' (غير المردود عليها: '+all.filter(c=>!c.reply).length+')'):'لا توجد شكاوي حتى الآن.';all.forEach(c=>{const k=c.pid+'/'+c.cid,d=document.createElement('div');d.className='cmpItem';const m=document.createElement('div');m.className='cmpMeta';m.textContent=(c.createdAt?new Date(c.createdAt).toLocaleString():'')+' · '+c.pid;const t=document.createElement('div');t.className='cmpText';t.textContent=c.text;const ac=accByPid[c.pid];if(ac){const w=document.createElement('div');w.className='cmpWho';w.appendChild(accAv(ac));const nm=document.createElement('span');nm.textContent=ac.u;w.appendChild(nm);d.append(w)}d.append(m,t);if(c.reply){const r=document.createElement('div');r.className='cmpReply';r.textContent='ردك: '+c.reply;d.appendChild(r)}const ta=document.createElement('textarea');ta.dataset.k=k;ta.maxLength=1000;ta.placeholder=c.reply?'عدّل ردك...':'اكتب الرد هنا...';ta.value=typed[k]||'';const row=document.createElement('div');row.className='row';const b=document.createElement('button');b.className='primary';b.type='button';b.textContent=c.reply?'تحديث الرد':'إرسال الرد';b.onclick=async()=>{const val=ta.value.trim();if(!val){adminStatus.textContent='اكتب الرد أولًا';return}b.disabled=true;try{await db.ref('gameComplaints/'+c.pid+'/'+c.cid).update({reply:val,repliedAt:firebase.database.ServerValue.TIMESTAMP,status:'replied'});adminStatus.textContent='تم إرسال الرد للاعب'}catch(e){adminStatus.textContent='فشل إرسال الرد: '+e.message}finally{b.disabled=false}};const x=document.createElement('button');x.className='danger';x.type='button';x.textContent='حذف';x.onclick=async()=>{if(!confirm('حذف هذه الشكوى؟'))return;try{await db.ref('gameComplaints/'+c.pid+'/'+c.cid).remove()}catch(e){adminStatus.textContent='فشل الحذف: '+e.message}};row.append(b,x);d.append(ta,row);box.appendChild(d)})}
+function loadRatings(){if(!db){document.getElementById('rateCount').textContent='Firebase غير متاح';return}const btn=document.getElementById('rateBtn');btn.disabled=true;db.ref('gameRatings').once('value').then(snap=>{const v=snap.val()||{};const all=Object.keys(v).map(k=>v[k]).filter(r=>r&&Number(r.stars)>0).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));const box=document.getElementById('rateList');box.textContent='';if(!all.length){document.getElementById('rateCount').textContent='لا توجد تقييمات حتى الآن.';return}const avg=all.reduce((t,r)=>t+Number(r.stars||0),0)/all.length;document.getElementById('rateCount').textContent='عدد التقييمات: '+all.length+' · المتوسط: '+avg.toFixed(1)+' من 5';all.forEach(r=>{const d=document.createElement('div');d.className='cmpItem';const m=document.createElement('div');m.className='cmpMeta';m.textContent=r.createdAt?new Date(r.createdAt).toLocaleString():'';const t=document.createElement('div');t.className='cmpText';const n=Math.max(1,Math.min(5,Number(r.stars)||0));t.textContent=(r.name?String(r.name):'بدون اسم')+' — '+'★'.repeat(n)+'☆'.repeat(5-n);d.append(m,t);box.appendChild(d)})}).catch(e=>document.getElementById('rateCount').textContent='تعذر تحميل التقييمات: '+e.message).finally(()=>btn.disabled=false)}
+document.getElementById('rateBtn').addEventListener('click',loadRatings);
+document.getElementById('cmpClearReplied').addEventListener('click',async()=>{if(!db){adminStatus.textContent='Firebase غير متاح';return}const all=(window.__lastCmp||[]);const rep=all.filter(c=>c.reply&&String(c.reply).trim());if(!rep.length){adminStatus.textContent='مفيش شكاوي مردود عليها';return}if(!confirm('مسح '+rep.length+' شكوى مردود عليها؟ مش هتظهر تاني في اللوحة.'))return;const btn=document.getElementById('cmpClearReplied');btn.disabled=true;adminStatus.textContent='جارٍ مسح الشكاوي المردود عليها...';try{const updates={};rep.forEach(c=>{updates[c.pid+'/'+c.cid]=null});await db.ref('gameComplaints').update(updates);adminStatus.textContent='تم مسح '+rep.length+' شكوى مردود عليها'}catch(e){adminStatus.textContent='فشل المسح: '+e.message}finally{btn.disabled=false}});
+
+document.getElementById('lockBtn').addEventListener('click',()=>{adminCard.classList.add('hidden');loginCard.classList.remove('hidden');document.getElementById('adminPassword').focus()});
+</script>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.nav a'));
+  if(!links.length) return;
+  var secs=[document.getElementById('sec-new')].concat(links.map(function(a){return document.querySelector(a.getAttribute('href'))})).filter(Boolean);
+  var lock=false;
+  function setActive(id,scroll){
+    links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+id)});
+    if(scroll){var el=links.filter(function(a){return a.getAttribute('href')==='#'+id})[0];if(el&&el.scrollIntoView){try{el.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}}}
+  }
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      if(lock) return;
+      var vis=es.filter(function(e){return e.isIntersecting}).sort(function(a,b){return a.boundingClientRect.top-b.boundingClientRect.top});
+      if(vis.length) setActive(vis[0].target.id,true);
+    },{rootMargin:'-150px 0px -55% 0px',threshold:0});
+    secs.forEach(function(s){io.observe(s)});
+  }
+  links.forEach(function(a){a.addEventListener('click',function(){setActive(a.getAttribute('href').slice(1),true);lock=true;setTimeout(function(){lock=false},900)})});
+})();
+</script>
+</body>
+</html>
+
