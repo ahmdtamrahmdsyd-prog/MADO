@@ -1,0 +1,30 @@
+{
+ "version": "d0cb866512a55f6418aab9c5e3b5e4994e15eb795e137295df07391d5e51ccbe",
+ "generated": "2026-12-18T22:27:35Z",
+ "files": [
+  {
+   "name": "index.html",
+   "sha256": "d0cb866512a55f6418aab9c5e3b5e4994e15eb795e137295df07391d5e51ccbe"
+  },
+  {
+   "name": "loading-screen.png",
+   "sha256": "2ff58bf7896ceb8ec8be5fd6e25049511b83e698c5e9ac771a9973e57020175c"
+  },
+  {
+   "name": "sw.js",
+   "sha256": "7fdd7f6fcd246784d7c2349a64d19d2c9f008052e329e72f3ee710da90a889b2"
+  },
+  {
+   "name": "performance.js",
+   "sha256": "ca84b2fcdf7a09ea352f9f30afe94e6619bd77ed9d7c367d33741f80395f7dc3"
+  },
+  {
+   "name": "earthcraft-worker.js",
+   "sha256": "74acccd378e5a5f17570d9568933a4f91bbaf2911144eb92e79afc97c299aaf7"
+  },
+  {
+   "name": "lang-en.json",
+   "sha256": "db693bb163a2d992f4429e32c5aa354ef5eff716cb43261db1eeb0926e3cdbab"
+  }
+ ]
+}
