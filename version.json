@@ -1,10 +1,10 @@
 {
- "version": "7a5bffcd625cd7a1c476847b29fffe1f973b71be7334e4d86de78b7fe11d11a6",
- "generated": "2026-12-19T18:27:07Z",
+ "version": "d2696f4eba9adbf4ed08b693d053a4f6f11e83188c1c3e85afb0cba1667761ce",
+ "generated": "2026-12-19T19:12:17Z",
  "files": [
   {
    "name": "index.html",
-   "sha256": "7a5bffcd625cd7a1c476847b29fffe1f973b71be7334e4d86de78b7fe11d11a6"
+   "sha256": "d2696f4eba9adbf4ed08b693d053a4f6f11e83188c1c3e85afb0cba1667761ce"
   },
   {
    "name": "loading-screen.png",
