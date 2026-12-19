@@ -3540,6 +3540,7 @@ function onlineSyncState(){if(!onlineWorldRef||!onlineStateReady)return;const _n
 let onlinePendingResumeCheck=null,onlineResumeCheckTimer=null;
 function onlineSpawnCellSafe(x,y,z,players=[]){
   if(![x,y,z].every(Number.isFinite)||y<1||y>=H-2||coll(x,y,z))return false;
+  try{if(y<ecSurfaceFeet(x,z)-EC_GROUND_TOL)return false}catch(e){}
   if(players.some(p=>Number.isFinite(p.x)&&Number.isFinite(p.z)&&Math.abs((p.y||y)-y)<2.2&&Math.hypot(p.x-x,p.z-z)<1.25))return false;
   if(decorations.some(d=>d.id===280&&d.lit&&Math.hypot(x-(d.x+.5),z-(d.z+.5))<.85&&Math.abs(y-d.y)<1.9))return false;
   let supported=true;
@@ -4032,7 +4033,7 @@ async function enterOnlineWorld(code,creating=false){
       const resume=resumeDb||onlineLoadResume(code)||sharedPosition||(version===2?null:onlineLegacyResume(stored));
       const now=Date.now(),rawPlayers=playersSnap.val()||{},otherPlayers=Object.entries(rawPlayers).filter(([id,d])=>id!==creatorId&&d&&Number.isFinite(d.x)&&Number.isFinite(d.y)&&Number.isFinite(d.z)&&(!Number.isFinite(d.updated)||now-Number(d.updated)<120000)).map(([,d])=>({x:d.x,y:d.y,z:d.z}));
       const spawn=onlineChooseJoinSpawn(otherPlayers,resume,canonical);if(!spawn)throw new Error('تعذر العثور على مساحة آمنة قرب اللاعبين؛ حاول الدخول مجددًا');
-      Object.assign(pl,spawn,{vx:0,vy:0,vz:0,g:false});onlineWorldSpawn=canonical;
+      Object.assign(pl,spawn,{vx:0,vy:0,vz:0,g:false});onlineWorldSpawn=canonical;try{if(window.__ecGroundGuard)window.__ecGroundGuard(true)}catch(e){}
       onlinePendingResumeCheck={code,position:{...spawn}};
     }
     try{const prev=JSON.parse(localStorage.getItem('earthCraftLastOnlinePlayer')||'null');if(prev&&prev.code&&prev.id&&(prev.id!==creatorId||prev.code!==code))earthCraftDB.ref('online_worlds/'+prev.code+'/players/'+prev.id).remove().catch(()=>{});localStorage.setItem('earthCraftLastOnlinePlayer',JSON.stringify({code:code,id:creatorId}))}catch(e){}
@@ -4085,7 +4086,7 @@ document.getElementById('onlineCloseBtn').addEventListener('click',()=>document.
  const list=document.createElement('div');list.id='ecTpList';document.body.appendChild(list);
  const tags=new Map();
  const peers=()=>{const o=[];try{for(const [id,p] of onlineRemotePlayers){const q=p&&p.data;if(!q||!Number.isFinite(q.x)||!Number.isFinite(q.y)||!Number.isFinite(q.z))continue;o.push({id,q,name:String(q.name||'لاعب').slice(0,14)})}}catch(e){}return o};
- const tp=id=>{try{const p=onlineRemotePlayers.get(id),q=p&&p.data;if(!q||!Number.isFinite(q.x)||!Number.isFinite(q.y)||!Number.isFinite(q.z))return;if(typeof active!=='undefined'&&active){toast('انزل من العربية الأول');return}const a=(q.yaw||0);pl.x=q.x+Math.cos(a)*1.8;pl.z=q.z+Math.sin(a)*1.8;pl.y=q.y+0.05;pl.vx=0;pl.vy=0;pl.vz=0;try{onlinePublishPlayer(true)}catch(e){}toast('انتقلت بجانب '+String(q.name||'اللاعب'));list.style.display='none'}catch(e){}};
+ const tp=id=>{try{const p=onlineRemotePlayers.get(id),q=p&&p.data;if(!q||!Number.isFinite(q.x)||!Number.isFinite(q.y)||!Number.isFinite(q.z))return;if(typeof active!=='undefined'&&active){toast('انزل من العربية الأول');return}const a=(q.yaw||0);pl.x=q.x+Math.cos(a)*1.8;pl.z=q.z+Math.sin(a)*1.8;pl.y=q.y+0.05;pl.vx=0;pl.vy=0;pl.vz=0;try{if(window.__ecGroundGuard)window.__ecGroundGuard(true)}catch(e){}try{onlinePublishPlayer(true)}catch(e){}toast('انتقلت بجانب '+String(q.name||'اللاعب'));list.style.display='none'}catch(e){}};
  window.__ecTeleportTo=tp;
  const cnt=document.getElementById('onlineCount');
  if(cnt){cnt.style.pointerEvents='auto';cnt.style.cursor='pointer';cnt.addEventListener('click',e=>{e.stopPropagation();const ps=peers();if(!ps.length){toast('مفيش لاعب تاني في العالم دلوقتي');return}if(list.style.display==='flex'){list.style.display='none';return}list.innerHTML='';ps.forEach(s=>{const b=document.createElement('button');b.textContent='🧍 '+s.name+' — روح له';b.addEventListener('click',ev=>{ev.stopPropagation();tp(s.id)});list.appendChild(b)});list.style.display='flex'})}
@@ -5291,7 +5292,9 @@ for(let _i=0;_i<_n;_i++){pl[a]+=_sv;
 const was={x:pl.x,y:pl.y,z:pl.z};was[a]-=_sv;
 if(coll(pl.x,pl.y,pl.z)||(window.__ecCarSolid&&window.__ecCarSolid(pl,was))||(window.__ecPSolid&&window.__ecPSolid(pl,was))){pl[a]-=_sv;if(a=='y'&&_sv<0)pl.g=true;if(a=='y')pl.vy=0;break}}}
   if(window.__ecPPush)try{const sx=pl.x,sz=pl.z;window.__ecPPush(pl);if(!Number.isFinite(pl.x)||!Number.isFinite(pl.z)){pl.x=sx;pl.z=sz}}catch(e){}
-  if(pl.y<-20){pl.y=H;pl.vy=0}
+  if(!spaceMode&&!menuMode&&!housePlacement&&!marineBoatMode)try{const _fy=ecSurfaceFeet(pl.x,pl.z);if(pl.y<_fy){pl.y=_fy;if(pl.vy<0)pl.vy=0;pl.g=true}}catch(e){}
+  if(window.__ecGroundGuard)try{window.__ecGroundGuard()}catch(e){}
+  if(pl.y<-20){pl.y=H;pl.vy=0;try{if(window.__ecGroundGuard)window.__ecGroundGuard(true)}catch(e){}}
   updateCreatures(dt,t/1000);try{placedCreatureTick()}catch(e){}try{updatePets(dt,t/1000)}catch(e){if(!window._petErr){window._petErr=1;console.warn('pets',e)}}try{updateWildAnimals(dt,t/1000)}catch(e){if(!window._wildErr){window._wildErr=1;console.warn('wild animals',e)}}updateFish(dt,t/1000);leashUpdate();updateFireScreenFx();updateMarineMod(dt,inW);updateFiredArrows(dt);updateFootsteps(dt,Math.hypot(pl.vx,pl.vz)>.25,inW);
   }
 updateLocalThirdPerson(dt);updateGameplayCamera(dt);if(housePlacement){houseUpdatePreview();houseApplyCamera()}else if(locked){houseUpdateNearPrompt()}houseUpdateSpawnFx(t);if(houseCinematic){const hc=houseCinematic,elapsed=t-hc.start,progress=Math.min(1,elapsed/hc.duration),angle=progress*Math.PI*2.15,r=hc.radius*(1-.22*progress),height=3.8+Math.sin(progress*Math.PI)*2.2;cam.position.set(hc.center.x+Math.cos(angle)*r,hc.center.y+height,hc.center.z+Math.sin(angle)*r);cam.lookAt(hc.center);if(progress>=1)houseCinematic=null;}
@@ -7861,14 +7864,46 @@ function ecEmbedded(x,y,z){if(![x,y,z].every(Number.isFinite))return true;return
 function ecBodyFree(x,y,z){for(const yy of[Math.floor(y+.15),Math.floor(y+.95)])for(const dx of[-.29,.29])for(const dz of[-.29,.29])if(ecCellBlocked(Math.floor(x+dx),yy,Math.floor(z+dz)))return false;return true}
 function ecGroundUnder(x,y,z){for(let i=1;i<=3;i++){const gy=Math.floor(y-i);if(ecCellBlocked(x,gy,z))return true;try{if(isLiquidBlock(get(Math.floor(x),gy,Math.floor(z))))return true}catch(e){}}for(const d of decorations){const b=d.box;if(!b)continue;if(x>b.min.x&&x<b.max.x&&z>b.min.z&&z<b.max.z&&b.max.y<=y+.12&&b.max.y>y-1.3)return true}return false}
 function ecBoxedIn(x,y,z){const cx=Math.floor(x),cz=Math.floor(z);for(const yy of[Math.floor(y+.15),Math.floor(y+.95)]){if(!ecCellBlocked(cx+1,yy,cz)||!ecCellBlocked(cx-1,yy,cz)||!ecCellBlocked(cx,yy,cz+1)||!ecCellBlocked(cx,yy,cz-1))return false}let roof=false;for(let i=2;i<=4;i++)if(ecCellBlocked(cx,Math.floor(y)+i,cz))roof=true;return roof}
-function ecSpawnSpotOk(x,y,z){if(![x,y,z].every(Number.isFinite))return false;if(y<1||y>=H-2)return false;if(ecEmbedded(x,y,z))return false;if(!ecBodyFree(x,y,z))return false;if(ecCellBlocked(x,y+1.6,z))return false;if(ecBoxedIn(x,y,z))return false;return ecGroundUnder(x,y,z)}
+function ecSpawnSpotOk(x,y,z){if(![x,y,z].every(Number.isFinite))return false;if(y<1||y>=H-2)return false;if(y<ecSurfaceFeet(x,z)-EC_GROUND_TOL)return false;if(ecEmbedded(x,y,z))return false;if(!ecBodyFree(x,y,z))return false;if(ecCellBlocked(x,y+1.6,z))return false;if(ecBoxedIn(x,y,z))return false;return ecGroundUnder(x,y,z)}
 function ecFindSafeSpot(x,y,z){const bx=Math.floor(x),bz=Math.floor(z),by=Math.floor(y);for(let r=0;r<=18;r++){for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++){if(Math.max(Math.abs(dx),Math.abs(dz))!==r)continue;const cx=bx+dx,cz=bz+dz;let ty;try{ty=height(cx,cz)+1.01}catch(e){ty=by+1.01}for(const cy of[by+.01,by+1.01,ty,ty+1.01])if(ecSpawnSpotOk(cx+.5,cy,cz+.5))return{x:cx+.5,y:cy,z:cz+.5}}}return null}
 let ecSafeNoticeAt=0;
 function ecRescueSpawn(){try{const spot=ecFindSafeSpot(pl.x,pl.y,pl.z);if(!spot)return false;Object.assign(pl,{x:spot.x,y:spot.y,z:spot.z,vx:0,vy:0,vz:0,g:false});pcx=1e9;pcz=1e9;try{if(onlineWorldCode&&typeof onlineSaveResumePosition==='function')onlineSaveResumePosition(true);if(onlineWorldCode&&typeof onlinePublishPlayer==='function')onlinePublishPlayer(true)}catch(e){}const now=Date.now();if(now-ecSafeNoticeAt>3000){ecSafeNoticeAt=now;try{toast('تم نقلك لأقرب مكان آمن')}catch(e){}}return true}catch(e){return false}}
-function ecEntrySpawnCheck(){try{if(onlineWorldCode||spaceMode)return;if(ecSpawnSpotOk(pl.x,pl.y,pl.z))return;ecRescueSpawn()}catch(e){}}
+function ecEntrySpawnCheck(){try{if(spaceMode||menuMode)return;if(onlineWorldCode&&!onlineStateReady)return;if(ecEmbedded(pl.x,pl.y,pl.z)||ecUnderGround(pl.x,pl.y,pl.z)){ecGroundFix(true);return}if(ecSpawnSpotOk(pl.x,pl.y,pl.z))return;ecRescueSpawn()}catch(e){}}
 let ecStuckSince=0,ecStuckLast=0;
 function ecStuckTick(){try{if(!window.__ecSpawnReady)return;if(menuMode||spaceMode||housePlacement||active||riding)return;const now=performance.now();if(!ecEmbedded(pl.x,pl.y,pl.z)){ecStuckSince=0;return}if(!ecStuckSince){ecStuckSince=now;return}if(now-ecStuckSince<1200)return;if(now-ecStuckLast<5000)return;ecStuckLast=now;ecStuckSince=0;ecRescueSpawn()}catch(e){}}
 window.__ecSpawnReady=false;setTimeout(function(){window.__ecSpawnReady=true},1800);window.ecStuckTick=ecStuckTick;window.ecEntrySpawnCheck=ecEntrySpawnCheck;window.ecRescueSpawn=ecRescueSpawn;window.ecSpawnSpotOk=ecSpawnSpotOk;window.ecFindSafeSpot=ecFindSafeSpot;window.ecEmbedded=ecEmbedded;
+/* ===== حارس سطح الأرض: اللاعب ما ينزلش تحت الأرض ولا يتحشر فيها — محلي وأونلاين ===== */
+const EC_GROUND_TOL=1.15;
+function ecTerrainTop(x,z){try{const h=height(Math.floor(x),Math.floor(z));if(Number.isFinite(h))return Math.max(0,Math.min(H-2,h))}catch(e){}return Y0}
+function ecSurfaceFeet(x,z){return ecTerrainTop(x,z)+1}
+function ecUnderGround(x,y,z){if(![x,y,z].every(Number.isFinite))return true;return y<ecSurfaceFeet(x,z)-EC_GROUND_TOL}
+let ecGroundFixAt=0,ecGroundSayAt=0;
+function ecGroundFix(force){
+  try{
+    const now=performance.now();if(!force&&now-ecGroundFixAt<150)return false;ecGroundFixAt=now;
+    let spot=ecFindSafeSpot(pl.x,pl.y,pl.z);
+    if(!spot){const feet=ecSurfaceFeet(pl.x,pl.z);for(let dy=0;dy<=10&&!spot;dy++){const cy=feet+dy+.05;if(cy>=H-2)break;if(!ecCellBlocked(pl.x,cy+.2,pl.z)&&!ecCellBlocked(pl.x,cy+1.1,pl.z))spot={x:pl.x,y:cy,z:pl.z}}}
+    if(!spot){const cy=ecSurfaceFeet(pl.x,pl.z)+.05;spot={x:pl.x,y:cy,z:pl.z}}
+    Object.assign(pl,{x:spot.x,y:spot.y,z:spot.z,vx:0,vy:0,vz:0,g:false});
+    pcx=1e9;pcz=1e9;
+    try{if(onlineWorldCode&&typeof onlinePublishPlayer==='function')onlinePublishPlayer(true)}catch(e){}
+    try{if(onlineWorldCode&&typeof onlineSaveResumePosition==='function')onlineSaveResumePosition(true)}catch(e){}
+    if(now-ecGroundSayAt>4000){ecGroundSayAt=now;try{toast('ممنوع النزول تحت الأرض — رجعتك فوق')}catch(e){}}
+    return true;
+  }catch(e){return false}
+}
+function ecGroundGuard(force){
+  try{
+    if(menuMode||spaceMode||housePlacement||warping)return false;
+    if(typeof worldEntryBusy!=='undefined'&&worldEntryBusy)return false;
+    if(!window.__ecSpawnReady)return false;
+    if(onlineWorldCode&&!onlineStateReady)return false;
+    if(![pl.x,pl.y,pl.z].every(Number.isFinite))return ecGroundFix(true);
+    if(!ecEmbedded(pl.x,pl.y,pl.z)&&!ecUnderGround(pl.x,pl.y,pl.z))return false;
+    return ecGroundFix(force);
+  }catch(e){return false}
+}
+window.__ecGroundGuard=ecGroundGuard;window.ecGroundGuard=ecGroundGuard;window.ecUnderGround=ecUnderGround;window.ecSurfaceFeet=ecSurfaceFeet;
 ;(()=>{const KEY='earthCraftLocalPos';let was=false;
 const local=()=>!onlineWorldCode&&!spaceMode&&!menuMode;
 function savePos(){if(onlineWorldCode||menuMode)return;if(spaceMode){const h=homeSnapshot;if(h&&[h.x,h.y,h.z].every(Number.isFinite))try{localStorage.setItem(KEY,JSON.stringify({x:h.x,y:h.y,z:h.z,yaw:h.yaw||0,pitch:h.pitch||0,fly:!!h.fly}))}catch(e){}return}const c=active||(riding&&riding.car);let x=pl.x,y=pl.y,z=pl.z;if(c){const q=exitSpot(c,-1);x=q.x;y=c.y+.05;z=q.z}

@@ -1,10 +1,10 @@
 {
- "version": "3aa7dd4bd90b84226f11f806c9d4bcc224c91a295998ad8cda9b93a56b3639fa",
- "generated": "2026-12-19T13:20:46Z",
+ "version": "dc782658e33e1832873611ccb01d8e617468f3514bb45c7dcd12495b41d830f7",
+ "generated": "2026-12-19T13:46:36Z",
  "files": [
   {
    "name": "index.html",
-   "sha256": "3aa7dd4bd90b84226f11f806c9d4bcc224c91a295998ad8cda9b93a56b3639fa"
+   "sha256": "dc782658e33e1832873611ccb01d8e617468f3514bb45c7dcd12495b41d830f7"
   },
   {
    "name": "loading-screen.png",
@@ -25,18 +25,6 @@
   {
    "name": "lang-en.json",
    "sha256": "db693bb163a2d992f4429e32c5aa354ef5eff716cb43261db1eeb0926e3cdbab"
-  },
-  {
-   "name": "three.min.js",
-   "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2"
-  },
-  {
-   "name": "firebase-app-compat.js",
-   "sha256": "1586b85e7ecc265235f1e224c1ac1b44a2f3edb19e50e0ed369491f9bb239478"
-  },
-  {
-   "name": "firebase-database-compat.js",
-   "sha256": "1fdd331f8fd0448f9d7ce97573cb828a83aad7a7bb2c4da0e75fdb9563eef129"
   }
  ]
 }
