@@ -1,14 +1,14 @@
 {
- "version": "3ce4af0e6df473f67da7bc0360c5ab04f38be36ffa260d080eaea8c52a0c23b5",
- "generated": "2026-12-19T00:43:53Z",
+ "version": "a189629a0abcca09ddd9b193daeaee99f6d2b41c8d41dbcbe7c51dab08128698",
+ "generated": "2026-12-19T10:34:53Z",
  "files": [
   {
    "name": "index.html",
-   "sha256": "3ce4af0e6df473f67da7bc0360c5ab04f38be36ffa260d080eaea8c52a0c23b5"
+   "sha256": "a189629a0abcca09ddd9b193daeaee99f6d2b41c8d41dbcbe7c51dab08128698"
   },
   {
    "name": "loading-screen.png",
-   "sha256": "2ff58bf7896ceb8ec8be5fd6e25049511b83e698c5e9ac771a9973e57020175c"
+   "sha256": "b86d5fe97084ae3a9dfbb757a49573b8948b7ca298300af0a65ee8266fd9e2fd"
   },
   {
    "name": "sw.js",
